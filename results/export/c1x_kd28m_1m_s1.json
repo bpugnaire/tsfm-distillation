@@ -1,0 +1,22 @@
+{
+ "run": "2026-11-28_stage_seeds_kd28m_1m_s1_kd28m_1m_s1",
+ "n_params": 866640,
+ "fp32": {
+  "n": 1000,
+  "max_abs_diff": 22.0,
+  "max_rel_diff": 9.73597343545407e-05,
+  "p99_rel_diff": 1.2790303571819095e-06,
+  "finite": true,
+  "monotone": true,
+  "size_mb": 3.621
+ },
+ "int8": {
+  "n": 1000,
+  "max_abs_diff": 1236865.0,
+  "max_rel_diff": 0.2268853783607483,
+  "p99_rel_diff": 0.03783998638391495,
+  "finite": true,
+  "monotone": true,
+  "size_mb": 1.21
+ }
+}

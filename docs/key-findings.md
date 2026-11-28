@@ -16,6 +16,11 @@ Same 1M training windows, same 0.87M multi-token student, only the teacher chang
 
 Evidence: `results/study/stage_c14_teacher5m`, `results/gift_eval/tinycast-kd5m_1m`; 209M vs 28M in C5 and C7.
 
+**3-seed check (2026-11-28, `results/seeds_teacher_size.json`):** 5M-taught 0.593 / 0.593 / 0.587, 28M-taught 0.603 /
+0.594 / 0.601; ratio 0.986 [0.970, 1.000] (configs and seeds resampled). So: the weakest teacher gives a student **at
+least as good**, about 1.4% better, at the edge of significance; not "clearly better". The practical point stands: it
+labels ~4x faster for no loss.
+
 **Intuition.** A student can only copy the part of the teacher's behaviour that it can represent. A 209M model's extra skill
 lives in patterns a 1M network cannot express, so its labels carry that skill as noise the student cannot fit: the student
 ends up matching the teacher about as well either way (distillation loss 0.289 vs 0.291 for 209M vs 28M labels, C5), and

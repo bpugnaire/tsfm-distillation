@@ -591,3 +591,10 @@ student: pedestrians -14%, bikes -8%, solar -9%, wind +0.7%, electricity +3%. Re
 region's installed solar capacity and orientation) that a general model cannot know in advance; it does not pay where
 the future is driven by weather the history cannot reveal (wind), or where the series is a smooth aggregate the
 untouched model already handles (electricity).
+
+## 2026-11-28 — Teacher size with 3 seeds; Hub'Eau river archive started
+**Result** (`results/seeds_teacher_size.json`): 5M-taught / 28M-taught student, GIFT-Eval short, 3 seeds each:
+0.986 [0.970, 1.000]. Smaller than the single-seed 0.983 suggested and borderline: "at least as good", not "better".
+**Also:** Hub'Eau real-time river flow archived for 155 stations stratified by basin (`configs/data/hubeau_stations.txt`):
+bootstrap 750k readings, 2026-10-30 -> 2026-11-28 (`data/raw/hubeau/`), then a daily loop while the Mac is on. Two bugs
+fixed on the way: same-day runs overwrote the file; the header comment was parsed as station codes.
