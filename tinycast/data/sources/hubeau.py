@@ -84,5 +84,22 @@ def archive(days: int = 3) -> int:
     return len(df)
 
 
+def series_arrays(min_coverage: float = 0.8) -> dict[str, tuple[pd.DatetimeIndex, np.ndarray]]:
+    """Hourly mean flow per station on a full UTC grid over everything archived (all files, deduplicated)."""
+    d = pd.concat([pd.read_parquet(f) for f in sorted(RAW.glob("*.parquet"))])
+    d = d.drop_duplicates(["code_station", "date_obs"])
+    d["t"] = pd.to_datetime(d["date_obs"], utc=True).dt.floor("h")
+    d = d.groupby(["code_station", "t"], as_index=False)["resultat_obs"].mean()
+    grid = pd.date_range(d["t"].min(), d["t"].max(), freq="h", tz="UTC")
+    out = {}
+    for sid, g in d.groupby("code_station"):
+        v = g.set_index("t")["resultat_obs"].reindex(grid).to_numpy(dtype=np.float32)
+        if np.isfinite(v).mean() >= min_coverage:
+            out[f"river:{sid}"] = (grid, v)
+    return dict(sorted(out.items()))
+
+
 if __name__ == "__main__":
-    {"select": select, "archive": archive}[sys.argv[1]]()
+    {"select": select, "archive": archive}[
+        sys.argv[1]
+    ]()  # series_arrays() is used by tinycast.data.fresh_sources

@@ -36,3 +36,8 @@ model is distilled from Apache-2.0 teachers only (pending owner decision, docs/s
   (rolling ~13 months: 2025-10-28 to 2026-11-27). ODbL: derived databases must stay under ODbL if redistributed; we
   publish only aggregate scores and forecasts.
 - Use: evaluation (targets after splits.fresh_start) and fine-tuning on the history before it; never in distillation.
+
+## Hub'Eau hydrometry, real-time river flow (fresh test `fresh_fr_river`)
+- Source: Hub'Eau API "Hydrométrie" (observations_tr), https://hubeau.eaufrance.fr, Licence Ouverte v2.0 (Etalab).
+  The API keeps one month; archived daily since 2026-11-28 (`tinycast/data/sources/hubeau.py`).
+- Use: evaluation only (targets after splits.fresh_start); never in distillation.

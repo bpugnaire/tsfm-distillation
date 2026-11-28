@@ -33,6 +33,12 @@ def _bike():
     return series_arrays()
 
 
+def _river():
+    from tinycast.data.sources.hubeau import series_arrays
+
+    return series_arrays()
+
+
 def _mel():
     from tinycast.data.sources.melbourne_ped import series_arrays
 
@@ -44,6 +50,10 @@ SOURCES: dict[str, tuple[str, Callable[[], dict[str, tuple[pd.DatetimeIndex, np.
     "fresh_fr_wind": ("fr_wind", _wind),
     "fresh_paris_bike": ("paris_bike", _bike),
     "fresh_mel_ped": ("mel_ped", _mel),
+    "fresh_fr_river": (
+        "fr_river",
+        _river,
+    ),  # zero-shot only: Hub'Eau keeps 1 month, archived since 2026-11-28
 }
 DOMAIN_LOADERS = {domain: loader for domain, loader in SOURCES.values()}
 TAGS = {
@@ -51,6 +61,7 @@ TAGS = {
     "fresh_fr_wind": "frwind",
     "fresh_paris_bike": "parisbike",
     "fresh_mel_ped": "melped",
+    "fresh_fr_river": "frriver",
 }
 
 
