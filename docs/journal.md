@@ -598,3 +598,11 @@ untouched model already handles (electricity).
 **Also:** Hub'Eau real-time river flow archived for 155 stations stratified by basin (`configs/data/hubeau_stations.txt`):
 bootstrap 750k readings, 2026-10-30 -> 2026-11-28 (`data/raw/hubeau/`), then a daily loop while the Mac is on. Two bugs
 fixed on the way: same-day runs overwrote the file; the header comment was parsed as station codes.
+
+## 2026-11-28 — Fresh French rivers, zero-shot (Hub'Eau archive)
+**Result** (`results/fresh_fr_river/summary.json`, 596 windows, 121 stations, targets 2026-11-21 -> 25): Timestral-5M
+0.598 (best of all), Timestral-28M 0.605, Timestral-209M 0.608, Toto-2.0-313m 0.611, t0-gamma 0.616, Chronos-2 0.648;
+our site student 0.678 (13% behind its teacher), ahead of Chronos-Bolt-tiny and -mini (0.704). Zero-shot only: no
+hourly history before the archive started. **Surprise:** on rivers the smallest Timestral is the best model overall,
+and bigger is not better within either family. **Next:** re-run as the archive grows (more origins), fine-tune once a
+few months of history exist.
