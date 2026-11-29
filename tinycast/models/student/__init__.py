@@ -157,6 +157,11 @@ class MultiTokenNet(nn.Module):
         self.encoder = nn.TransformerEncoder(layer, c.n_layers, enable_nested_tensor=False)
         self.norm = nn.LayerNorm(c.d_model)
         self.head = MonotoneQuantileHead(c.d_model, c.out_patch_size, c.quantile_levels)
+        self.recent = None
+        if c.recent:
+            self.recent = nn.Linear(2 * c.recent, c.horizon)
+            nn.init.zeros_(self.recent.weight)
+            nn.init.zeros_(self.recent.bias)
 
     def forward(self, z: torch.Tensor, mask: torch.Tensor) -> torch.Tensor:
         B, p, Q = z.shape[0], self.c.patch_size, self.n_queries
@@ -167,7 +172,12 @@ class MultiTokenNet(nn.Module):
         h = self.norm(self.encoder(tok, mask=self.attn_mask)[:, -Q:])  # (B, Q, d)
         q = self.head(h.reshape(B * Q, -1))  # (B*Q, K, out_patch)
         K = q.shape[1]
-        return q.view(B, Q, K, -1).permute(0, 2, 1, 3).reshape(B, K, Q * self.c.out_patch_size)
+        out = q.view(B, Q, K, -1).permute(0, 2, 1, 3).reshape(B, K, Q * self.c.out_patch_size)
+        if self.recent is not None:  # same offset on every level: quantiles stay ordered
+            r = self.c.recent
+            mr = mask[:, -r:].to(z.dtype)
+            out = out + self.recent(torch.cat([z[:, -r:] * mr, mr], dim=-1))[:, None, :]
+        return out
 
 
 class MLPNet(nn.Module):

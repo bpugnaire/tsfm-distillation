@@ -111,6 +111,10 @@ class StudentConfig:
     use_asinh: bool = True
     quantile_levels: tuple[float, ...] = QUANTILE_LEVELS
     out_patch_size: int = 16  # patch_transformer_mt: forecast steps decoded by each query token
+    # patch_transformer_mt: a linear path from the last `recent` scaled values (and their mask) to a per-step offset
+    # added to every quantile (keeps them ordered); zero-initialised, so 0 and a fresh model are the same. 2026-11-29:
+    # the student trails its teacher most in the first forecast hours (results/fresh_tinker.json diagnostics).
+    recent: int = 0
 
 
 @dataclasses.dataclass

@@ -1,0 +1,16 @@
+# Stage C21 pilot (owner 2026-11-29): a "recent values" path. Diagnosis (results/fresh_tinker.json, scripts/fresh_tinker.py):
+# the site student trails its teacher most in forecast hours 1-8 (+4% to +51%) and matches it by hours 49-64. Change:
+# StudentConfig.recent = 32 (linear map from the last 32 scaled values + mask to a per-step offset, zero-initialised).
+# Everything else = C14 kd5m_1m (1M windows, Timestral-5M labels, multi-token m, 50k steps), whose 3 seeds score
+# 0.593 / 0.593 / 0.587 on GIFT-Eval short. One seed for the pilot; decided on GIFT-Eval + the fresh suites.
+name: stage_c21_recent
+base: configs/train/study_base_m.yaml
+teacher: timestral-5m
+reference_arm: kd5m_1m
+eval_suites: [shapes, multidomain_test, fresh_fr_power]
+arms:
+  - {name: kd5m_1m, type: existing, run: "stage_c14_teacher5m:kd5m_1m"}
+  - {name: rec32_1m, mix: {synth: 500000, multidomain_v2: 500000}, alpha: 1.0,
+     override: {student: {arch: patch_transformer_mt, recent: 32}, optim: {max_steps: 50000, warmup_steps: 1000, eval_every: 2500, patience: 1000}}}
+pairs:
+  - [rec32_1m, kd5m_1m, "recent-values path (32 steps) vs none, same recipe"]
