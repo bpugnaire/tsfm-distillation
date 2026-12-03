@@ -180,6 +180,61 @@ class MultiTokenNet(nn.Module):
         return out
 
 
+class MultiScaleNet(MultiTokenNet):
+    """Multi-token decoder over a two-resolution history (2026-12-04, long-history study).
+
+    Long histories at one patch size cost tokens quadratically; most of the detail that matters is recent. The last
+    `fine_len` steps keep `patch_size` patches; the older part uses `coarse_patch` patches (its own embedding: a coarse
+    patch carries a different signal). Same two-stream attention and monotone head as MultiTokenNet.
+    """
+
+    def __init__(self, c: StudentConfig):
+        old = c.context_length - c.fine_len
+        if old <= 0 or old % c.coarse_patch or c.fine_len % c.patch_size:
+            raise ValueError(
+                f"bad multi-scale split: {c.context_length} = {c.fine_len} fine + {old} coarse"
+            )
+        super().__init__(c)
+        self.n_coarse, self.n_fine = old // c.coarse_patch, c.fine_len // c.patch_size
+        self.n_patches = self.n_coarse + self.n_fine
+        self.embed_coarse = nn.Sequential(
+            nn.Linear(2 * c.coarse_patch, c.d_model * 2),
+            nn.GELU(),
+            nn.Linear(c.d_model * 2, c.d_model),
+        )
+        n = self.n_patches + self.n_queries
+        self.pos = nn.Parameter(torch.randn(1, n, c.d_model) * 0.02)
+        block = torch.zeros(n, n, dtype=torch.bool)
+        block[: self.n_patches, self.n_patches :] = (
+            True  # history does not look at the forecast tokens
+        )
+        self.register_buffer("attn_mask", block, persistent=False)
+
+    def forward(self, z: torch.Tensor, mask: torch.Tensor) -> torch.Tensor:
+        B, p, Q, cp = z.shape[0], self.c.patch_size, self.n_queries, self.c.coarse_patch
+        m = mask.to(z.dtype)
+        old = self.n_coarse * cp
+        zc, mc = z[:, :old].reshape(B, self.n_coarse, cp), m[:, :old].reshape(B, self.n_coarse, cp)
+        zf, mf = z[:, old:].reshape(B, self.n_fine, p), m[:, old:].reshape(B, self.n_fine, p)
+        tok = torch.cat(
+            [
+                self.embed_coarse(torch.cat([zc * mc, mc], -1)),
+                self.embed(torch.cat([zf * mf, mf], -1)),
+            ],
+            1,
+        )
+        tok = torch.cat([tok, self.queries.expand(B, -1, -1)], dim=1) + self.pos
+        h = self.norm(self.encoder(tok, mask=self.attn_mask)[:, -Q:])
+        q = self.head(h.reshape(B * Q, -1))
+        K = q.shape[1]
+        out = q.view(B, Q, K, -1).permute(0, 2, 1, 3).reshape(B, K, Q * self.c.out_patch_size)
+        if self.recent is not None:
+            r = self.c.recent
+            mr = m[:, -r:]
+            out = out + self.recent(torch.cat([z[:, -r:] * mr, mr], dim=-1))[:, None, :]
+        return out
+
+
 class MLPNet(nn.Module):
     """N-HiTS-flavoured MLP ablation: flatten (values, mask) -> residual MLP -> quantile head."""
 
@@ -213,6 +268,7 @@ class Student(nn.Module):
         nets = {
             "patch_transformer": PatchTransformerNet,
             "patch_transformer_mt": MultiTokenNet,
+            "patch_transformer_ms": MultiScaleNet,
             "mlp": MLPNet,
         }
         if c.arch not in nets:

@@ -199,6 +199,7 @@ def windows_v2(
     context_length: int = 512,
     horizon: int = 64,
     ctx_out: np.ndarray | None = None,
+    min_history: float = 0.0,
 ):
     """Exactly n windows (or all available), targets inside the split, origins on a stride-`horizon` grid, no repeats."""
     lo, hi = H.SPLITS[split]
@@ -216,6 +217,14 @@ def windows_v2(
                 # history check on the last 512 steps whatever the context length: a 2048-context corpus then has
                 # exactly the windows (origins) of the 512 one, so context-length arms compare on the same targets
                 and np.isfinite(s.values[max(0, i - min(context_length, 512)) : i]).sum() >= 32
+                # min_history > 0 (2026-12-04, long-history study): this share of the FULL context must be observed
+                and (
+                    min_history <= 0
+                    or (
+                        i >= context_length
+                        and np.isfinite(s.values[i - context_length : i]).mean() >= min_history
+                    )
+                )
             ):
                 grids.setdefault(s.dataset, []).append((k, i))
     names = sorted(grids)

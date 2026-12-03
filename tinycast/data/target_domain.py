@@ -16,7 +16,16 @@ import numpy as np
 from tinycast.data.corpus import Corpus
 from tinycast.data.windows import window_id
 
-DOMAINS = ("fr_power", "pedestrian", "mel_ped", "fr_solar", "fr_wind", "paris_bike")
+DOMAINS = (
+    "fr_power",
+    "pedestrian",
+    "mel_ped",
+    "fr_solar",
+    "fr_wind",
+    "paris_bike",
+    "paris_traffic",
+    "wiki",
+)
 
 
 def _domain_series(domain: str, end_time=None) -> list[tuple[str, np.ndarray, int]]:

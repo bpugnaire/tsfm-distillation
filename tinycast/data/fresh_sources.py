@@ -33,6 +33,18 @@ def _bike():
     return series_arrays()
 
 
+def _traffic():
+    from tinycast.data.sources.paris_traffic import series_arrays
+
+    return series_arrays()
+
+
+def _wiki():
+    from tinycast.data.sources.wikipedia import series_arrays
+
+    return series_arrays()
+
+
 def _river():
     from tinycast.data.sources.hubeau import series_arrays
 
@@ -50,6 +62,8 @@ SOURCES: dict[str, tuple[str, Callable[[], dict[str, tuple[pd.DatetimeIndex, np.
     "fresh_fr_wind": ("fr_wind", _wind),
     "fresh_paris_bike": ("paris_bike", _bike),
     "fresh_mel_ped": ("mel_ped", _mel),
+    "fresh_paris_traffic": ("paris_traffic", _traffic),
+    "fresh_wiki": ("wiki", _wiki),
     "fresh_fr_river": (
         "fr_river",
         _river,
@@ -61,6 +75,8 @@ TAGS = {
     "fresh_fr_wind": "frwind",
     "fresh_paris_bike": "parisbike",
     "fresh_mel_ped": "melped",
+    "fresh_paris_traffic": "paristraffic",
+    "fresh_wiki": "wiki",
     "fresh_fr_river": "frriver",
 }
 

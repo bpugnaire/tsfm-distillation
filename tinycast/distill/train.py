@@ -50,7 +50,8 @@ def specs(cfg: TrainConfig) -> tuple[CorpusSpec, CorpusSpec]:
     if d.mix:
         common = dict(
             seed=d.seed,
-            context_length=s.context_length,
+            context_length=d.corpus_context or s.context_length,
+            min_history=d.min_history,
             horizon=s.horizon,
             rollout_max_blocks=d.rollout_max_blocks,
         )
@@ -134,6 +135,15 @@ def train(
     tr, va = corpora if corpora is not None else (build_corpus(tr_spec), build_corpus(va_spec))
     src = "custom" if corpora is not None else f"key {tr_spec.key()}"
     log(f"corpus train={len(tr.ids)} val={len(va.ids)} ({src}) in {time.time() - t0:.0f}s")
+    T_s = cfg.student.context_length
+    if (
+        tr.context.shape[1] > T_s
+    ):  # data.corpus_context: a shorter student reads the last T_s steps (views, no copy)
+        import dataclasses as _dc
+
+        tr = _dc.replace(tr, context=tr.context[:, -T_s:])
+        va = _dc.replace(va, context=va.context[:, -T_s:])
+        log(f"student reads the last {T_s} of {cfg.data.corpus_context} corpus steps")
 
     levels = cfg.student.quantile_levels
     teacher_q = None

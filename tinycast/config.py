@@ -115,6 +115,10 @@ class StudentConfig:
     # added to every quantile (keeps them ordered); zero-initialised, so 0 and a fresh model are the same. 2026-11-29:
     # the student trails its teacher most in the first forecast hours (results/fresh_tinker.json diagnostics).
     recent: int = 0
+    # patch_transformer_ms (2026-12-04): the last `fine_len` steps in patches of `patch_size`, the older history in
+    # patches of `coarse_patch`; 2048 = 512 fine (32 tokens) + 1536 coarse (24 tokens) instead of 128 tokens.
+    fine_len: int = 512
+    coarse_patch: int = 64
 
 
 @dataclasses.dataclass
@@ -149,6 +153,11 @@ class DataConfig:
     # exact truth there). Implemented by replacing those windows' teacher quantiles with the future repeated on every level:
     # the teacher pinball loss then equals the ground-truth pinball loss for them (losses.kd_pinball_teacher).
     gt_sources: list[str] = dataclasses.field(default_factory=list)
+    # Long-history study (2026-12-04): real windows need this share of the corpus context observed (0 = off), and
+    # corpus_context (0 = the student's) lets a shorter-context student train on a longer corpus: it reads the last
+    # context_length steps of the same windows, with the same teacher labels (a clean context-length control).
+    min_history: float = 0.0
+    corpus_context: int = 0
 
 
 @dataclasses.dataclass

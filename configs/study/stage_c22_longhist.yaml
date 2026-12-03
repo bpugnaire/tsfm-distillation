@@ -1,0 +1,29 @@
+# Stage C22 (owner 2026-12-04, night): can a ~0.9M student USE long history (sensor data, yearly patterns in daily data)?
+# Earlier 2048-step students tied 512 (C6/C11/C12, C20) and raws-labs/tinycast gains a lot from 2048 steps. Suspects:
+# training windows that were mostly empty padding, 4x more tokens, teacher labels made from 512 steps.
+# Design, fixed before results:
+# - corpus: 1M data-v4 windows (real only, balanced across 38 datasets) with >= 90% of the full 2048-step history
+#   observed (data.min_history); Timestral-5M labels made from the same 2048 steps.
+# - A: 2048 steps in 32-step patches (64 tokens). B: multi-scale, last 512 in 16-step patches + older 1536 in 64-step
+#   patches (56 tokens). C (control): same windows and labels, the student reads only the last 512 steps.
+# - all: multi-token decoder, 50k steps, batch 256, seed 0. Decided on GIFT-Eval short with 2048 steps of history
+#   (overall and by frequency: sub-hourly / hourly / daily+), on the fresh suites with 2048-step history, and our suites.
+name: stage_c22_longhist
+base: configs/train/study_base_m.yaml
+teacher: timestral-5m
+reference_arm: C_512
+eval_suites: [shapes_ctx2048, multidomain_test_ctx2048, fresh_fr_power_ctx2048]
+arms:
+  - {name: A_p32_2048, mix: {multidomain_v4: 1000000}, alpha: 1.0,
+     override: {student: {arch: patch_transformer_mt, context_length: 2048, patch_size: 32}, data: {min_history: 0.9},
+                optim: {max_steps: 50000, warmup_steps: 1000, eval_every: 2500, patience: 1000}}}
+  - {name: B_ms_2048, mix: {multidomain_v4: 1000000}, alpha: 1.0,
+     override: {student: {arch: patch_transformer_ms, context_length: 2048, patch_size: 16, fine_len: 512, coarse_patch: 64},
+                data: {min_history: 0.9}, optim: {max_steps: 50000, warmup_steps: 1000, eval_every: 2500, patience: 1000}}}
+  - {name: C_512, mix: {multidomain_v4: 1000000}, alpha: 1.0,
+     override: {student: {arch: patch_transformer_mt, context_length: 512}, data: {min_history: 0.9, corpus_context: 2048},
+                optim: {max_steps: 50000, warmup_steps: 1000, eval_every: 2500, patience: 1000}}}
+pairs:
+  - [A_p32_2048, C_512, "2048-step history (32-step patches) vs 512, same windows and labels"]
+  - [B_ms_2048, C_512, "2048-step multi-scale history vs 512, same windows and labels"]
+  - [B_ms_2048, A_p32_2048, "multi-scale vs uniform 32-step patches at 2048"]

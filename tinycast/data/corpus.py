@@ -52,6 +52,8 @@ class CorpusSpec:
     # Variable-length histories (2026-11-21): this share of windows keeps only its last L steps, L log-uniform in
     # [64, context_length], the rest set to missing, BEFORE the teacher labels them (labels consistent with the input).
     var_context: float = 0.0
+    # Real windows only if this share of the full context is observed (2026-12-04: long-history study; 0 = off)
+    min_history: float = 0.0
 
     def counts(self) -> dict[str, int]:
         if self.mix:
@@ -68,6 +70,8 @@ class CorpusSpec:
             "var_context"
         ]:  # fields added later stay out of the key at their default: old keys are unchanged
             del d["var_context"]
+        if not d["min_history"]:
+            del d["min_history"]
         return hashlib.sha1(json.dumps(d, sort_keys=True).encode()).hexdigest()[:10]
 
 
@@ -154,8 +158,9 @@ def _multidomain_v4(spec: CorpusSpec, n: int):
     from tinycast.data.sources import data_v2 as V
 
     ctx, fut, ids, _, quota = V.windows_v2(
-        V.load_v2("v4"), spec.split, n, spec.seed, spec.context_length, spec.horizon
-    )
+        V.load_v2("v4"), spec.split, n, spec.seed, spec.context_length, spec.horizon,
+        min_history=spec.min_history,
+    )  # fmt: skip
     print(f"  multidomain_v4 windows per dataset: {quota}", flush=True)
     return [window_id("md4", i, 0) for i in ids], ctx, fut
 
@@ -341,7 +346,7 @@ def build_corpus(spec: CorpusSpec, cache: bool = True, log=print) -> Corpus:
 
             _, f, wids, _, quota = V.windows_v2(
                 V.load_v2(V_SOURCES[name]), spec.split, n, spec.seed, spec.context_length, spec.horizon,
-                ctx_out=mm[row : row + n],
+                ctx_out=mm[row : row + n], min_history=spec.min_history,
             )  # fmt: skip
             log(f"  {name} windows per dataset: {quota}")
             i, c = [window_id(V_PREFIX[name], w, 0) for w in wids], None
