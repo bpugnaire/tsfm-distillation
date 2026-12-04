@@ -45,3 +45,34 @@ Verify every claim against the paper before citing it.
 Focus the paper on question 2 (distillation vs real-future supervision as data grows; teacher size), using fresh data and
 GIFT-Eval as evaluation, with question 3's replay result as a second contribution. Next: read DistilTS, arXiv 2609.09586,
 arXiv 2610.08118 and arXiv 2510.00809 in full to confirm the gaps.
+
+## Full reads (2026-12-04; text fetched from arXiv HTML; numbers as quoted by the reading, verify before citing)
+- **DistilTS (2601.12785, ICASSP 2026):** teachers TimeMoE 50M/200M, Moirai, Chronos, TimesFM, Moment; students DLinear and
+  iTransformer; evaluated only on ETTh1/ETTh2/ETTm1/ETTm2/Weather, horizons 96 and 192; **point forecasts trained with MSE**
+  (no quantiles); later horizon steps weighted MORE (w_t ~ exp(tau t / (T-1))); 5 repetitions averaged, no intervals;
+  **no data-scaling study; no clearly defined ground-truth-only student** (a "Baseline" column in Table 2 is undefined);
+  teacher size: "increasing teacher size provides only limited additional benefits" (TimeMoE 50M vs 200M). No fine-tuning.
+  -> Our probabilistic, multi-domain (GIFT-Eval + fresh data), seeded KD-vs-real-future-with-data-scaling result is NOT
+  covered. Teacher-size: they report the same direction; ours adds 3 seeds and a 5x/28x/209x range.
+- **Synthetic Data Distillation (2609.09586):** no teacher network; on synthetic Gaussian-process data with a KNOWN generator,
+  replaces the realised future with its closed-form conditional expectation; Toto-2 architectures trained from scratch;
+  reaches the status-quo loss with 38-46% fewer FLOPs (1.6-1.85x faster). Synthetic only, no real data.
+  -> The same principle as our core finding ("a distribution-level target beats one noisy realised future"), proven on
+  synthetic data where the generator is known. Ours is the real-data counterpart, where a teacher stands in for the unknown
+  conditional distribution, and we find a persistent quality gap, not only faster convergence. Must be cited and framed
+  around it. Consistent with our C16: on synthetic windows the realised future was fine (generator data, the test shared it).
+- **Attenuated in-context identification (2610.08118):** Chronos-2 full fine-tuning on synthetic forced systems; mixing an
+  equal number of M4 weekly series ("FTmix", targets not specified, one run) did not prevent forgetting (hourly M4 MASE
+  0.69 base -> 0.89 FT -> 0.97 FTmix). Does not replay the pretraining distribution or use model outputs as targets.
+- **Foundation vs Specialized, forgetting (2510.00809):** TimesFM-2.0, Chronos models, SAMformer; continual fine-tuning on
+  synthetic and Enedis energy sequences; **Dark Experience Replay (replays past samples WITH the model's stored outputs)**
+  strongly mitigates forgetting (TimesFM average BWT 0.77 -> 0.08 on the synthetic sequence); single runs.
+  -> Replay with model-produced labels is already known to work (DER); our replay-with-teacher-labels result is a
+  confirmation in a new setting (small distilled student, fresh data, vs head-only freezing which fails), not new.
+
+## Updated recommendation
+Core claim, still open: for small probabilistic students on real data, training on a teacher's forecast distribution beats
+training on the realised future at equal windows, the gap does not close from 300k to 3M windows (3 seeds), and only
+distillation keeps improving with data. Frame: the real-data counterpart of Synthetic Data Distillation (2609.09586);
+differ from DistilTS (point forecasts, ETT/Weather, no data scaling, no ground-truth control). Secondary: teacher size
+(consistent with DistilTS, with seeds), replay with teacher labels (consistent with DER), fresh-data evaluation (method).
