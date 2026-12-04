@@ -119,6 +119,9 @@ class StudentConfig:
     # patches of `coarse_patch`; 2048 = 512 fine (32 tokens) + 1536 coarse (24 tokens) instead of 128 tokens.
     fine_len: int = 512
     coarse_patch: int = 64
+    # patch_transformer_mr (2026-12-04): any number of history segments, oldest first, as [length, patch] pairs summing
+    # to context_length, e.g. [[1536, 64], [448, 16], [64, 4]]: finer patches near the end of the series.
+    segments: list[list[int]] = dataclasses.field(default_factory=list)
 
 
 @dataclasses.dataclass

@@ -1,0 +1,25 @@
+# Stage C23 (owner 2026-12-04): finer patches near the end of the series. Same corpus, labels, steps and seed as C22
+# (cached: 1M data-v4 windows with >= 90% of 2048 steps observed, Timestral-5M labels from 2048 steps). Reference: C22 B
+# (last 512 in 16-step patches, older 1536 in 64-step patches). Only the most recent segment changes:
+# D: last 64 steps in 4-step patches (+ 448 in 16, 1536 in 64: 68 tokens); E: last 128 in 8-step patches (+ 384 in 16,
+# 1536 in 64: 64 tokens). Decision fixed before results: better than B if GIFT-Eval short (2048 history) improves with
+# the interval below 1; the forecast-hour breakdown (hours 1-8 vs later) on the fresh suites says where.
+name: stage_c23_finepatch
+base: configs/train/study_base_m.yaml
+teacher: timestral-5m
+reference_arm: B_ms_2048
+eval_suites: [shapes_ctx2048, multidomain_test_ctx2048, fresh_fr_power_ctx2048]
+arms:
+  - {name: B_ms_2048, type: existing, run: "stage_c22_longhist:B_ms_2048"}
+  - {name: C_512, type: existing, run: "stage_c22_longhist:C_512"}
+  - {name: D_fine4, mix: {multidomain_v4: 1000000}, alpha: 1.0,
+     override: {student: {arch: patch_transformer_mr, context_length: 2048, segments: [[1536, 64], [448, 16], [64, 4]]},
+                data: {min_history: 0.9}, optim: {max_steps: 50000, warmup_steps: 1000, eval_every: 2500, patience: 1000}}}
+  - {name: E_fine8, mix: {multidomain_v4: 1000000}, alpha: 1.0,
+     override: {student: {arch: patch_transformer_mr, context_length: 2048, segments: [[1536, 64], [384, 16], [128, 8]]},
+                data: {min_history: 0.9}, optim: {max_steps: 50000, warmup_steps: 1000, eval_every: 2500, patience: 1000}}}
+pairs:
+  - [D_fine4, B_ms_2048, "last 64 steps in 4-step patches vs last 512 in 16-step"]
+  - [E_fine8, B_ms_2048, "last 128 steps in 8-step patches vs last 512 in 16-step"]
+  - [D_fine4, C_512, "3-scale 2048 vs 512 only"]
+  - [E_fine8, C_512, "3-scale 2048 vs 512 only"]
