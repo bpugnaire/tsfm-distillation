@@ -1,0 +1,22 @@
+{
+ "run": "2026-12-04_stage_c23_finepatch_D_fine4",
+ "n_params": 972368,
+ "fp32": {
+  "n": 1000,
+  "max_abs_diff": 491520.0,
+  "max_rel_diff": 9.756142389960587e-05,
+  "p99_rel_diff": 1.4149444496069918e-06,
+  "finite": true,
+  "monotone": true,
+  "size_mb": 4.116
+ },
+ "int8": {
+  "n": 1000,
+  "max_abs_diff": 6427017216.0,
+  "max_rel_diff": 0.22677144408226013,
+  "p99_rel_diff": 0.05594732239842415,
+  "finite": true,
+  "monotone": true,
+  "size_mb": 1.291
+ }
+}

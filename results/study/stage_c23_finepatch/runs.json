@@ -1,0 +1,6 @@
+{
+ "B_ms_2048": "runs/2026-12-04_stage_c22_longhist_B_ms_2048",
+ "C_512": "runs/2026-12-04_stage_c22_longhist_C_512",
+ "D_fine4": "runs/2026-12-04_stage_c23_finepatch_D_fine4",
+ "E_fine8": "runs/2026-12-04_stage_c23_finepatch_E_fine8"
+}

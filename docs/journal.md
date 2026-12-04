@@ -657,3 +657,38 @@ of long history without losing short-range detail. Against the site student (3M 
 is mixed (pedestrians 0.948, solar 0.977, but electricity 1.019, bikes 1.048, GIFT 0.615 vs 0.582): it was trained on
 1M real windows only, all from long series. **Next:** the multi-scale architecture with the site recipe (3M windows,
 synthetic included, short series allowed with missing old history), seeds.
+
+## 2026-12-04 — Efficiency on the results page: forecast time by horizon, training budget
+**Did:** `scripts/latency_by_horizon.py` → `results/latency_by_horizon.json`: CPU latency (Apple M1 Pro, context 512) for
+H = 64/128/256/512, one series on 1 thread and 32 series on 8 threads, 14 models; our ONNX student is rolled out in
+64-step blocks (median feedback, and 64 sample paths as on the site) with onnxruntime held to the same thread count.
+`scripts/training_budget.py` → `results/training_budget.json`: laptop hours to make each of the 20 GIFT-scored 512-step
+students (training measured from the run's own log; teacher labels estimated from measured teacher CPU throughput) and
+the fine-tuning cost (Stage I runs vs Chronos-2's official fit). Results page: new "Efficiency" section (score vs time
+of one 64-step forecast, time vs horizon, GIFT-Eval vs laptop hours, fine-tuning cost tiles).
+**Result:** one 64-step forecast, 1 thread: student 1.3 ms, Timestral-5M 8.5 ms, Toto-2.0-4m 10.3 ms, t0-gamma ~150 ms.
+At 512 steps the student (8 passes) takes 10.0 ms: level with Timestral-5M (8.7) and Toto-2.0-4m (10.2), whose time
+barely moves with H; with 64 sample paths it takes 603 ms. Training: the published student ≈ 5.7 laptop hours (4.4 h
+training + 1.2 h labels, est.); the best ground-truth-only student (1M windows) 0.664 GIFT-Eval after 49 min, beaten by a
+distilled 300k-window student after 32 min (0.624). Fine-tuning: 0.5–1.7 min (student) vs 18 min (Chronos-2-small, MPS)
+and ~8 h (Chronos-2, CPU; out of memory on MPS).
+**Surprise / learned:** the student's latency edge is a short-horizon edge: Timestral, Toto 2.0, t0 and Chronos-2 decode
+long horizons in roughly one pass, so past ~512 steps the 64-step head loses its advantage (and sampled-path rollouts
+are slow in NumPy). Wall clock is a poor cost measure on a shared laptop: the C2 300k run's log is 150× slower on most
+intervals (GPU shared), so training time uses the lower quartile of seconds per step. None of the four companies
+publishes pretraining compute, so the foundation models are reference lines on the budget chart.
+**Next:** score accuracy past 64 steps on the fresh datasets (needs a benchmark run at H = 128/256, to be costed and
+approved), so the latency-by-horizon chart can carry accuracy too; a longer output head (128) would halve rollout passes.
+
+## 2026-12-04 — C23: finer input patches near the end of the series
+**Design:** C22's corpus and labels; vs B (last 512 in 16-step patches + older 1536 in 64-step): D = last 64 steps in
+4-step patches, E = last 128 in 8-step patches (`configs/study/stage_c23_finepatch.yaml`). Rule fixed in advance:
+better than B only if GIFT-Eval short improves with the interval below 1.
+**Result** (`results/finepatch_report.json`, one seed): GIFT-Eval D/B 0.999 [0.988, 1.010], E/B 0.996 [0.982, 1.010]:
+**rule not met**. Our suites: shapes D 0.932, E 0.898 (better); public data D 0.979, E 0.986; fresh electricity D 0.987.
+Fresh suites, forecast hours 1-8: electricity D 0.968 / E 0.936, pedestrians E 0.972, bikes E 0.962, but solar D 1.156 /
+E 1.208 (worse at the start).
+**Surprise / learned:** finer patches on the input barely move the first forecast hours: the student already sees the
+recent values at 16-step resolution. The early-hours gap is more likely on the output side (one query token decodes 16
+steps at once) or in the absence of autoregressive feedback. Solar gets worse with fine recent patches (night-zero
+boundaries?). **Next:** output-side precision (fine output tokens for steps 1-16), on B's input.
