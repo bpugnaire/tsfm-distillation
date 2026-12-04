@@ -1,0 +1,19 @@
+# Stage C24 (owner 2026-12-04): finer OUTPUT near the start of the forecast. C23 showed finer input patches do not
+# move the first forecast hours; suspect the output side (one query token decodes 16 steps at once). F = B's input
+# (last 512 in 16-step patches, older 1536 in 64-step patches) + output segments [[16, 4], [48, 16]]: steps 1-16 from
+# 4 query tokens of 4 steps, steps 17-64 from 3 of 16, one head per resolution (N-HiTS-style multi-resolution output).
+# Same corpus, labels, steps, seed as C22 B. Rule fixed in advance: better than B if GIFT-Eval short improves with the
+# interval below 1; the forecast-hour breakdown on the fresh suites says whether hours 1-8 improved.
+name: stage_c24_fineout
+base: configs/train/study_base_m.yaml
+teacher: timestral-5m
+reference_arm: B_ms_2048
+eval_suites: [shapes_ctx2048, multidomain_test_ctx2048, fresh_fr_power_ctx2048]
+arms:
+  - {name: B_ms_2048, type: existing, run: "stage_c22_longhist:B_ms_2048"}
+  - {name: F_fineout, mix: {multidomain_v4: 1000000}, alpha: 1.0,
+     override: {student: {arch: patch_transformer_ms, context_length: 2048, patch_size: 16, fine_len: 512, coarse_patch: 64,
+                          out_segments: [[16, 4], [48, 16]]},
+                data: {min_history: 0.9}, optim: {max_steps: 50000, warmup_steps: 1000, eval_every: 2500, patience: 1000}}}
+pairs:
+  - [F_fineout, B_ms_2048, "fine output tokens for steps 1-16 vs 16-step blocks throughout"]

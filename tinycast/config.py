@@ -122,6 +122,10 @@ class StudentConfig:
     # patch_transformer_mr (2026-12-04): any number of history segments, oldest first, as [length, patch] pairs summing
     # to context_length, e.g. [[1536, 64], [448, 16], [64, 4]]: finer patches near the end of the series.
     segments: list[list[int]] = dataclasses.field(default_factory=list)
+    # Output segments (2026-12-04, C24), [length, block] pairs from the forecast start, e.g. [[16, 4], [48, 16]]: the first
+    # 16 steps decoded by 4 query tokens of 4 steps, the rest by 3 of 16, each resolution with its own head. Empty = one
+    # resolution (horizon / out_patch_size tokens), as before.
+    out_segments: list[list[int]] = dataclasses.field(default_factory=list)
 
 
 @dataclasses.dataclass

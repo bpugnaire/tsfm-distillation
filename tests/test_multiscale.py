@@ -71,3 +71,31 @@ def test_multires_onnx_parity():
     p = Path(tempfile.mkdtemp()) / "mr.onnx"
     export_onnx(m, p)
     assert parity_report(m, p, n=64)["p99_rel_diff"] < 1e-4
+
+
+def test_output_segments():
+    c = _cfg()
+    c.out_segments = [[16, 4], [48, 16]]
+    m = Student(c).eval()
+    assert m.net.n_queries == 7 and len(m.net.heads) == 2
+    q = m(torch.randn(2, 2048).cumsum(1) + 50)
+    assert q.shape == (2, 13, 64) and torch.isfinite(q).all() and (q.diff(dim=1) >= -1e-5).all()
+
+
+def test_single_resolution_keeps_old_checkpoints():
+    import json
+
+    import pytest
+
+    from tinycast.config import StudentConfig, from_dict
+
+    m = Student(_cfg())
+    assert hasattr(m.net, "head") and not hasattr(m.net, "heads")
+    runs = Path("results/study/stage_c22_longhist/runs.json")
+    run = Path(json.loads(runs.read_text())["B_ms_2048"]) if runs.exists() else None
+    if run is None or not (run / "best.pt").exists():
+        pytest.skip("C22 checkpoint not on this machine (runs/ is not in git)")
+    b = Student(from_dict(StudentConfig, json.loads((run / "student_config.json").read_text())))
+    b.load_state_dict(
+        torch.load(run / "best.pt", map_location="cpu", weights_only=True)
+    )  # strict: same keys

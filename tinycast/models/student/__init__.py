@@ -130,13 +130,12 @@ class MultiTokenNet(nn.Module):
 
     def __init__(self, c: StudentConfig):
         super().__init__()
-        if c.horizon % c.out_patch_size:
-            raise ValueError(
-                f"horizon {c.horizon} must be a multiple of out_patch_size {c.out_patch_size}"
-            )
+        self.out_segs = [tuple(x) for x in c.out_segments] or [(c.horizon, c.out_patch_size)]
+        if sum(n for n, _ in self.out_segs) != c.horizon or any(n % p for n, p in self.out_segs):
+            raise ValueError(f"output segments {self.out_segs} do not tile horizon {c.horizon}")
         self.c = c
         self.n_patches = c.context_length // c.patch_size
-        self.n_queries = c.horizon // c.out_patch_size
+        self.n_queries = sum(n // p for n, p in self.out_segs)
         self.embed = nn.Sequential(
             nn.Linear(2 * c.patch_size, c.d_model * 2),
             nn.GELU(),
@@ -156,12 +155,30 @@ class MultiTokenNet(nn.Module):
         )  # fmt: skip
         self.encoder = nn.TransformerEncoder(layer, c.n_layers, enable_nested_tensor=False)
         self.norm = nn.LayerNorm(c.d_model)
-        self.head = MonotoneQuantileHead(c.d_model, c.out_patch_size, c.quantile_levels)
+        if c.out_segments:  # one head per output resolution (2026-12-04, C24)
+            self.heads = nn.ModuleList(
+                MonotoneQuantileHead(c.d_model, p, c.quantile_levels) for _, p in self.out_segs
+            )
+        else:  # single resolution: attribute name kept so older checkpoints load
+            self.head = MonotoneQuantileHead(c.d_model, c.out_patch_size, c.quantile_levels)
         self.recent = None
         if c.recent:
             self.recent = nn.Linear(2 * c.recent, c.horizon)
             nn.init.zeros_(self.recent.weight)
             nn.init.zeros_(self.recent.bias)
+
+    def _decode(self, h: torch.Tensor) -> torch.Tensor:
+        """Query-token states (B, Q, d) -> quantiles (B, K, H), one head per output segment."""
+        B = h.shape[0]
+        heads = list(self.heads) if self.c.out_segments else [self.head]
+        outs, start = [], 0
+        for (n, p), head in zip(self.out_segs, heads, strict=True):
+            q_n = n // p
+            q = head(h[:, start : start + q_n].reshape(B * q_n, -1))  # (B*q_n, K, p)
+            K = q.shape[1]
+            outs.append(q.view(B, q_n, K, p).permute(0, 2, 1, 3).reshape(B, K, n))
+            start += q_n
+        return torch.cat(outs, dim=-1)
 
     def forward(self, z: torch.Tensor, mask: torch.Tensor) -> torch.Tensor:
         B, p, Q = z.shape[0], self.c.patch_size, self.n_queries
@@ -170,9 +187,7 @@ class MultiTokenNet(nn.Module):
         tok = self.embed(torch.cat([zp * mp, mp], dim=-1))
         tok = torch.cat([tok, self.queries.expand(B, -1, -1)], dim=1) + self.pos
         h = self.norm(self.encoder(tok, mask=self.attn_mask)[:, -Q:])  # (B, Q, d)
-        q = self.head(h.reshape(B * Q, -1))  # (B*Q, K, out_patch)
-        K = q.shape[1]
-        out = q.view(B, Q, K, -1).permute(0, 2, 1, 3).reshape(B, K, Q * self.c.out_patch_size)
+        out = self._decode(h)
         if self.recent is not None:  # same offset on every level: quantiles stay ordered
             r = self.c.recent
             mr = mask[:, -r:].to(z.dtype)
@@ -225,9 +240,7 @@ class MultiScaleNet(MultiTokenNet):
         )
         tok = torch.cat([tok, self.queries.expand(B, -1, -1)], dim=1) + self.pos
         h = self.norm(self.encoder(tok, mask=self.attn_mask)[:, -Q:])
-        q = self.head(h.reshape(B * Q, -1))
-        K = q.shape[1]
-        out = q.view(B, Q, K, -1).permute(0, 2, 1, 3).reshape(B, K, Q * self.c.out_patch_size)
+        out = self._decode(h)
         if self.recent is not None:
             r = self.c.recent
             mr = m[:, -r:]
@@ -275,9 +288,7 @@ class MultiResNet(MultiTokenNet):
             start += n
         tok = torch.cat([*toks, self.queries.expand(B, -1, -1)], dim=1) + self.pos
         h = self.norm(self.encoder(tok, mask=self.attn_mask)[:, -Q:])
-        q = self.head(h.reshape(B * Q, -1))
-        K = q.shape[1]
-        out = q.view(B, Q, K, -1).permute(0, 2, 1, 3).reshape(B, K, Q * self.c.out_patch_size)
+        out = self._decode(h)
         if self.recent is not None:
             r = self.c.recent
             mr = m[:, -r:]
