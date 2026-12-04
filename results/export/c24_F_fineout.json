@@ -1,0 +1,22 @@
+{
+ "run": "2026-12-04_stage_c24_fineout_F_fineout",
+ "n_params": 943108,
+ "fp32": {
+  "n": 1000,
+  "max_abs_diff": 524288.0,
+  "max_rel_diff": 9.759667591424659e-05,
+  "p99_rel_diff": 1.5372146435765899e-06,
+  "finite": true,
+  "monotone": true,
+  "size_mb": 3.985
+ },
+ "int8": {
+  "n": 1000,
+  "max_abs_diff": 9892741120.0,
+  "max_rel_diff": 0.21560536324977875,
+  "p99_rel_diff": 0.058809246867895126,
+  "finite": true,
+  "monotone": true,
+  "size_mb": 1.359
+ }
+}

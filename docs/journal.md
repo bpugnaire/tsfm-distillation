@@ -692,3 +692,13 @@ E 1.208 (worse at the start).
 recent values at 16-step resolution. The early-hours gap is more likely on the output side (one query token decodes 16
 steps at once) or in the absence of autoregressive feedback. Solar gets worse with fine recent patches (night-zero
 boundaries?). **Next:** output-side precision (fine output tokens for steps 1-16), on B's input.
+
+## 2026-12-04 — C24: finer OUTPUT for the first forecast steps
+**Design:** B's input + output segments [[16, 4], [48, 16]] (steps 1-16 from 4 query tokens of 4 steps, 17-64 from 3 of
+16, one head per resolution); same corpus, labels, steps, seed (`configs/study/stage_c24_fineout.yaml`).
+**Result** (`results/fineout_report.json`, one seed): GIFT-Eval short 0.604 vs B 0.615, F/B 0.982 [0.960, 1.002]: the
+interval touches 1, so **by the pre-registered rule not a confirmed gain**; ~2% in every frequency group. Our suites:
+shapes 0.964 [0.929, 1.000], public data 0.988 [0.976, 0.999], fresh electricity 0.991. Fresh suites, forecast hours
+1-4: solar 0.944, bikes 0.949, pedestrians 0.980, wind 0.989, electricity 1.006; whole horizon mixed (solar 1.047).
+**Learned:** the output side is where the start of the forecast is decided: fine output tokens sharpen hours 1-4 on most
+fresh data, where finer input patches (C23) did not. The effect is small (1-2% overall) and needs seeds to confirm.
