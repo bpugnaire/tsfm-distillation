@@ -1,0 +1,30 @@
+# GENERATED from configs/study/stage_c25_seeds_bf.yaml (one arm per study: each is exported and scored as soon as it ends)
+name: stage_c25_B_s2
+base: configs/train/study_base_m.yaml
+teacher: timestral-5m
+reference_arm: B_s2
+eval_suites:
+- shapes_ctx2048
+- multidomain_test_ctx2048
+- fresh_fr_power_ctx2048
+arms:
+- name: B_s2
+  seed: 2
+  mix:
+    multidomain_v4: 1000000
+  alpha: 1.0
+  override:
+    student:
+      arch: patch_transformer_ms
+      context_length: 2048
+      patch_size: 16
+      fine_len: 512
+      coarse_patch: 64
+    data:
+      min_history: 0.9
+    optim:
+      max_steps: 50000
+      warmup_steps: 1000
+      eval_every: 2500
+      patience: 1000
+pairs: []

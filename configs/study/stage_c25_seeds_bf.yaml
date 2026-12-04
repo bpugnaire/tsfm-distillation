@@ -1,0 +1,27 @@
+# Stage C25 (owner 2026-12-04, night): seeds 1-2 for C22 B (multi-scale input) and C24 F (B + fine output tokens).
+# Seed 0 of each exists. Same corpus (a57ea9d2cf), labels, steps; only init + batch order change. Decides whether F's
+# GIFT-Eval gain over B (0.982 [0.960, 1.002], seed 0) holds: pooled F/B over 3 seeds each, configs and seeds resampled
+# (scripts/seeds_bf_report.py). Order interleaved so a cut-short night still leaves a complete pair.
+name: stage_c25_seeds_bf
+base: configs/train/study_base_m.yaml
+teacher: timestral-5m
+reference_arm: B_s1
+eval_suites: [shapes_ctx2048, multidomain_test_ctx2048, fresh_fr_power_ctx2048]
+arms:
+  - {name: B_s1, seed: 1, mix: {multidomain_v4: 1000000}, alpha: 1.0,
+     override: {student: {arch: patch_transformer_ms, context_length: 2048, patch_size: 16, fine_len: 512, coarse_patch: 64},
+                data: {min_history: 0.9}, optim: {max_steps: 50000, warmup_steps: 1000, eval_every: 2500, patience: 1000}}}
+  - {name: F_s1, seed: 1, mix: {multidomain_v4: 1000000}, alpha: 1.0,
+     override: {student: {arch: patch_transformer_ms, context_length: 2048, patch_size: 16, fine_len: 512, coarse_patch: 64,
+                          out_segments: [[16, 4], [48, 16]]},
+                data: {min_history: 0.9}, optim: {max_steps: 50000, warmup_steps: 1000, eval_every: 2500, patience: 1000}}}
+  - {name: B_s2, seed: 2, mix: {multidomain_v4: 1000000}, alpha: 1.0,
+     override: {student: {arch: patch_transformer_ms, context_length: 2048, patch_size: 16, fine_len: 512, coarse_patch: 64},
+                data: {min_history: 0.9}, optim: {max_steps: 50000, warmup_steps: 1000, eval_every: 2500, patience: 1000}}}
+  - {name: F_s2, seed: 2, mix: {multidomain_v4: 1000000}, alpha: 1.0,
+     override: {student: {arch: patch_transformer_ms, context_length: 2048, patch_size: 16, fine_len: 512, coarse_patch: 64,
+                          out_segments: [[16, 4], [48, 16]]},
+                data: {min_history: 0.9}, optim: {max_steps: 50000, warmup_steps: 1000, eval_every: 2500, patience: 1000}}}
+pairs:
+  - [F_s1, B_s1, "fine output vs multi-scale, seed 1"]
+  - [F_s2, B_s2, "fine output vs multi-scale, seed 2"]
