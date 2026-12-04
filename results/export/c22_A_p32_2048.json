@@ -1,0 +1,22 @@
+{
+ "run": "2026-12-04_stage_c22_longhist_A_p32_2048",
+ "n_params": 878928,
+ "fp32": {
+  "n": 1000,
+  "max_abs_diff": 393216.0,
+  "max_rel_diff": 9.749586024554446e-05,
+  "p99_rel_diff": 1.1204091379113379e-06,
+  "finite": true,
+  "monotone": true,
+  "size_mb": 3.723
+ },
+ "int8": {
+  "n": 1000,
+  "max_abs_diff": 10905878528.0,
+  "max_rel_diff": 0.1299717277288437,
+  "p99_rel_diff": 0.02689339593052864,
+  "finite": true,
+  "monotone": true,
+  "size_mb": 1.313
+ }
+}

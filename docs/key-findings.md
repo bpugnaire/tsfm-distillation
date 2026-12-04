@@ -128,6 +128,17 @@ wind (+2.4%) and electricity (+6.7%). **Intuition.** Fine-tuning teaches each se
 counter is, how much solar a region has installed). Wind follows weather that no history reveals, and national-scale
 electricity is a smooth aggregate the general model already handles. `results/fresh_headline.json`.
 
+## 5b. Long history helps a small student only if the recent past stays sharp (C22)
+
+Same windows and teacher labels (all with 2048 steps really observed), three ways to read them. A multi-scale input
+(last 512 steps in 16-step patches, the older 1536 in 64-step patches) beats reading only 512 steps by 9% on GIFT-Eval
+(17% on sub-hourly sensor data, 8% on daily-and-slower series where yearly patterns live) and by 4-8% on fresh
+solar, bikes and pedestrians. Uniform 32-step patches over 2048 steps gain less and lose on fresh electricity and bikes.
+**Intuition.** The forecast for the next hours depends on fine detail of the last hours; seasonality and level come
+from far back but need little resolution. Coarse tokens for the old past and fine tokens for the recent past give both,
+at fewer tokens than 512 steps at 16-step patches plus 1536 more. Earlier 2048-step students also trained on windows
+that were mostly empty padding, so they learned to ignore old history. `results/longhist_report.json`, one seed.
+
 ## 6. Things that did not matter as much as expected
 - **Which teacher, at scale:** Toto-313m, t0-gamma, Timestral-28M and an ensemble of three all within 4% at 1M windows (C3).
   The ensemble gain seen at 30k windows (2%) disappeared.

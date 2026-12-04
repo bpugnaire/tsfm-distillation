@@ -606,3 +606,54 @@ our site student 0.678 (13% behind its teacher), ahead of Chronos-Bolt-tiny and 
 hourly history before the archive started. **Surprise:** on rivers the smallest Timestral is the best model overall,
 and bigger is not better within either family. **Next:** re-run as the archive grows (more origins), fine-tune once a
 few months of history exist.
+
+## 2026-11-29 — Site redesign: the student against Timestral, Toto and t0 on fresh data
+**Did:** Home page rebuilt around the comparison with the three model families the owner cares about (Mistral Timestral,
+Datadog Toto 2.0, The Forecasting Company t0; Chronos-2 kept as a reference row). Two new scripts, both read existing
+per-window results only (no new forecasts): `scripts/family_compare.py` -> `results/family_compare.json` (6 fresh
+datasets x every model, paired ratios with a bootstrap over series, zero-shot and fine-tuned student) and
+`scripts/gift_eval_terms.py` -> `results/gift_by_term.json` (GIFT-Eval short/medium/long/all 97 with the leaderboard rule).
+Site now shows: the family matrix (toggle fine-tuned / zero-shot), GIFT-Eval by horizon (chained, one-pass C20 and routed
+students), six finding tiles (3-seed core claim, teacher size, fine-tuning, forgetting, long horizons, rivers). Results
+page: leaderboards for the five new fresh suites, a "Fine-tuning on fresh data" findings group (Stages F-H), the
+teacher-label and teacher-size findings switched to their 3-seed numbers, small-models chart moved there; Stage D cards
+dropped (superseded by Stages F-H).
+**Result:** fine-tuned student vs the 7 Timestral/Toto/t0 models on 5 fresh datasets: 13 wins, 6 ties, 16 losses (35
+comparisons). Zero-shot student vs Toto-2.0-4m: -22% on bikes, -14% on pedestrians, -7% on electricity. GIFT-Eval all 97:
+routed students 0.580 vs Toto-2.0-4m 0.524, Timestral-5M 0.479, t0-gamma 0.452 (same numbers as the 2026-11-26 entry).
+**Surprise / learned:** on bikes and pedestrians the expected order holds (the fine-tuned student beats the smallest
+model of each family and loses to the largest, t0-gamma most clearly), but Toto-2.0-4m is an outlier: even the untouched
+student beats it by 22% on bikes and 14% on pedestrians, while against Timestral-5M it is level (ratios 1.006 and 1.024). On electricity the
+ordering flips: the 200-300M models are the ones the fine-tuned student loses to most (+10-13%).
+**Next:** owner review of the site; commit together with the other session's uncommitted results.
+
+## 2026-12-03 — Results page: one leaderboard per fresh dataset, an "All fresh" average, a forecast explorer
+**Did:** Results page rebuilt around a size-against-score chart with shared tabs (All fresh, the 6 fresh datasets, shapes, public data, GIFT-Eval), only the published student (plus its fine-tuned version on fresh data). `scripts/family_compare.py` now also writes an "All fresh" average (geometric mean of the 6 per-dataset scores, each dataset weighing the same, 95% CI from a bootstrap over series within every dataset) and an interval for the fine-tuned student per dataset. The small-models comparison is now size against score. Findings regrouped into toggleable sections (training recipe, what it learns from, data and teacher, fine-tuning); dropped the "what the student is worth" cards, the int8 card and the single-seed teacher-choice card. New page `explore.html`: 12 random windows per fresh dataset (one per series, seed 0), every model's saved forecast (median + 80% band), per-window scores; built by `build_web_data.py` from `results/<suite>/<model>.json` (`forecasts_f16`) into `web/public/data/explore.json`.
+**Result:** All fresh (`results/family_compare.json`): untouched student 0.662 [0.649, 0.675], fine-tuned 0.631 [0.616, 0.644] (rivers zero-shot); Timestral-5M 0.637, Toto-2.0-4m 0.707, Toto-2.0-22m 0.645, t0-gamma 0.591, Timestral-209M 0.595.
+**Surprise / learned:** The old electricity tab mixed window sets: the student row (0.651) came from the Stage C15 table, scored on the stale 312-window suite, while the other models were on the refreshed 494 windows (student there 0.677). Electricity now reads from the same file as the other fresh datasets, so every row of a tab shares its windows. The real-future student is therefore not on the fresh tabs (only scored on the old windows); it stays on shapes and public data.
+**Next:** Score the real-future student on the 494-window electricity suite if we want it back on the fresh boards.
+
+## 2026-12-04 — Two pattern-driven fresh datasets (Paris traffic, Wikipedia page views), Stage I, history-length ablation
+**Did:** Owner: add fresh data driven by daily/weekly patterns rather than weather, and show that the 512-step history matters. New sources `tinycast/data/sources/paris_traffic.py` (Ville de Paris permanent road sensors, ODbL; 120 sensors drawn at random, seed 0, among those >= 90% observed and >= 50 vehicles/h) and `tinycast/data/sources/wikipedia.py` (Wikimedia pageviews API, CC0; 30 editions x desktop/mobile-web, list fixed before scoring). Registered as `fresh_paris_traffic` (2,386 windows) and `fresh_wiki` (2,820 windows), same rules as the other fresh suites; leakage test added for both. Stage I (`configs/study/stage_i_fresh_patterns.yaml`, generated by `scripts/study_configs/make_stage_i.py`, written before any score): pre-registered replay arm, 1 year, 3 seeds, plus full and teacher-label fine-tuning for context. `scripts/history_ablation.py`: the same windows forecast from only the last 64 / 192 steps vs 512, for our student, Timestral-5M, Toto-2.0-4m, t0-gamma and Chronos-2 on all 8 fresh datasets (lengths are multiples of Toto's 32-step patch; windows with < 50% observed in the last 64 steps dropped for every model and length). `scripts/explore_forecasts.py`: float32 forecasts for the explorer page.
+**Result:**
+- Zero-shot (`results/fresh_paris_traffic/summary.json`, `results/fresh_wiki/summary.json`): traffic: student 0.550, Timestral-5M 0.557, Toto-2.0-4m 0.750, t0-gamma 0.447, Chronos-2 0.444. Wikipedia: student 0.588, Timestral-5M 0.544, Toto-2.0-4m 0.685, t0-gamma 0.448.
+- Fine-tuned, replay, 1 year, 3 seeds (`results/fresh_headline.json`): traffic 0.486 (vs untouched 0.884 [0.874, 0.895]; vs Timestral-5M 0.873 [0.863, 0.884]; vs t0-gamma 1.088 [1.074, 1.101]); Wikipedia 0.485 (vs untouched 0.824 [0.793, 0.854]; vs Timestral-5M 0.890 [0.872, 0.908]; vs t0-gamma 1.083 [1.064, 1.103]). Replay again avoids forgetting; full fine-tuning on Wikipedia makes the shapes 2.3x worse (`results/study/stage_i_fresh_patterns/table.md`).
+- All 8 fresh datasets (`results/family_compare.json`): fine-tuned 0.591 [0.579, 0.602], untouched 0.638; Timestral-5M 0.614, Timestral-28M 0.585, Toto-2.0-4m 0.709, Toto-2.0-22m 0.628, t0-gamma 0.551. Fine-tuned beats its teacher on 5 of 7 datasets with history.
+- History (`results/history_ablation.json`), student, error at 512 / error at 64 steps: Wikipedia 0.495 [0.467, 0.526], traffic 0.505, bikes 0.512, pedestrians 0.560, electricity 0.667, solar 0.842, rivers ~0.89, wind 0.942. Same ordering for every model.
+**Surprise / learned:** The expectation stated in the ablation script before running held: on pattern data, 21 days of history halves the error compared with 2.7 days and still cuts it ~20-25% compared with 8 days; on wind it barely matters. Our student gains more from long history than t0-gamma and Chronos-2 on bikes, pedestrians and traffic (they are better from short histories), which is where its 512-step window pays. The benchmark's float16 forecast storage overflowed on ~1,500 of 2,820 Wikipedia windows (and on national electricity): scores were unaffected (computed in float32 first), but the stored lines were not usable, hence `explore_forecasts.py`. The distillation corpus contains older daily/weekly Wikipedia page views (wiki-rolling_nips, kaggle_web_traffic_weekly): no leakage, but the domain is not new to the student. Toto-2.0 refuses histories that are not a multiple of 32 steps.
+**Next:** Same-hours-last-year baseline (the yearly-pattern question); last-value baseline as a benchmark model for rivers and wind.
+
+## 2026-12-04 — C22: a student that uses long history (multi-scale input)
+**Design** (`configs/study/stage_c22_longhist.yaml`, fixed before results): 1M data-v4 windows with >= 90% of a 2048-step
+history observed, Timestral-5M labels from those 2048 steps; A = 2048 steps in 32-step patches, B = multi-scale (last 512
+in 16-step patches + older 1536 in 64-step patches, 56 tokens), C = same windows and labels, student reads the last 512.
+**Result** (`results/longhist_report.json`, one seed): GIFT-Eval short with 2048 steps of history: **B/C 0.909 [0.863,
+0.953]**; by frequency, sub-hourly 0.826 [0.747, 0.907], hourly 0.965 [0.929, 1.008], daily and slower 0.921 [0.852,
+0.978]. A/C 0.954 overall but worse than C on fresh electricity (1.087) and bikes (1.057). B/A 0.953 [0.921, 0.980].
+Fresh suites, B/C: solar 0.923, pedestrians 0.917, bikes 0.958, electricity 0.988 (n.s.), wind 0.988 (n.s.).
+**Surprise / learned:** history length was never the problem; how it is tokenised was. Uniform 32-step patches blur the
+recent past (worse at short range); keeping the recent 512 steps fine and compressing the rest coarsely gives the gains
+of long history without losing short-range detail. Against the site student (3M windows incl. synthetic, 512 steps), B
+is mixed (pedestrians 0.948, solar 0.977, but electricity 1.019, bikes 1.048, GIFT 0.615 vs 0.582): it was trained on
+1M real windows only, all from long series. **Next:** the multi-scale architecture with the site recipe (3M windows,
+synthetic included, short series allowed with missing old history), seeds.
