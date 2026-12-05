@@ -702,3 +702,20 @@ shapes 0.964 [0.929, 1.000], public data 0.988 [0.976, 0.999], fresh electricity
 1-4: solar 0.944, bikes 0.949, pedestrians 0.980, wind 0.989, electricity 1.006; whole horizon mixed (solar 1.047).
 **Learned:** the output side is where the start of the forecast is decided: fine output tokens sharpen hours 1-4 on most
 fresh data, where finer input patches (C23) did not. The effect is small (1-2% overall) and needs seeds to confirm.
+**Update (same day):** owner decision: the cost-to-run / cost-to-train charts are removed from the site (the scripts and
+`results/latency_by_horizon.json`, `results/training_budget.json` stay as records). The history-length chart moved from
+the leaderboard area into the Findings, as its own toggleable section ("History length").
+
+## 2026-12-05 — C25 seeds: fine output tokens do not hold up; multi-scale B is stable
+**Result** (`results/seeds_bf.json`, `scripts/seeds_bf_report.py`; GIFT-Eval short, 2048 history): B 0.615 / 0.608 / 0.609,
+F 0.604 / 0.643 / 0.613 (seeds 0/1/2). Per seed F/B 0.982, 1.059, 1.005; **pooled 1.015 [0.985, 1.057]**, no group
+different from 1. C24's 2% was seed luck; F is also less stable across seeds. B's multi-scale gain over the 512-step
+control (C, one seed: 0.677) stands at ~10% with B's mean 0.611.
+**Also checked (convergence objection to the core claim):** validation WQL improves by only 0-1.2% over the last quarter of
+training for both real-future and distilled students, at 1M and 3M windows; and tripling the training steps (1M -> 3M runs,
+50k -> 150k steps) left real-future students flat on GIFT-Eval (0.655 -> 0.661) while distilled ones improved (0.591 ->
+0.581). So the gap is not "real-future training converges more slowly" (the framing of Synthetic Data Distillation,
+arXiv 2609.09586), at least at our scale.
+**Learned:** one seed is not enough even for a 2% architecture result; the multi-token output layout is sensitive to init.
+**Next (for the paper):** core claim with a second teacher family (Toto-2.0) at 1M windows; 300k and 10M points on the
+3-seed curve; a seed for C (512 control) so the multi-scale gain rests on 3 vs 3.

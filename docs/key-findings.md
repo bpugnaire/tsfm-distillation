@@ -84,7 +84,11 @@ opposite happened (C13, C15):
 Teacher labels win at both scales on every seed (10-12%). **Whether the gap widens is not established:** 3M vs 1M ratio
 0.975 [0.942, 1.006]. The earlier 0.908 -> 0.868 mixed teachers (28M at 1M, 5M at 3M). What holds: real-future training
 does not improve from 1M to 3M (0.655 -> 0.661 on average), distillation does (0.591 -> 0.581). Training noise is ~3%
-for real-future students and ~1% for distilled ones. **Intuition.** With the real future,
+for real-future students and ~1% for distilled ones. **Not just slower convergence** (2026-12-05): over the last quarter of
+training both kinds of student gain 0-1.2% on validation, and 3x more steps (1M -> 3M runs) left real-future students flat
+on GIFT-Eval. Related work: Synthetic Data Distillation (arXiv 2609.09586) shows the same principle on synthetic data with a
+known generator (as faster convergence); DistilTS (arXiv 2601.12785) distils TSFMs but with point forecasts, no data
+scaling and no real-future control. **Intuition.** With the real future,
 more windows mostly add more noisy single draws; a 1M-parameter model saturates on what it can extract from them. Teacher
 labels are already denoised distributions, so each extra window adds a clean, informative example, and the student keeps
 moving towards the teacher (at 3M it even beats Timestral-5M on our shapes test). We are far below the data scale where the
@@ -136,7 +140,8 @@ Same windows and teacher labels (all with 2048 steps really observed), three way
 solar, bikes and pedestrians. Uniform 32-step patches over 2048 steps gain less and lose on fresh electricity and bikes.
 **Intuition.** The forecast for the next hours depends on fine detail of the last hours; seasonality and level come
 from far back but need little resolution. Coarse tokens for the old past and fine tokens for the recent past give both,
-at fewer tokens than 512 steps at 16-step patches plus 1536 more. Earlier 2048-step students also trained on windows
+at fewer tokens than 512 steps at 16-step patches plus 1536 more. **Seeds (2026-12-05):** B scores 0.615 / 0.608 /
+0.609; finer output tokens for the first steps (C24 "F") do not hold up: pooled 1.015 [0.985, 1.057] over 3 seeds each. Earlier 2048-step students also trained on windows
 that were mostly empty padding, so they learned to ignore old history. `results/longhist_report.json`, one seed.
 
 ## 6. Things that did not matter as much as expected

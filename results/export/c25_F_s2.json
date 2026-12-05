@@ -1,0 +1,22 @@
+{
+ "run": "2026-12-05_stage_c25_F_s2_F_s2",
+ "n_params": 943108,
+ "fp32": {
+  "n": 1000,
+  "max_abs_diff": 557056.0,
+  "max_rel_diff": 9.727376891532913e-05,
+  "p99_rel_diff": 1.2452233022486325e-06,
+  "finite": true,
+  "monotone": true,
+  "size_mb": 3.985
+ },
+ "int8": {
+  "n": 1000,
+  "max_abs_diff": 9093021696.0,
+  "max_rel_diff": 0.23739945888519287,
+  "p99_rel_diff": 0.047342803329229355,
+  "finite": true,
+  "monotone": true,
+  "size_mb": 1.359
+ }
+}

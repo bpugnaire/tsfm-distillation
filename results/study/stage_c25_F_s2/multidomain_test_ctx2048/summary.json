@@ -1,0 +1,85 @@
+{
+ "suite": "multidomain_test_ctx2048",
+ "baseline": "seasonal_naive",
+ "rows": [
+  {
+   "model": "F_s2",
+   "kind": "student",
+   "n_params": 943108,
+   "size_mb": 3.8,
+   "native_levels": [
+    0.01,
+    0.05,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    0.95,
+    0.99
+   ],
+   "rel_wql": 0.6579733819220357,
+   "rel_wql_ci": [
+    0.6287726103017476,
+    0.6932313281834697
+   ],
+   "rel_mase": 0.7313216313897986,
+   "rel_mase_ci": [
+    0.7016521506545992,
+    0.7633710762533189
+   ],
+   "mean_wql": 0.22581173333333335,
+   "mean_cov80": 0.8309755333333333,
+   "mean_cov98": 0.98741565,
+   "tails_extrapolated": false,
+   "latency_ms_t1_b1": null,
+   "latency_ms_t8_b32": null,
+   "n_windows": 600,
+   "n_clusters": 425
+  },
+  {
+   "model": "seasonal_naive",
+   "kind": "seasonal_naive",
+   "n_params": 0,
+   "size_mb": null,
+   "native_levels": [
+    0.01,
+    0.05,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    0.95,
+    0.99
+   ],
+   "rel_wql": 1.0,
+   "rel_wql_ci": [
+    1.0,
+    1.0
+   ],
+   "rel_mase": 1.0,
+   "rel_mase_ci": [
+    1.0,
+    1.0
+   ],
+   "mean_wql": 0.42834823333333333,
+   "mean_cov80": 0.6717479333333334,
+   "mean_cov98": 0.9441402166666666,
+   "tails_extrapolated": false,
+   "latency_ms_t1_b1": null,
+   "latency_ms_t8_b32": null,
+   "n_windows": 600,
+   "n_clusters": 425
+  }
+ ],
+ "git_sha": "4ed5526d2c388d08de1169eaca7d3064d0e764ad-dirty"
+}
