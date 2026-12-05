@@ -14,19 +14,43 @@ export interface Row { model: string; label: string; role: Role; rel_wql: number
 export interface Suite { rows: Row[]; n_windows: number; n_series: number; source: string[] }
 export interface GiftRow { model: string; label: string; role: Role; crps: number; mase: number | null }
 export interface Contrast { suite: string; name: string; ratio: Ratio; source: string }
-export interface Finding { group: "worth" | "recipe" | "ship"; title: string; versus: string; text: string; takeaway: string; contrasts: Contrast[] }
+export interface Finding { group: "labels" | "scale" | "fresh"; title: string; versus: string; text: string; takeaway: string; contrasts: Contrast[] }
 export interface Results {
   suites: Record<string, Suite>;
   gift: { n_configs: number; rank: number; n_models: number; rows: GiftRow[]; small: { n_configs: number; rows: SmallRow[] }; source: string[] };
   findings: Finding[];
   splits: { train_end: string; fresh_start: string; releases: Record<string, string> };
   size_score: SizeScore;
+  family: Family;
+  gift_terms: GiftTerms;
+  history: Record<string, HistSuite | string>;
 }
+export interface HistSuite { n_windows: number; n_series: number; lengths: number[]; models: Record<string, { score: Record<string, Ratio>; full_over: Record<string, Ratio> }>; source: string[] }
+export interface FamRow { model: string; label: string; role: Role; company: string | null; rel_wql: number; ci: [number, number]; n_params: number }
+export interface FamDataset {
+  suite: string; label: string; n_windows: number; n_series: number; target_start: string; rows: FamRow[];
+  student: { rel_wql: number; ci: [number, number]; n_params: number };
+  zero_shot: Record<string, Ratio>;
+  fine_tuned: { rel_wql: number; ci: [number, number]; vs_zero_shot_student: Ratio; vs: Record<string, Ratio> } | null;
+  source: string[];
+}
+export interface FamAverage {
+  suites: string[]; rows: FamRow[];
+  student: { rel_wql: number; ci: [number, number]; n_params: number };
+  fine_tuned: { rel_wql: number; ci: [number, number]; n_params: number; zero_shot_on: string[] };
+}
+export interface Family { datasets: FamDataset[]; average: FamAverage; models: { model: string; label: string; company: string; family: string; n_params: number }[]; source: string }
+export interface TermRow { model: string; label: string; ours: boolean; n_params: number | null; short: number; medium: number; long: number; all: number }
+export interface GiftTerms { n_configs: Record<"short" | "medium" | "long" | "all", number>; rows: TermRow[]; source: string[] }
 export interface SzScore { score: number; ci: [number, number] | null; cov80?: number; source: string }
 export interface SzStudent { run: string; label: string; n_params: number; size: string; multi_token: boolean; context: number; windows: number;
   teacher: string; distilled: boolean; published: boolean; scores: Record<string, SzScore> }
 export interface SzZoo { model: string; label: string; n_params: number; teacher: boolean; gift_leakage?: boolean; scores: Record<string, SzScore> }
 export interface SizeScore { students: SzStudent[]; zoo: SzZoo[] }
+export interface ExModel { model: string; label: string; role: Role; q: number[][][]; score: (number | null)[] }
+export interface ExWindow { series: string; start: string; context: (number | null)[]; future: (number | null)[] }
+export interface ExDataset { suite: string; label: string; windows: ExWindow[]; models: ExModel[]; source: string[] }
+export interface Explore { quantiles: number[]; ctx: number; datasets: ExDataset[] }
 export interface Snippet { file: string; line: number; code: string; lang: "python" | "typescript" }
 
 const base = import.meta.env.BASE_URL;

@@ -9,6 +9,7 @@ Outputs (web/public/data/):
                 plus per-shape scores of the student, to pick where it works and where it fails
   results.json  leaderboards (3 test sets + GIFT-Eval), findings (paired comparisons), fine-tuning curves, splits
   code.json     source of the functions the posts show, extracted from the repo
+  explore.json  a random sample of fresh-data windows with every model's forecast (0.1 / 0.5 / 0.9 quantiles)
 """
 
 import importlib
@@ -206,7 +207,7 @@ def leaderboards() -> dict:
         )
         ms = onnx["latency"]["threads1_batch1"]["p50_ms"] if onnx else None
         rows.append({"model": "student", "rel_wql": a["rel_wql"], "ci": a["rel_wql_ci"], "cov80": a["cov80"],
-                     "n_params": 946368, "ms": ms})  # fmt: skip
+                     "n_params": 866640, "ms": ms})  # fmt: skip
         g = _arm(GT_STUDENT["stage"], s, GT_STUDENT["arm"])
         rows.append({"model": "student-gt", "rel_wql": g["rel_wql"], "ci": g["rel_wql_ci"], "cov80": g["cov80"],
                      "n_params": 946368, "ms": None})  # fmt: skip
@@ -272,7 +273,7 @@ def gift() -> dict:
 
 # ---------------------------------------------------------------------------------------------------- findings
 SUITE_NAMES = {"fresh_fr_power": "Fresh electricity", "shapes": "Synthetic shapes", "multidomain_test": "Public data",
-               "pedestrian_test": "Pedestrian counts", "gift": "GIFT-Eval"}  # fmt: skip
+               "pedestrian_test": "Pedestrian counts", "gift": "GIFT-Eval", "fresh_mel_ped": "Fresh pedestrian counts"}  # fmt: skip
 
 
 def _study_pair(stage: str, a: str, b: str, suites=SUITES) -> list[dict]:
@@ -302,62 +303,123 @@ def _gift_pair(a: str, b: str) -> list[dict]:
              "ratio": r["ratio"], "source": rel(p)}]  # fmt: skip
 
 
+def _seed_pairs() -> list[dict]:
+    p = ROOT / "results" / "seeds_core_claim.json"
+    d = read(p)
+    return [{"suite": "gift", "name": f"GIFT-Eval, {k.upper()} windows", "ratio": d[k]["kd_over_gt_pooled"], "source": rel(p)}
+            for k in ("1m", "3m")]  # fmt: skip
+
+
+def _teacher_size_pair() -> list[dict]:
+    p = ROOT / "results" / "seeds_teacher_size.json"
+    d = read(p)
+    return [
+        {
+            "suite": "gift",
+            "name": f"GIFT-Eval ({d['n_configs']} configs)",
+            "ratio": d["ratio_5m_over_28m"],
+            "source": rel(p),
+        }
+    ]
+
+
+FRESH_SHORT = {"Electricity consumption (FR)": "Electricity (FR)", "Solar production (FR)": "Solar (FR)",
+               "Wind production (FR)": "Wind (FR)", "Bike counters (Paris)": "Bike counters (Paris)",
+               "Pedestrian counts (Melbourne)": "Pedestrians (Melbourne)", "Road traffic (Paris)": "Road traffic (Paris)",
+               "Wikipedia page views": "Wikipedia page views"}  # fmt: skip
+
+
+def _lc(name: str) -> str:
+    """Lower-case a dataset name for a sentence, except proper nouns."""
+    return name if name.startswith("Wikipedia") else name.lower()
+
+
+def _verdicts(pairs: list[dict]) -> dict[str, list[str]]:
+    """Dataset names by paired verdict: win (CI below 1), loss (CI above 1), tie."""
+    out = {"win": [], "loss": [], "tie": []}
+    for c in pairs:
+        lo, hi = c["ratio"][1], c["ratio"][2]
+        out["win" if hi < 1 else "loss" if lo > 1 else "tie"].append(_lc(c["name"].split(" (")[0]))
+    return out
+
+
+def _and(xs: list[str]) -> str:
+    return xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " and " + xs[-1]
+
+
+def _fresh_pairs(key: str) -> list[dict]:
+    p = ROOT / "results" / "fresh_headline.json"
+    d = read(p)
+    out = [
+        {"suite": "fresh", "name": FRESH_SHORT[k], "ratio": v[key], "source": rel(p)}
+        for k, v in d.items()
+    ]
+    return sorted(out, key=lambda c: c["ratio"][0])
+
+
+def _forgetting_pairs() -> list[dict]:
+    t = ROOT / "results" / "study" / "stage_g_fresh_ped" / "table.json"
+    tab = read(t)["suites"]
+    out = []
+    for s in ("shapes", "multidomain_test"):
+        for arm, how in (("full_mel_1y", "plain fine-tuning"), ("replay_mel_1y", "with replay")):
+            pr = next(p for p in tab[s]["pairs"] if p["a"] == arm and p["b"] == "zero_shot")
+            out.append(
+                {
+                    "suite": s,
+                    "name": f"{SUITE_NAMES[s]}, {how}",
+                    "ratio": pr["ratio"],
+                    "source": rel(t),
+                }
+            )
+    return out
+
+
 def findings() -> list[dict]:
     """(group, title, versus, text, takeaway, contrasts). Titles are claims; the numbers come from the files."""
-    S, T = STUDENT["stage"], STUDENT["arm"]
+    ft_t, ft_z = _fresh_pairs("timestral-5m"), _fresh_pairs("vs_zero_shot_student")
+    vt, vz = _verdicts(ft_t), _verdicts(ft_z)
+    gains = [round((1 - c["ratio"][0]) * 100) for c in ft_z if c["ratio"][2] < 1]
+    gmin, gmax = min(gains), max(gains)
     F = [
-        ("worth", "Better than Toto-2.0-4m on our test sets, with 5× fewer parameters", "vs Toto-2.0-4m (4.1M), used as released",
-         "Our 0.87M student against the smallest official Toto: 6–8% lower error on fresh electricity, the shapes and held-out public data.",
-         "A small model trained on a big model's forecasts can beat a model of similar size trained from scratch by its authors.",
-         _study_pair(S, T, "zoo:toto-2.0-4m")),
-        ("worth", "Level with the teacher it copies on our test sets", "vs its teacher, Timestral-5M (6× larger)",
-         "Within 3% of Timestral-5M on electricity and public data, 2% better on the shapes, where half our training data comes from the same generators. On GIFT-Eval the teacher stays 18% ahead.",
-         "A student can match its teacher on data like its training windows; check far from them before claiming more.",
-         _study_pair(S, T, "zoo:timestral-5m")),
-        ("worth", "On GIFT-Eval it is still 3% behind Toto-2.0-4m", "vs Toto-2.0-4m at the same 512-step context",
-         "On 55 short-term GIFT-Eval configs our student is 3% worse than Toto-2.0-4m reading the same 512 steps, and wins 24 of them. Earlier 1M-window students were 9–11% behind: most of the gap closed with more training windows and a smaller teacher.",
-         "Distillation transfers the teacher's skill only on inputs like those you distil on. Test on data outside your training domain before claiming generality.",
-         _gift_pair(STUDENT["gift"], "Toto-2.0-4m@ctx512-univariate")),
-        ("worth", "A student trained on the domain's own history ties it on that domain", "distilled general student vs a same-size student trained on 12k French electricity windows",
-         "On electricity, a student trained only on real electricity history (plus synthetic series) scores the same. On the shapes the distilled student has 15% lower error: it is the general one.",
-         "If you only forecast one domain and have its history, train on it first. Distil when you need one model for many domains.",
-         _site_pair("student-site-onnx-fp32", "student-preview-gt-m")),
-        ("recipe", "Teacher forecasts are better labels than the real future", "teacher labels vs real futures, same network, same 300k windows",
-         "Only the training target changes: the teacher's 13 quantiles (Timestral-209M) instead of the one future that happened. The teacher's distribution is a less noisy target than a single draw.",
-         "With real inputs, train on the teacher's quantiles (α = 1), not on the observed values.",
-         _study_pair("stage_c_lite", "kd_mix_m_300k", "gt_mix_m_300k")),
-        ("recipe", "More training windows is the biggest lever", "300k windows vs 30k, same student and teacher",
+        ("labels", "Teacher forecasts are better labels than the real future", "teacher labels vs real futures, same network, same windows, 3 training seeds each",
+         "Only the training target changes: Timestral-5M's 13 quantiles instead of the one future that happened. Teacher labels win on every seed, at both data scales. Seed-to-seed noise is about 3% for real-future students and 1% for distilled ones.",
+         "With real inputs, train on the teacher's quantiles, not on the observed values.",
+         _seed_pairs()),
+        ("scale", "A smaller teacher teaches at least as well", "student taught by Timestral-5M vs by Timestral-28M (5× larger), same 1M windows, 3 seeds each",
+         "The weakest of our teachers gives a student at least as good, about 1% better, at the edge of significance. A 1M-parameter student can only copy what it can represent; a teacher closer to its size wastes less. And the small teacher labels several times faster.",
+         "Before paying for the biggest teacher, try one closer to your student's size.",
+         _teacher_size_pair()),
+        ("scale", "More training windows is the biggest lever", "300k windows vs 30k, same student and teacher",
          "No other change we tested (teacher, loss, student size) moved the score as much.",
          "Spend your compute on labelling more windows before tuning anything else.",
          _study_pair("stage_c_lite", "kd_mix_m_300k", "kd_mix_m_30k")),
-        ("recipe", "…and it keeps paying off at 1M windows", "1M windows (about 40 datasets) vs 300k",
+        ("scale", "…and it keeps paying off at 1M windows", "1M windows (about 40 datasets) vs 300k",
          "Same student, labels from Timestral-28M. Gains on all three test sets, largest on the fresh electricity data.",
          "If 300k windows helped, try 1M before changing the architecture.",
          _study_pair("stage_c2", "kd_v2_1m", "kd_v2_300k")),
-        ("recipe", "At 1M windows, the choice of teacher barely matters", "Toto-2.0-313m labels vs Timestral-28M labels, same 1M windows",
-         "Between −3% and +3% depending on the test set. An ensemble of three teachers was no better either, although it won by 2% at 30k windows.",
-         "Pick the teacher with the cleanest licence and the cheapest inference; scale the data instead.",
-         _study_pair("stage_c3", "kd_toto_1m", "c2_ref")),
-        ("recipe", "Random noise as input teaches nothing", "white-noise inputs vs KernelSynth inputs, both labelled by the teacher",
+        ("labels", "Random noise as input teaches nothing", "white-noise inputs vs KernelSynth inputs, both labelled by the teacher",
          "On noise, the teacher answers every input with the same flat forecast, so the student learns one flat forecast. Gaussian-process series (KernelSynth) make the teacher react to trend and seasonality.",
          "Data-free distillation works only with structured synthetic inputs.",
          _study_pair("stage_a", "kd_noise", "kd_synth")),
-        ("recipe", "On synthetic inputs, the real future beats the teacher", "teacher labels vs the generator's true future, synthetic inputs only",
+        ("labels", "On synthetic inputs, the real future beats the teacher", "teacher labels vs the generator's true future, synthetic inputs only",
          "When the generator knows the exact continuation, that continuation is a better target on the shapes than the teacher's guess; elsewhere it is a tie.",
          "Distil where the truth is noisy (real data); use the generator's truth where it is exact.",
          _study_pair("stage_a", "kd_synth", "gt_synth")),
-        ("ship", "int8 is free on electricity, costs 3% on shapes", "int8 ONNX vs fp32 ONNX, same student",
-         "Dynamic int8 with per-channel weights, patch embedding kept in fp32: 3.6 MB → 1.2 MB.",
-         "Quantise, then re-run the benchmark: the parity error does not tell you the accuracy cost.",
-         _site_pair("student-site-onnx-int8", "student-site-onnx-fp32")),
-        ("ship", "Little history? Fine-tune from the distilled weights", "fine-tune on 1 week of history: from distilled weights vs random weights (3 seeds)",
-         "Measured with an earlier student (300k windows, Timestral-209M labels). On electricity, one week of data from random weights gives a model worse than seasonal naive.",
-         "Start every small-data fine-tune from the distilled checkpoint.",
-         _study_pair("stage_d_final", "ft_warm_fr_1w_distilled", "ft_warm_fr_1w_scratch", ("fresh_fr_power", "pedestrian_test"))),
-        ("ship", "With a full year of history, the head start is gone", "fine-tune on 1 year: distilled weights vs random weights (3 seeds)",
-         "Same earlier student. With enough in-domain data, training from scratch is as good or slightly better.",
-         "Distillation is worth most when your own data is scarce.",
-         _study_pair("stage_d_final", "ft_warm_fr_1y_distilled", "ft_warm_fr_1y_scratch", ("fresh_fr_power", "pedestrian_test"))),
+        ("fresh", f"Fine-tuned on a year of history, it beats its teacher on {len(vt['win'])} of {len(ft_t)} fresh datasets", "fine-tuned student (replay, 1 year, 3 seeds) vs its teacher Timestral-5M, zero-shot",
+         f"Every target was published after every model's release, and the arm was fixed before the results. Wins on {_and(vt['win'])}"
+         + (f"; losses on {_and(vt['loss'])}" if vt["loss"] else "") + (f"; level on {_and(vt['tie'])}" if vt["tie"] else "") + ".",
+         "Fine-tune where each series has its own repeating profile (a counter's location, a region's solar capacity); not where weather the history cannot reveal drives the future.",
+         ft_t),
+        ("fresh", "What fine-tuning adds to the untouched student", "fine-tuned (replay, 1 year, 3 seeds) vs the same student zero-shot",
+         f"Gains of {gmin}–{gmax}% on the series with a strong daily or weekly profile ({_and(vz['win'])}), nothing or a small loss where the weather drives the future"
+         + (f" ({_and(vz['loss'] + vz['tie'])})" if vz["loss"] + vz["tie"] else "") + ".",
+         "Check the zero-shot score on your domain first: fine-tuning a model that is already good there mostly overfits.",
+         ft_z),
+        ("fresh", "Replaying old windows removes forgetting", "after fine-tuning on a year of fresh pedestrian counts, scored on other data, vs the untouched student (3 seeds)",
+         "Plain fine-tuning makes the student 2.7× worse on the shapes. Replaying distillation windows with their teacher labels in half of each batch keeps it within 2%, at the same score on pedestrians.",
+         "When you fine-tune a small foundation model, mix its distillation data back in.",
+         _forgetting_pairs()),
     ]  # fmt: skip
     return [
         {"group": g, "title": t, "versus": v, "text": x, "takeaway": k, "contrasts": c}
@@ -399,6 +461,63 @@ def finetune_curves() -> dict:
     return out
 
 
+COMPANY = {
+    "Mistral AI": "mistral",
+    "Datadog": "datadog",
+    "The Forecasting Company": "tfc",
+    "AWS": "aws",
+}
+
+
+def family() -> dict:
+    """Fresh datasets x model families (scripts/family_compare.py), with site labels and roles."""
+    p = ROOT / "results" / "family_compare.json"
+    d = read(p)
+    for e in d["datasets"]:
+        for r in e["rows"]:
+            r["label"], r["role"] = label(r["model"]), role(r["model"])
+            r["company"] = d["families"].get(r["model"], [None])[0]
+    for r in d["average"]["rows"]:
+        r["label"], r["role"] = label(r["model"]), role(r["model"])
+        r["company"] = d["families"].get(r["model"], [None])[0]
+    d["models"] = [{"model": m, "label": label(m), "company": c, "family": f, "n_params": next(
+        (r["n_params"] for e in d["datasets"] for r in e["rows"] if r["model"] == m), 0)}
+        for m, (c, f) in d["families"].items()]  # fmt: skip
+    del d["families"]
+    d["source"] = rel(p)
+    return d
+
+
+def gift_terms() -> dict:
+    p = ROOT / "results" / "gift_by_term.json"  # scripts/gift_eval_terms.py
+    d = read(p)
+    for r in d["rows"]:
+        if not r["ours"]:
+            r["label"] = "raws-labs/tinycast" if r["model"] == "TinyCast" else r["model"]
+    d["source"] = [rel(p)]
+    return d
+
+
+LABEL_FRESH = {"fresh_fr_power": "Electricity consumption (France)", "fresh_fr_solar": "Solar production (France)",
+               "fresh_fr_wind": "Wind production (France)", "fresh_paris_bike": "Bike counters (Paris)",
+               "fresh_mel_ped": "Pedestrian counts (Melbourne)", "fresh_fr_river": "River flow (France)",
+               "fresh_paris_traffic": "Road traffic (Paris)", "fresh_wiki": "Wikipedia page views"}  # fmt: skip
+
+
+def explorer() -> dict:
+    """Forecast lines on fresh data, from results/explore_forecasts.json (scripts/explore_forecasts.py, float32)."""
+    p = ROOT / "results" / "explore_forecasts.json"
+    d = read(p)
+    for e in d["datasets"]:
+        e["label"] = LABEL_FRESH[e["suite"]]
+        for m in e["models"]:
+            special = {"student": "Our student", "fine_tuned": "Our student, fine-tuned (seed 0)"}
+            m["label"] = special.get(m["model"], label(m["model"]))
+            m["role"] = "student" if m["model"] in special else role(m["model"])
+        e["source"] = [rel(p), *e["source"]]
+    return d
+
+
 def results() -> dict:
     sp = load_splits()
     return {
@@ -406,6 +525,12 @@ def results() -> dict:
         "gift": gift(),
         "findings": findings(),
         "finetune": finetune_curves(),
+        "family": family(),
+        "gift_terms": gift_terms(),
+        "history": {
+            **read(ROOT / "results" / "history_ablation.json"),
+            "source": "results/history_ablation.json",
+        },  # scripts/history_ablation.py
         "size_score": json.loads(
             (ROOT / "results" / "size_vs_score.json").read_text()
         ),  # scripts/size_vs_score.py
@@ -477,6 +602,7 @@ if __name__ == "__main__":
         ("shapes", shapes()),
         ("results", results()),
         ("code", code_snippets()),
+        ("explore", explorer()),
     ):
         (DATA / f"{name}.json").write_text(json.dumps(obj, separators=(",", ":")))
         print(f"{name}.json", f"{(DATA / f'{name}.json').stat().st_size / 1e3:.0f} kB")

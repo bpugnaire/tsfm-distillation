@@ -15,35 +15,74 @@
     <div class="note"><b>How to read the numbers</b>
       <span id="howto"></span></div>
 
-    <h2>Leaderboard</h2>
-    <div class="tabs" id="tabs"></div>
-    <p class="prose small" id="suite-note"></p>
-    <div class="figure"><svg id="board" role="img" aria-label="Scores of every model"></svg></div>
-    <div class="table-wrap" id="table"></div>
-    <p class="src" id="board-src"></p>
+    <section id="boards">
+      <p class="kicker">Leaderboards</p>
+      <h2>Size against accuracy, on every test set</h2>
+      <p class="prose small muted">Fresh: forecast targets published after every model's release, so no model can have trained on them. Public: datasets the foundation models may have seen.</p>
+      <div class="tabs" id="tabs"></div>
+      <p class="prose small" id="suite-note"></p>
+      <div class="figure">
+        <svg id="sz" role="img" aria-label="Score against number of parameters"></svg>
+        <div class="legend" id="sz-legend"></div>
+        <p class="cap" id="sz-cap"></p>
+      </div>
+      <div class="table-wrap" id="table"></div>
+      <p class="src" id="board-src"></p>
+      <p class="prose"><a class="btn" href="explore.html">See the forecasts behind these scores →</a></p>
+    </section>
 
-    <h2>Size against accuracy: every student we trained</h2>
-    <p class="prose">Each dot is one model. Further right means more parameters; higher means lower error. The line links the models that no smaller model beats, the best accuracy available at each size. Our students range from 0.2M to 2.9M parameters. Most are 0.87M or 0.95M, so the vertical spread around 0.9M is the effect of the training recipe: teacher, real future or teacher labels, number of windows, decoder, context length.</p>
-    <div class="tabs" id="sz-tabs"></div>
-    <div class="figure">
-      <svg id="sz" role="img" aria-label="Score against number of parameters for every model"></svg>
-      <div class="legend" id="sz-legend"></div>
-      <p class="cap" id="sz-cap"></p>
-    </div>
-    <div class="table-wrap" id="sz-table"></div>
 
-    <h2>What the student is worth</h2>
-    <div class="findings" data-group="worth"></div>
+    <section id="small-models">
+      <p class="kicker">GIFT-Eval</p>
+      <h2>Against other small models</h2>
+      <p class="prose" id="small-lede"></p>
+      <div class="figure">
+        <svg id="small" role="img" aria-label="GIFT-Eval score against number of parameters for small forecasting models"></svg>
+        <p class="cap" id="small-cap"></p>
+      </div>
+    </section>
 
-    <h2>What made distillation work</h2>
-    <p class="prose">Controlled comparisons: two students that differ in one thing, scored on the same windows. Earlier stages used Timestral teachers; each card says which.</p>
-    <div class="findings" data-group="recipe"></div>
+    <section id="learned">
+      <p class="kicker">Findings</p>
+      <h2>How we trained it, and what we learned</h2>
+      <p class="prose">Each card is a controlled comparison: two models that differ in one thing, scored on the same windows. Pick the sections to show.</p>
+      <div class="seg chips" id="sec-toggle" role="group" aria-label="Sections to show"></div>
 
-    <h2>Shipping and adapting it</h2>
-    <div class="findings" data-group="ship"></div>
+      <div class="fsec" data-sec="how">
+        <h3 class="sec-title">The training recipe</h3>
+        <ol class="steps" id="steps"></ol>
+      </div>
+      <div class="fsec" data-sec="labels">
+        <h3 class="sec-title">Distillation: what the student learns from</h3>
+        <p class="prose">The labels and the inputs. The core claim of the study, tested with 3 training seeds: copying the teacher's forecast distribution beats learning from the one future that happened.</p>
+        <div class="findings" data-group="labels"></div>
+      </div>
+      <div class="fsec" data-sec="scale">
+        <h3 class="sec-title">Distillation: how much data, which teacher</h3>
+        <p class="prose">Earlier stages used larger Timestral teachers; each card says which.</p>
+        <div class="findings" data-group="scale"></div>
+      </div>
+      <div class="fsec" data-sec="fresh">
+        <h3 class="sec-title">Fine-tuning on fresh data</h3>
+        <p class="prose">The published student, fine-tuned on the year before each fresh test period. The arm (replay of distillation windows, 1 year of history, 3 seeds) was fixed before any result.</p>
+        <div class="findings" data-group="fresh"></div>
+      </div>
+      <div class="fsec" data-sec="history">
+        <h3 class="sec-title">Does the 512-step history matter?</h3>
+        <p class="prose" id="hist-lede"></p>
+        <div class="figure">
+          <div class="toolbar"><div class="seg" id="hist-model" role="group" aria-label="Model"></div></div>
+          <svg id="hist" role="img" aria-label="Error with a shorter history, relative to 512 steps, per fresh dataset"></svg>
+          <p class="cap" id="hist-cap"></p>
+        </div>
+      </div>
+    </section>
 
-    <h2>Method and limits</h2>
-    <ul class="prose" id="method"></ul>
+    <section id="method-sec">
+      <p class="kicker">Method</p>
+      <h2>Method and limits</h2>
+      <ul class="prose" id="method"></ul>
+    </section>
   </main>
   <script type="module" src="/src/pages/results.ts"></script>
 </body>

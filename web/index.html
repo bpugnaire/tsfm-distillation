@@ -4,55 +4,87 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>tinycast · a distilled forecaster</title>
-  <meta name="description" content="A 0.87M-parameter probabilistic forecaster distilled from Timestral-5M, running in the browser. Results, code and what we learned." />
+  <meta name="description" content="A 0.87M-parameter probabilistic forecaster distilled from Timestral-5M, compared with Mistral's Timestral, Datadog's Toto and The Forecasting Company's t0 on data published after their release. Runs in the browser." />
   <link rel="stylesheet" href="/src/style.css" />
 </head>
 <body>
   <main>
-    <h1>A 0.87M-parameter forecaster, distilled from 3 million teacher forecasts, running in your browser</h1>
-    <p class="lede" id="lede">Loading results…</p>
-    <div class="numbers" id="numbers"></div>
+    <section class="hero">
+      <p class="kicker">Distillation study · one laptop · every number from a results file</p>
+      <h1>A forecaster 6× smaller than its teacher, tested against Mistral, Datadog and The Forecasting Company</h1>
+      <p class="lede" id="lede">Loading results…</p>
+      <div class="numbers" id="numbers"></div>
+      <p class="hero-links"><a class="btn primary" href="#draw">Try it in your browser</a> <a class="btn" href="results.html">All results</a> <a class="btn" href="https://github.com/bpugnaire/tsfm-distillation">Code</a></p>
+    </section>
 
-    <h2>Draw a series, get a forecast</h2>
-    <p class="prose">Draw from left to right. The student forecasts on every move of the pen: 64 steps in one pass, and further by feeding its own sampled forecasts back in, 64 steps at a time. Move the pointer back over your drawing to forecast from an earlier point. Pick a shape to see the true continuation and the teacher's forecast.</p>
-    <div class="figure">
-      <div class="toolbar">
-        <select id="preset" aria-label="Load a shape"><option value="">Load a shape…</option></select>
-        <button id="clear" type="button">Clear</button>
-        <button id="undo" type="button">Undo</button>
-        <select id="horizon" aria-label="Forecast length"><option value="long">Forecast to the edge (rolled out)</option><option value="short">64 steps (one pass)</option></select>
-        <span class="grow"></span>
-        <button id="teacher" type="button" aria-pressed="false" disabled>Show teacher</button>
+    <section id="families">
+      <p class="kicker">01 · Fresh data</p>
+      <h2>Against Timestral, Toto and t0, on data none of them can have seen</h2>
+      <p class="prose" id="fam-lede"></p>
+      <div class="figure">
+        <div class="toolbar">
+          <div class="seg" id="fam-mode" role="group" aria-label="Which student"></div>
+          <span class="grow"></span>
+          <span class="small muted" id="fam-score"></span>
+        </div>
+        <div class="table-wrap"><table class="matrix" id="fam"></table></div>
+        <div class="legend" id="fam-legend"></div>
+        <p class="cap" id="fam-cap"></p>
       </div>
-      <div class="pad-wrap"><svg id="pad" role="img" aria-label="Drawing area with the forecast"></svg></div>
-      <div class="legend" id="legend"></div>
-      <p class="readout" id="readout"></p>
-    </div>
+    </section>
 
-    <h2>Accuracy against size</h2>
-    <p class="prose" id="pareto-lede"></p>
-    <div class="figure">
-      <svg id="pareto" role="img" aria-label="Error against number of parameters"></svg>
-      <p class="cap" id="pareto-cap"></p>
-    </div>
+    <section id="gift">
+      <p class="kicker">02 · Public benchmark</p>
+      <h2>On GIFT-Eval, the large models stay ahead</h2>
+      <p class="prose" id="terms-lede"></p>
+      <div class="figure">
+        <svg id="terms" role="img" aria-label="GIFT-Eval score by forecast horizon"></svg>
+        <p class="cap" id="terms-cap"></p>
+      </div>
+    </section>
 
-    <h2>Against other small models</h2>
-    <p class="prose" id="small-lede"></p>
-    <div class="figure">
-      <svg id="small" role="img" aria-label="GIFT-Eval score of small forecasting models"></svg>
-      <p class="cap" id="small-cap"></p>
-    </div>
+    <section id="draw">
+      <p class="kicker">03 · Live demo</p>
+      <h2>Draw a series, get a forecast</h2>
+      <p class="prose">Draw from left to right. The student forecasts on every move of the pen, in this tab: 64 steps in one pass, and further by feeding its own sampled forecasts back in. Move the pointer back over your drawing to forecast from an earlier point, or load a shape to see the true continuation and the teacher's forecast.</p>
+      <div class="figure">
+        <div class="toolbar">
+          <select id="preset" aria-label="Load a shape"><option value="">Load a shape…</option></select>
+          <button id="clear" type="button">Clear</button>
+          <button id="undo" type="button">Undo</button>
+          <select id="horizon" aria-label="Forecast length"><option value="long">Forecast to the edge (rolled out)</option><option value="short">64 steps (one pass)</option></select>
+          <span class="grow"></span>
+          <button id="teacher" type="button" aria-pressed="false" disabled>Show teacher</button>
+        </div>
+        <div class="pad-wrap"><svg id="pad" role="img" aria-label="Drawing area with the forecast"></svg></div>
+        <div class="legend" id="legend"></div>
+        <p class="readout" id="readout"></p>
+      </div>
+    </section>
 
-    <h2>Where it works, where it fails</h2>
-    <p class="prose">The two shapes it forecasts best and the two it forecasts worst, out of 20. Forecasts below are computed live by the model in this page.</p>
-    <div class="figure"><div class="multiples" id="multiples"></div>
-      <p class="cap">Score: forecast error divided by the error of seasonal naive (repeat the last season), averaged over 10 random draws of each shape. Below 1 beats seasonal naive. Low-noise series that repeat exactly are the hardest case to win: seasonal naive copies the last period almost perfectly.</p></div>
+    <section id="learned">
+      <p class="kicker">04 · Findings</p>
+      <h2>What we learned</h2>
+      <p class="prose">Each card is a controlled comparison: two models that differ in one thing, scored on the same windows, with a 95% interval from a bootstrap over series or configurations.</p>
+      <div class="tiles" id="tiles"></div>
+    </section>
 
-    <h2>Read more</h2>
-    <ul class="prose">
-      <li><a href="results.html">Results</a>: every comparison we ran, with confidence intervals, including where the student loses.</li>
-      <li><a href="posts.html">Posts</a>: how to evaluate a probabilistic forecaster, distil one, compress it, and run it in a browser, with the code.</li>
-    </ul>
+    <section id="shapes">
+      <p class="kicker">05 · Failure modes</p>
+      <h2>Where it works, where it fails</h2>
+      <p class="prose">The two shapes it forecasts best and the two it forecasts worst, out of 20. These forecasts are computed live by the model in this page.</p>
+      <div class="figure"><div class="multiples" id="multiples"></div>
+        <p class="cap">Score: forecast error divided by the error of seasonal naive (repeat the last season), averaged over 10 random draws of each shape. Below 1 beats seasonal naive. Low-noise series that repeat exactly are the hardest to win on: seasonal naive copies the last period almost perfectly.</p></div>
+    </section>
+
+    <section id="more">
+      <p class="kicker">Read more</p>
+      <div class="more">
+        <a href="results.html"><b>Results</b><span>Leaderboards on 9 test sets, every controlled comparison, and where the student loses.</span></a>
+        <a href="posts.html"><b>Posts</b><span>How to evaluate, distil, compress and ship a probabilistic forecaster, with the code.</span></a>
+        <a href="cards.html"><b>Study cards</b><span>The hard questions of the topic, each answered with a number measured here.</span></a>
+      </div>
+    </section>
   </main>
   <script type="module" src="/src/pages/home.ts"></script>
 </body>

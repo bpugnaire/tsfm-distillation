@@ -1,6 +1,7 @@
 const PAGES = [
   ["index.html", "Demo"],
   ["results.html", "Results"],
+  ["explore.html", "Forecasts"],
   ["posts.html", "Posts"],
   ["cards.html", "Study cards"],
 ] as const;
@@ -18,6 +19,6 @@ export function header(): void {
   document.body.prepend(h);
   const f = document.createElement("footer");
   f.className = "site";
-  f.innerHTML = `Every number on this site is read from a results file in the <a href="${REPO}">repository</a>, produced by a committed script and config. Electricity data: RTE éCO2mix (Licence Ouverte).`;
+  f.innerHTML = `Every number on this site is read from a results file in the <a href="${REPO}">repository</a>, produced by a committed script and config.<br>Data: RTE éCO2mix and Hub'Eau (Licence Ouverte v2.0), City of Melbourne pedestrian counts (CC BY), Ville de Paris bike counters (ODbL), GIFT-Eval (Apache-2.0).`;
   document.body.append(f);
 }

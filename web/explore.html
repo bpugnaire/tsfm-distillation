@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>tinycast · forecasts on fresh data</title>
+  <meta name="description" content="Forecasts of our student, Timestral, Toto 2.0, t0 and Chronos on data published after every model's release, window by window." />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <main>
+    <p class="kicker">Fresh data · the forecasts themselves</p>
+    <h1>Explore the forecasts</h1>
+    <p class="lede" id="lede">Loading forecasts…</p>
+
+    <div class="tabs" id="ds"></div>
+    <p class="prose small" id="ds-note"></p>
+    <div class="figure">
+      <div class="toolbar ex-nav">
+        <button id="prev" type="button" aria-label="Previous window">←</button>
+        <button id="next" type="button" aria-label="Next window">→</button>
+        <span class="where" id="where"></span>
+        <span class="grow"></span>
+        <div class="seg" id="hist" role="group" aria-label="History shown"></div>
+      </div>
+      <div class="ex-grid">
+        <div>
+          <svg id="ex" role="img" aria-label="History, true future and every selected model's forecast"></svg>
+          <div class="legend" id="ex-legend"></div>
+        </div>
+        <div class="ex-models" id="models"></div>
+      </div>
+      <p class="cap" id="cap"></p>
+    </div>
+    <p class="src" id="src"></p>
+  </main>
+  <script type="module" src="/src/pages/explore.ts"></script>
+</body>
+</html>

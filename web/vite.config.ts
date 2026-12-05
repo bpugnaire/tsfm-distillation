@@ -10,6 +10,7 @@ export default defineConfig({
       input: {
         home: page("index.html"),
         results: page("results.html"),
+        explore: page("explore.html"),
         posts: page("posts.html"),
         cards: page("cards.html"),
         evaluation: page("post-evaluation.html"),

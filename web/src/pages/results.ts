@@ -1,177 +1,311 @@
 import { scaleLinear, scaleLog } from "d3-scale";
-import { select } from "d3-selection";
-import { cssVar, fmtParams, hideTip, loadJSON, ratioWords, roleColor, showTip, type Finding, type Ratio, type Results } from "../lib/data";
+import { select, type Selection } from "d3-selection";
 import { line, symbol, symbolCircle, symbolDiamond } from "d3-shape";
+import { cssVar, fmtParams, hideTip, loadJSON, ratioWords, showTip, type Finding, type HistSuite, type Ratio, type Results } from "../lib/data";
 import { header } from "../lib/nav";
 
 header();
 const $ = (id: string) => document.getElementById(id)!;
 const res = await loadJSON<Results>("results.json");
 const S = res.suites;
-const row = (s: string, m: string) => S[s].rows.find((r) => r.model === m)!;
-const g = res.gift;
+const F = res.family;
+const A = F.average;
+const fresh = (suite: string) => F.datasets.find((d) => d.suite === suite)!;
+const avgRow = (m: string) => A.rows.find((r) => r.model === m)!;
+
+// ---------------------------------------------------------------- companies: one colour each, on every chart of this page
+type Co = "ours" | "mistral" | "datadog" | "tfc" | "aws" | "other" | "baseline";
+const CO_NAME: Record<Co, string> = { ours: "Ours", mistral: "Mistral AI (Timestral)", datadog: "Datadog (Toto 2.0)", tfc: "The Forecasting Company (t0)", aws: "AWS (Chronos)", other: "Other models", baseline: "Baselines" };
+function company(label: string): Co {
+  const l = label.toLowerCase();
+  if (l.startsWith("timestral")) return "mistral";
+  if (l.startsWith("toto")) return "datadog";
+  if (l.startsWith("t0")) return "tfc";
+  if (l.startsWith("chronos")) return "aws";
+  if (l.startsWith("seasonal") || l === "ets" || l.startsWith("same student")) return "baseline";
+  return "other";
+}
+const coColor = (c: Co) => cssVar(c === "ours" ? "--student" : `--co-${c}`);
 
 // ---------------------------------------------------------------- intro
-$("lede").innerHTML = `A 0.87M-parameter student distilled from Timestral-5M scores ${row("fresh_fr_power", "student").rel_wql.toFixed(3)} on fresh
-  French electricity (Toto-2.0-4m: ${row("fresh_fr_power", "toto-2.0-4m").rel_wql.toFixed(3)}, the teacher: ${row("fresh_fr_power", "timestral-5m").rel_wql.toFixed(3)}).
-  On GIFT-Eval it ranks ${g.rank} of ${g.n_models}. Below: the leaderboards, then every controlled comparison behind the result.`;
-$("howto").innerHTML = `<b>Score</b>: weighted quantile loss (an approximation of CRPS, over the quantile levels 0.1 to 0.9) of each forecast window,
-  divided by that of seasonal naive on the same window, then a geometric mean over windows. 0.70 means 30% less error than repeating the last season.
-  <b>Comparisons</b> are paired: ratio of two models' scores on the same windows, with a 95% confidence interval from a bootstrap that resamples whole series.
-  A comparison counts only if its interval excludes 1.`;
+const pct = (r: number) => `${Math.round(Math.abs(1 - r) * 100)}%`;
+$("lede").innerHTML = `A 0.87M-parameter student distilled from Timestral-5M (Mistral AI), compared with Timestral, Toto 2.0 (Datadog), t0 (The Forecasting Company)
+  and Chronos (AWS) on ${F.datasets.length} fresh datasets published after every model's release, and on public benchmarks. Averaged over them, the untouched student
+  scores <b>${A.student.rel_wql.toFixed(3)}</b> and, fine-tuned on a year of each dataset's history, <b>${A.fine_tuned.rel_wql.toFixed(3)}</b>:
+  Timestral-5M ${avgRow("timestral-5m").rel_wql.toFixed(3)}, Toto-2.0-4m ${avgRow("toto-2.0-4m").rel_wql.toFixed(3)}, t0-gamma ${avgRow("t0-gamma").rel_wql.toFixed(3)} (lower is better).`;
+$("howto").innerHTML = `<b>Score</b>: weighted quantile loss (an approximation of CRPS) of each forecast window,
+  divided by that of seasonal naive (repeat the last day) on the same window, then a geometric mean over windows. 0.70 means 30% less error than repeating the last day.
+  <b>Intervals</b>: 95%, from a bootstrap that resamples whole series. <b>Comparisons</b> in the findings are paired: the ratio of two models' scores on the same windows; one counts only if its interval excludes 1.`;
 
-// ---------------------------------------------------------------- leaderboard
-const TABS: [string, string, string][] = [
-  ["fresh_fr_power", "Fresh electricity", `RTE éCO2mix: French national and regional demand, forecast windows whose target starts on or after ${res.splits.fresh_start}, after every model's release. Headline test set. ${S.fresh_fr_power.n_windows} windows, ${S.fresh_fr_power.n_series} series.`],
-  ["shapes", "Synthetic shapes", `20 canonical shapes (seasonality, trends, level shifts, spikes, gaps…) × 10 random draws. ${S.shapes.n_windows} windows.`],
-  ["multidomain_test", "Public data", `Held-out windows of public datasets (energy, traffic, weather, sales…). The teachers may have seen these series in pretraining: secondary. ${S.multidomain_test.n_windows} windows.`],
-  ["gift", "GIFT-Eval", `The public GIFT-Eval benchmark, ${g.n_configs} short-term configurations, official harness and leaderboard rule (CRPS ratio to seasonal naive, geometric mean over configurations). Other models' scores are from their own leaderboard runs, with their own context length (Toto-2.0: 4096 steps); we re-ran Toto-2.0-4m at our 512.`],
-];
-let tab = "fresh_fr_power";
+// ---------------------------------------------------------------- leaderboards: shared tabs, scatter + table
+interface BRow { label: string; co: Co; v: number; ci: [number, number] | null; n: number; ours?: "zs" | "ft"; hollow?: boolean; note?: string }
+const FRESH_SUITES = ["fresh_paris_traffic", "fresh_wiki", "fresh_fr_power", "fresh_fr_solar", "fresh_fr_wind", "fresh_paris_bike", "fresh_mel_ped", "fresh_fr_river"];
+const SHORT: Record<string, string> = { fresh_paris_traffic: "Traffic", fresh_wiki: "Wikipedia", fresh_fr_power: "Electricity", fresh_fr_solar: "Solar", fresh_fr_wind: "Wind", fresh_paris_bike: "Bikes", fresh_mel_ped: "Pedestrians", fresh_fr_river: "Rivers" };
+const NOTE: Record<string, string> = {
+  fresh_paris_traffic: "Paris road traffic, vehicles per hour on 120 permanent sensors drawn at random (Ville de Paris open data). Daily and weekly patterns; the test period includes the 1 and 11 November holidays.",
+  fresh_wiki: "Wikipedia hourly page views (human traffic) of 30 language editions, desktop and mobile web (Wikimedia, CC0). Daily and weekly rhythms peaking at each language's local hours, plus news spikes. Older daily page views of single articles are in our training data, so the domain is not new to the student.",
+  fresh_fr_power: "RTE éCO2mix: French national and regional electricity demand, hourly.",
+  fresh_fr_solar: "RTE éCO2mix: regional solar production, hourly.",
+  fresh_fr_wind: "RTE éCO2mix: regional wind production, hourly.",
+  fresh_paris_bike: "Paris bike counters, hourly (Ville de Paris open data).",
+  fresh_mel_ped: "City of Melbourne pedestrian counting sensors, hourly.",
+  fresh_fr_river: "French river flow, Hub'Eau real-time archive, hourly. The archive has no history before the test period, so no fine-tuning: zero-shot only.",
+};
+const g = res.gift, gt = res.gift_terms, SZ = res.size_score;
+const TABS: [string, string][] = [["fresh_all", "All fresh"], ...FRESH_SUITES.map((s) => [s, SHORT[s]] as [string, string]), ["shapes", "Synthetic shapes"], ["multidomain_test", "Public data"], ["gift", "GIFT-Eval"]];
+
+function rowsFor(tab: string): BRow[] {
+  if (tab === "fresh_all" || FRESH_SUITES.includes(tab)) {
+    const d = tab === "fresh_all" ? null : fresh(tab);
+    const zoo = d ? d.rows : A.rows, st = d ? d.student : A.student;
+    const rows: BRow[] = zoo.map((r) => ({ label: r.label, co: company(r.label), v: r.rel_wql, ci: r.ci, n: r.n_params }));
+    rows.push({ label: "Our student", co: "ours", v: st.rel_wql, ci: st.ci, n: st.n_params, ours: "zs" });
+    const ft = d ? d.fine_tuned : A.fine_tuned;
+    if (ft) rows.push({ label: "Our student, fine-tuned", co: "ours", v: ft.rel_wql, ci: ft.ci, n: st.n_params, ours: "ft", note: d ? "1 year of history, 3 seeds" : "rivers: zero-shot" });
+    return rows.sort((a, b) => a.v - b.v);
+  }
+  if (tab === "gift") {
+    const seen = new Set<string>();
+    const rows: BRow[] = [];
+    for (const r of gt.rows) {
+      if (r.ours && r.model !== "ours-chained") continue; // the long-horizon variants are on the home page
+      const label = r.ours ? "Our student" : r.label;
+      rows.push({ label, co: r.ours ? "ours" : company(label), v: r.short, ci: null, n: r.n_params ?? 0, ours: r.ours ? "zs" : undefined });
+      seen.add(label.toLowerCase().replace("raws-labs/", "raws-labs "));
+    }
+    for (const z of SZ.zoo) {
+      const sc = z.scores.gift;
+      if (!sc) continue;
+      if (!seen.has(z.label.toLowerCase())) rows.push({ label: z.label, co: company(z.label), v: sc.score, ci: null, n: z.n_params });
+      const s5 = z.scores.gift_512;
+      if (s5) rows.push({ label: `${z.label}, 512 history`, co: company(z.label), v: s5.score, ci: null, n: z.n_params, hollow: true, note: "our re-run, same history as ours" });
+    }
+    return rows.sort((a, b) => a.v - b.v);
+  }
+  return S[tab].rows.map((r) => ({ label: r.label, co: r.model === "student" ? "ours" : company(r.label), v: r.rel_wql, ci: r.ci, n: r.n_params, ours: r.model === "student" ? "zs" : undefined } as BRow));
+}
+function noteFor(tab: string): string {
+  if (tab === "fresh_all") return `The fresh datasets, each weighing the same: geometric mean of the per-dataset scores. ${F.datasets.reduce((s, d) => s + d.n_windows, 0).toLocaleString("en")} windows of ${F.datasets.reduce((s, d) => s + d.n_series, 0)} series. The fine-tuned student counts its zero-shot score on rivers, where there is no history to fine-tune on.`;
+  if (FRESH_SUITES.includes(tab)) { const d = fresh(tab); return `${NOTE[tab]} Targets start on or after ${d.target_start}. ${d.n_windows.toLocaleString("en")} windows, ${d.n_series} series.`; }
+  if (tab === "shapes") return `20 canonical shapes (seasonality, trends, level shifts, spikes, gaps…) × 10 random draws. ${S.shapes.n_windows} windows. Half our training inputs come from similar generators.`;
+  if (tab === "multidomain_test") return `Held-out windows of public datasets (energy, traffic, weather, sales…). The foundation models may have seen these series in pretraining. ${S.multidomain_test.n_windows} windows.`;
+  return `The public GIFT-Eval benchmark, ${gt.n_configs.short} short-term configurations, leaderboard rule (CRPS divided by seasonal naive's, geometric mean over configurations). Other models' scores are from their own leaderboard submissions, each with its own history length; "512 history" rows are our re-runs with the history our student reads. The foundation models may have seen these datasets in pretraining.`;
+}
+function sourceFor(tab: string): string[] {
+  if (tab === "fresh_all") return [F.source];
+  if (FRESH_SUITES.includes(tab)) return fresh(tab).source;
+  if (tab === "gift") return [...gt.source, "results/size_vs_score.json"];
+  return S[tab].source;
+}
+
+const qs = new URLSearchParams(location.search).get("tab");
+let tab = TABS.some(([k]) => k === qs) ? qs! : "fresh_all";
 function tabs(): void {
-  $("tabs").innerHTML = TABS.map(([k, l]) => `<button type="button" data-k="${k}" aria-pressed="${k === tab}">${l}</button>`).join("");
-  $("tabs").querySelectorAll<HTMLButtonElement>("button").forEach((b) => (b.onclick = () => { tab = b.dataset.k!; tabs(); board(); }));
+  $("tabs").innerHTML = TABS.map(([k, l], i) => `${i === 0 ? '<span class="tab-group">Fresh</span>' : i === FRESH_SUITES.length + 1 ? '<span class="tab-group">Public</span>' : ""}<button type="button" data-k="${k}" aria-pressed="${k === tab}">${l}</button>`).join("");
+  $("tabs").querySelectorAll<HTMLButtonElement>("button").forEach((b) => (b.onclick = () => { tab = b.dataset.k!; history.replaceState(null, "", `?tab=${tab}#boards`); tabs(); board(); }));
 }
-function board(): void {
-  const t = TABS.find(([k]) => k === tab)!;
-  $("suite-note").textContent = t[2];
-  const rows = tab === "gift"
-    ? g.rows.map((r) => ({ label: r.label, role: r.role, v: r.crps, ci: null as [number, number] | null, ours: r.role === "student", extra: r.mase != null ? r.mase.toFixed(3) : "–", n: "", ms: null as number | null }))
-    : S[tab].rows.map((r) => ({ label: r.label, role: r.role, v: r.rel_wql, ci: r.ci as [number, number] | null, ours: r.model === "student", extra: `${Math.round(r.cov80 * 100)}%`, n: fmtParams(r.n_params), ms: r.ms }));
-  const W = 960, rowH = 26, m = { l: 250, r: 70, t: 8, b: 30 }, H = m.t + m.b + rows.length * rowH;
-  const lo = Math.min(...rows.map((r) => r.ci?.[0] ?? r.v)), hi = Math.max(...rows.map((r) => r.ci?.[1] ?? r.v));
-  const x = scaleLog().domain([lo * 0.95, Math.max(hi, 1) * 1.05]).range([m.l, W - m.r]);
-  const svg = select("#board").attr("viewBox", `0 0 ${W} ${H}`).attr("width", "100%");
-  svg.selectAll("*").remove();
-  for (const v of [0.4, 0.5, 0.6, 0.7, 0.8, 1, 1.25, 1.5, 2]) if (v >= x.domain()[0] && v <= x.domain()[1]) {
-    svg.append("line").attr("x1", x(v)).attr("x2", x(v)).attr("y1", m.t).attr("y2", H - m.b).attr("stroke", cssVar(v === 1 ? "--axis" : "--grid")).attr("stroke-dasharray", v === 1 ? "4 3" : null);
-    svg.append("text").attr("x", x(v)).attr("y", H - m.b + 16).attr("text-anchor", "middle").text(v === 1 ? "1 = seasonal naive" : v.toFixed(2));
-  }
-  rows.forEach((r, i) => {
-    const yy = m.t + rowH * (i + 0.5), c = roleColor(r.role);
-    if (r.ours) svg.append("rect").attr("x", 0).attr("y", yy - rowH / 2).attr("width", W).attr("height", rowH).attr("fill", cssVar("--wash"));
-    svg.append("text").attr("x", m.l - 12).attr("y", yy + 4).attr("text-anchor", "end").attr("class", r.ours ? "lbl-strong" : "lbl").style("font-size", "13px").text(r.label);
-    if (r.ci) svg.append("line").attr("x1", x(r.ci[0])).attr("x2", x(r.ci[1])).attr("y1", yy).attr("y2", yy).attr("stroke", c).attr("stroke-width", 3).attr("stroke-linecap", "round").attr("opacity", 0.4);
-    svg.append("circle").attr("cx", x(r.v)).attr("cy", yy).attr("r", r.ours ? 6.5 : 5).attr("fill", c).attr("stroke", cssVar("--surface")).attr("stroke-width", 2);
-    svg.append("text").attr("x", W - 6).attr("y", yy + 4).attr("text-anchor", "end").attr("class", r.ours ? "lbl-strong" : "lbl").style("font-size", "13px").text(r.v.toFixed(3));
-  });
-  const head = tab === "gift"
-    ? `<th>model</th><th class="num">CRPS ratio</th><th class="num">MASE ratio</th>`
-    : `<th>model</th><th class="num">params</th><th class="num">score</th><th class="num">95% interval</th><th class="num">80% interval coverage</th><th class="num">ms, CPU, 1 thread</th>`;
-  const body = rows.map((r) => `<tr class="${r.ours ? "ours" : ""}"><td><span class="swatch" style="background:${roleColor(r.role)}"></span>${r.label}</td>${tab === "gift"
-    ? `<td class="num">${r.v.toFixed(3)}</td><td class="num">${r.extra}</td>`
-    : `<td class="num">${r.n}</td><td class="num">${r.v.toFixed(3)}</td><td class="num">${r.ci![0].toFixed(3)} – ${r.ci![1].toFixed(3)}</td><td class="num">${r.extra}</td><td class="num">${r.ms != null ? r.ms.toFixed(r.ms < 10 ? 2 : 0) : "–"}</td>`}</tr>`).join("");
-  $("table").innerHTML = `<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
-  const src = tab === "gift" ? g.source : S[tab].source;
-  $("board-src").textContent = `Source: ${src.join(", ")}`
-    + (tab === "gift" ? ` · our student ranks ${g.rank} of ${g.n_models} models on these configurations.` : " · latency: PyTorch for the foundation models, ONNX Runtime for our student, Apple M1 Pro.");
-}
-tabs();
-board();
 
-// ---------------------------------------------------------------- size against accuracy
-const SZ = res.size_score;
-const SZ_TABS: [string, string, string][] = [
-  ["fresh_fr_power", "Fresh electricity", "score relative to seasonal naive"],
-  ["shapes", "Synthetic shapes", "score relative to seasonal naive"],
-  ["multidomain_test", "Public data", "score relative to seasonal naive"],
-  ["gift", "GIFT-Eval", "CRPS relative to seasonal naive"],
-];
-let szTab = "fresh_fr_power";
-interface Pt { label: string; n: number; v: number; kind: "student" | "student-mt" | "gt" | "teacher" | "zoo"; published?: boolean; hollow?: boolean; tip: string; link?: number }
-function szPoints(k: string): Pt[] {
-  const pts: Pt[] = [];
-  for (const st of SZ.students) {
-    const sc = st.scores[k];
-    if (!sc) continue;
-    const kind = !st.distilled ? "gt" : st.multi_token ? "student-mt" : "student";
-    pts.push({ label: st.label, n: st.n_params, v: sc.score, kind, published: st.published,
-      tip: `<b>${st.published ? "Published student: " : "Our student: "}${st.label}</b><br>${fmtParams(st.n_params)} parameters · score <b>${sc.score.toFixed(3)}</b>${sc.ci ? ` [${sc.ci[0].toFixed(3)}, ${sc.ci[1].toFixed(3)}]` : ""}<br><span class="src">${sc.source}</span>` });
-  }
-  for (const z of SZ.zoo) {
-    const sc = z.scores[k];
-    if (!sc) continue;
-    const i = pts.length;
-    pts.push({ label: z.label, n: z.n_params, v: sc.score, kind: z.teacher ? "teacher" : "zoo",
-      tip: `<b>${z.label}</b>${z.teacher ? " (one of our teachers)" : ""}${z.gift_leakage && k === "gift" ? " · leaderboard flags test leakage" : ""}<br>${fmtParams(z.n_params)} parameters · score <b>${sc.score.toFixed(3)}</b><br><span class="src">${sc.source}</span>` });
-    const s512 = z.scores[`${k}_512`];
-    if (s512) pts.push({ label: `${z.label}, 512 steps`, n: z.n_params, v: s512.score, kind: z.teacher ? "teacher" : "zoo", hollow: true, link: i,
-      tip: `<b>${z.label}</b> limited to 512 steps of history, like our students<br>score <b>${s512.score.toFixed(3)}</b><br><span class="src">${s512.source}</span>` });
-  }
-  return pts;
-}
-function szTabs(): void {
-  $("sz-tabs").innerHTML = SZ_TABS.map(([k, l]) => `<button type="button" data-k="${k}" aria-pressed="${k === szTab}">${l}</button>`).join("");
-  $("sz-tabs").querySelectorAll<HTMLButtonElement>("button").forEach((b) => (b.onclick = () => { szTab = b.dataset.k!; szTabs(); szChart(); }));
-}
-function szChart(): void {
-  const pts = szPoints(szTab), W = 960, H = 440, m = { l: 56, r: 150, t: 16, b: 44 };
-  const CAP = 1.0, onScale = pts.filter((p) => p.v <= CAP), off = pts.filter((p) => p.v > CAP);
-  const x = scaleLog().domain([1e5, 5e8]).range([m.l, W - m.r]);
-  const vs = onScale.map((p) => p.v), lo = Math.min(...vs), hi = Math.max(...vs);
-  const pad = (hi - lo) * 0.08;
-  const y = scaleLinear().domain([hi + pad, lo - pad]).range([H - m.b, m.t]); // lower error = higher on the chart
-  const svg = select("#sz").attr("viewBox", `0 0 ${W} ${H}`).attr("width", "100%");
+const sym = (ft: boolean, size: number) => symbol().type(ft ? symbolDiamond : symbolCircle).size(size)() ?? "";
+
+/** What the x axis of a scatter shows (log scale). */
+interface XAxis { domain: [number, number]; ticks: number[]; fmt: (v: number) => string; label: string; get: (r: BRow) => number; tip: (r: BRow) => string }
+const PARAMS_X: XAxis = { domain: [1e5, 5e8], ticks: [1e5, 3e5, 1e6, 3e6, 1e7, 3e7, 1e8, 3e8], fmt: fmtParams, label: "parameters (log scale) →", get: (r) => r.n, tip: (r) => `${fmtParams(r.n)} parameters` };
+
+/** Size (or another cost, x, log) against score (y, lower error higher up). Labels right of the points, nudged apart. Returns the rows not drawn. */
+function scatter(svg: Selection<SVGSVGElement, unknown, HTMLElement, unknown>, rows: BRow[], yLabel: string, tipExtra: (r: BRow) => string = () => "", cap = 1.0, xa: XAxis = PARAMS_X): BRow[] {
+  const W = 960, H = 460, m = { l: 56, r: 200, t: 18, b: 44 };
+  const ok = (r: BRow) => xa.get(r) > 0 && r.v <= cap;
+  const pts = rows.filter(ok), off = rows.filter((r) => !ok(r));
+  const x = scaleLog().domain(xa.domain).range([m.l, W - m.r]);
+  const lo = Math.min(...pts.map((p) => p.ci?.[0] ?? p.v)), hi = Math.max(...pts.map((p) => p.ci?.[1] ?? p.v)), pad = (hi - lo) * 0.06;
+  const y = scaleLinear().domain([hi + pad, lo - pad]).range([H - m.b, m.t]);
+  svg.attr("viewBox", `0 0 ${W} ${H}`).attr("width", "100%");
   svg.selectAll("*").remove();
   for (const t of y.ticks(6)) {
     svg.append("line").attr("x1", m.l).attr("x2", W - m.r).attr("y1", y(t)).attr("y2", y(t)).attr("stroke", cssVar("--grid"));
     svg.append("text").attr("x", m.l - 8).attr("y", y(t) + 4).attr("text-anchor", "end").text(t.toFixed(2));
   }
-  for (const t of [1e5, 3e5, 1e6, 3e6, 1e7, 3e7, 1e8, 3e8]) {
+  for (const t of xa.ticks) {
     svg.append("line").attr("x1", x(t)).attr("x2", x(t)).attr("y1", m.t).attr("y2", H - m.b).attr("stroke", cssVar("--grid"));
-    svg.append("text").attr("x", x(t)).attr("y", H - m.b + 16).attr("text-anchor", "middle").text(fmtParams(t));
+    svg.append("text").attr("x", x(t)).attr("y", H - m.b + 16).attr("text-anchor", "middle").text(xa.fmt(t));
   }
-  svg.append("text").attr("x", (m.l + W - m.r) / 2).attr("y", H - 6).attr("text-anchor", "middle").attr("class", "lbl").text("parameters (log scale) →");
-  svg.append("text").attr("x", m.l + 4).attr("y", m.t + 12).attr("class", "lbl").text(`↑ better · ${SZ_TABS.find(([k]) => k === szTab)![2]}`);
-  // frontier: the best score at or below each size
-  const sorted = onScale.filter((p) => !p.hollow).sort((a, b) => a.n - b.n);
-  const front: Pt[] = [];
-  for (const p of sorted) if (!front.length || p.v < front[front.length - 1].v) front.push(p);
-  const stepPts: [number, number][] = [];
-  front.forEach((p, i) => { stepPts.push([x(p.n), y(p.v)]); if (i < front.length - 1) stepPts.push([x(front[i + 1].n), y(p.v)]); });
-  stepPts.push([W - m.r, y(front[front.length - 1].v)]);
-  svg.append("path").attr("d", line()(stepPts) ?? "").attr("fill", "none").attr("stroke", cssVar("--ink-2")).attr("stroke-width", 1.2).attr("stroke-dasharray", "5 4").attr("opacity", 0.6);
-  const COL: Record<Pt["kind"], string> = { student: cssVar("--student"), "student-mt": cssVar("--student"), gt: cssVar("--baseline"), teacher: cssVar("--teacher"), zoo: cssVar("--comparator") };
-  for (const p of onScale) if (p.link != null) {
-    const q = pts[p.link];
-    if (q.v <= CAP) svg.append("line").attr("x1", x(q.n)).attr("x2", x(p.n)).attr("y1", y(q.v)).attr("y2", y(p.v)).attr("stroke", COL[p.kind]).attr("stroke-dasharray", "2 3");
+  svg.append("text").attr("x", (m.l + W - m.r) / 2).attr("y", H - 6).attr("text-anchor", "middle").attr("class", "lbl").text(xa.label);
+  svg.append("text").attr("x", m.l + 6).attr("y", m.t + 12).attr("class", "lbl").text(`↑ better · ${yLabel}`);
+  // frontier: the best score available at each size (cost) or smaller
+  const front: BRow[] = [];
+  for (const p of [...pts].filter((p) => !p.hollow).sort((a, b) => xa.get(a) - xa.get(b) || a.v - b.v)) if (!front.length || p.v < front[front.length - 1].v) front.push(p);
+  const step: [number, number][] = [];
+  front.forEach((p, i) => { step.push([x(xa.get(p)), y(p.v)]); if (i < front.length - 1) step.push([x(xa.get(front[i + 1])), y(p.v)]); });
+  if (front.length) step.push([W - m.r, y(front[front.length - 1].v)]);
+  svg.append("path").attr("d", line()(step) ?? "").attr("fill", "none").attr("stroke", cssVar("--ink-2")).attr("stroke-width", 1.2).attr("stroke-dasharray", "5 4").attr("opacity", 0.5);
+  // label positions: right of the point, pushed apart vertically when two collide (ours placed first)
+  const placed: { x0: number; x1: number; y: number }[] = pts.map((p) => ({ x0: x(xa.get(p)) - 6, x1: x(xa.get(p)) + 6, y: y(p.v) + 4 })); // points are obstacles too
+  const lab = new Map<BRow, number>();
+  for (const p of [...pts].sort((a, b) => (a.ours ? 0 : 1) - (b.ours ? 0 : 1) || y(a.v) - y(b.v))) {
+    let ly = y(p.v) + 4;
+    const x0 = x(xa.get(p)) + 10, x1 = x0 + p.label.length * 6.6;
+    for (let k = 0; k < 30; k++) {
+      const hit = placed.find((q) => q.x0 < x1 && x0 < q.x1 && Math.abs(q.y - ly) < 13);
+      if (!hit) break;
+      ly = hit.y + (ly >= hit.y ? 13 : -13);
+    }
+    placed.push({ x0, x1, y: ly });
+    lab.set(p, ly);
   }
-  const order = (p: Pt) => (p.kind === "zoo" || p.kind === "teacher" ? 0 : p.published ? 2 : 1);
-  for (const p of [...onScale].sort((a, b) => order(a) - order(b))) {
-    const c = COL[p.kind], g = svg.append("g").attr("transform", `translate(${x(p.n)},${y(p.v)})`);
-    const sym = symbol().type(p.kind === "student-mt" ? symbolDiamond : symbolCircle).size(p.published ? 150 : p.kind.startsWith("student") || p.kind === "gt" ? 70 : 85);
-    g.append("path").attr("d", sym() ?? "").attr("fill", p.hollow || p.kind === "gt" ? cssVar("--surface") : c).attr("stroke", p.hollow || p.kind === "gt" ? c : cssVar("--surface"))
-      .attr("stroke-width", p.hollow || p.kind === "gt" ? 2 : 1.5).attr("opacity", p.kind.startsWith("student") && !p.published ? 0.8 : 1);
-    if (p.published) g.append("circle").attr("r", 10).attr("fill", "none").attr("stroke", c).attr("stroke-width", 1.5);
-    if (p.kind === "zoo" || p.kind === "teacher" || p.published) g.append("text").attr("x", 9).attr("y", 4).attr("class", p.published ? "lbl-strong" : "lbl").style("font-size", "12px").text(p.published ? "published student" : p.label);
-    g.node()!.addEventListener("mousemove", (e) => showTip(e as MouseEvent, p.tip));
-    g.node()!.addEventListener("mouseleave", hideTip);
+  for (const p of [...pts].sort((a, b) => (a.ours ? 1 : 0) - (b.ours ? 1 : 0))) {
+    const c = coColor(p.co), cx = x(xa.get(p)), cy = y(p.v);
+    const gg = svg.append("g");
+    if (p.ci) gg.append("line").attr("x1", cx).attr("x2", cx).attr("y1", y(p.ci[0])).attr("y2", y(p.ci[1])).attr("stroke", c).attr("stroke-width", 2.5).attr("stroke-linecap", "round").attr("opacity", 0.35);
+    gg.append("path").attr("transform", `translate(${cx},${cy})`).attr("d", sym(p.ours === "ft", p.ours ? 150 : 80))
+      .attr("fill", p.hollow ? cssVar("--surface") : c).attr("stroke", p.hollow ? c : cssVar("--surface")).attr("stroke-width", p.hollow ? 2 : 1.5);
+    const ly = lab.get(p)!;
+    if (Math.abs(ly - 4 - cy) > 3) gg.append("line").attr("x1", cx + 5).attr("x2", cx + 9).attr("y1", cy).attr("y2", ly - 4).attr("stroke", cssVar("--axis"));
+    gg.append("text").attr("x", cx + 10).attr("y", ly).attr("class", p.ours ? "lbl-strong halo" : "lbl halo").style("font-size", "12px").text(p.label);
+    gg.append("rect").attr("x", cx - 9).attr("y", cy - 9).attr("width", 18).attr("height", 18).attr("fill", "transparent")
+      .on("mousemove", (e: MouseEvent) => showTip(e, `<b>${p.label}</b>${p.note ? ` · ${p.note}` : ""}<br>${xa.tip(p)} · score <b>${p.v.toFixed(3)}</b>${p.ci ? ` [${p.ci[0].toFixed(3)}, ${p.ci[1].toFixed(3)}]` : ""}${tipExtra(p)}`))
+      .on("mouseleave", hideTip);
   }
-  const best = onScale.filter((p) => p.kind.startsWith("student")).sort((a, b) => a.v - b.v)[0];
-  if (best && !best.published) svg.append("text").attr("x", x(best.n) + 10).attr("y", y(best.v) + 4).attr("class", "lbl-strong").style("font-size", "12px").text("best student");
-  $("sz-legend").innerHTML = [
-    [`<svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="${COL.student}"/></svg>`, "our distilled students"],
-    [`<svg width="14" height="14"><path transform="translate(7,7)" d="${symbol().type(symbolDiamond).size(70)()}" fill="${COL.student}"/></svg>`, "…with the multi-token decoder"],
-    [`<svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="none" stroke="${COL.gt}" stroke-width="2"/></svg>`, "same student trained on real futures only"],
-    [`<svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="${COL.teacher}"/></svg>`, "foundation models we distilled from"],
-    [`<svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="${COL.zoo}"/></svg>`, "other foundation models"],
-    [`<i class="dash" style="border-color:${cssVar("--ink-2")}"></i>`, "best score at that size or smaller"],
-  ].map(([i, l]) => `<span>${i} ${l}</span>`).join("");
-  const offTxt = off.length ? ` Off the chart (worse than seasonal naive): ${off.map((p) => `${p.label} ${p.v.toFixed(2)}`).join(", ")}.` : "";
-  $("sz-cap").innerHTML = (szTab === "gift"
-    ? "GIFT-Eval, 55 short-term configurations, leaderboard rule. Foundation models use their own leaderboard context (up to thousands of steps); hollow points are re-runs with 512 steps of history, like our students. Students with a 2048-step context appear only here: our own suites at 2048 steps use other windows."
-    : "Same windows for every model. Our students were scored by the study that trained them; foundation models by the benchmark.")
-    + offTxt + " Hover a point for its numbers and source file.";
-  const studs = SZ.students.filter((st) => st.scores[szTab]).sort((a, b) => a.scores[szTab].score - b.scores[szTab].score);
-  $("sz-table").innerHTML = `<table><thead><tr><th>our student</th><th class="num">params</th><th class="num">score</th>${szTab === "gift" ? "" : `<th class="num">95% interval</th>`}<th>source</th></tr></thead><tbody>${studs.map((st) => {
-    const sc = st.scores[szTab];
-    return `<tr class="${st.published ? "ours" : ""}"><td>${st.label}${st.published ? " <b>(published)</b>" : ""}</td><td class="num">${fmtParams(st.n_params)}</td><td class="num">${sc.score.toFixed(3)}</td>${szTab === "gift" ? "" : `<td class="num">${sc.ci ? `${sc.ci[0].toFixed(3)} – ${sc.ci[1].toFixed(3)}` : "–"}</td>`}<td class="src">${sc.source}</td></tr>`;
-  }).join("")}</tbody></table>`;
+  return off;
 }
-szTabs();
-szChart();
+function legend(el: HTMLElement, rows: BRow[], frontier = "best score at that size or smaller"): void {
+  const cos = new Set(rows.filter((r) => r.n > 0).map((r) => r.co));
+  const items = (["ours", "mistral", "datadog", "tfc", "aws", "other"] as Co[]).filter((c) => cos.has(c))
+    .map((c) => `<span><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="${coColor(c)}"/></svg> ${CO_NAME[c]}</span>`);
+  if (rows.some((r) => r.ours === "ft")) items.splice(1, 0, `<span><svg width="14" height="14"><path transform="translate(7,7)" d="${sym(true, 80)}" fill="${coColor("ours")}"/></svg> ours, fine-tuned</span>`);
+  if (rows.some((r) => r.hollow)) items.push(`<span><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="none" stroke="${cssVar("--ink-2")}" stroke-width="2"/></svg> our re-run with 512 steps of history</span>`);
+  items.push(`<span><i class="dash" style="border-color:${cssVar("--ink-2")}"></i> ${frontier}</span>`);
+  el.innerHTML = items.join("");
+}
 
-// ---------------------------------------------------------------- findings
+function board(): void {
+  $("suite-note").textContent = noteFor(tab);
+  const rows = rowsFor(tab);
+  const off = scatter(select<SVGSVGElement, unknown>("#sz"), rows, tab === "gift" ? "CRPS relative to seasonal naive" : "score relative to seasonal naive", undefined, tab === "gift" ? 0.8 : 1.0);
+  legend($("sz-legend"), rows);
+  const hidden = off.filter((r) => r.label !== "Seasonal naive");
+  $("sz-cap").innerHTML = `${tab === "gift" ? "" : "Vertical bars: 95% intervals. "}Hover a point for its numbers.${hidden.length ? ` Not drawn: ${hidden.map((r) => `${r.label} (${r.v.toFixed(2)}${r.n ? "" : ", statistical baseline"})`).join(", ")}.` : ""}`;
+  const head = `<th>model</th><th>by</th><th class="num">params</th><th class="num">score</th>${tab === "gift" ? "" : `<th class="num">95% interval</th>`}`;
+  const body = rows.map((r) => `<tr class="${r.ours ? "ours" : ""}"><td><span class="swatch" style="background:${coColor(r.co)}"></span>${r.label}${r.note ? ` <span class="muted small">· ${r.note}</span>` : ""}</td>
+    <td class="muted">${r.co === "ours" ? "us" : r.co === "baseline" || r.co === "other" ? "" : CO_NAME[r.co].replace(/ \(.*/, "")}</td><td class="num">${fmtParams(r.n)}</td><td class="num">${r.v.toFixed(3)}</td>
+    ${tab === "gift" ? "" : `<td class="num">${r.ci ? `${r.ci[0].toFixed(3)} – ${r.ci[1].toFixed(3)}` : "–"}</td>`}</tr>`).join("");
+  $("table").innerHTML = `<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+  $("board-src").textContent = `Source: ${sourceFor(tab).join(", ")}`;
+}
+tabs();
+board();
+
+// ---------------------------------------------------------------- findings: history length, the same windows, history cut to L steps
+{
+  const Hs = Object.entries(res.history).filter((e): e is [string, HistSuite] => typeof e[1] !== "string");
+  const HM: [string, string][] = [["student-site-onnx-fp32", "Our student"], ["timestral-5m", "Timestral-5M"], ["toto-2.0-4m", "Toto-2.0-4m"], ["t0-gamma", "t0-gamma"], ["chronos-2", "Chronos-2"]];
+  let hm = HM[0][0];
+  const short = (s: string) => SHORT[s] ?? s;
+  const lc = (s: string) => (s === "Wikipedia" ? s : s.toLowerCase());
+  const st = Hs.map(([s, h]) => [s, h.models[HM[0][0]].full_over["64"]] as [string, Ratio]).sort((a, b) => a[1][0] - b[1][0]);
+  $("hist-lede").innerHTML = `We forecast the same fresh windows again, giving each model only the last 64 steps (2.7 days) or 192 steps (8 days) of history instead of 512 (21 days).
+    Where daily and weekly patterns drive the series, the long history matters a lot: going from 64 to 512 steps cuts our student's error by
+    ${st.slice(0, 2).map(([s, r]) => `${pct(r[0])} on ${lc(short(s))}`).join(" and ")}. Where the weather drives it, much less:
+    ${st.slice(-2).map(([s, r]) => `${pct(r[0])} ${r[0] < 1 ? "less" : "more"} on ${lc(short(s))}`).join(", ")}.`;
+  function seg(): void {
+    $("hist-model").innerHTML = HM.map(([k, l]) => `<button type="button" data-k="${k}" aria-pressed="${k === hm}">${l}</button>`).join("");
+    $("hist-model").querySelectorAll<HTMLButtonElement>("button").forEach((b) => (b.onclick = () => { hm = b.dataset.k!; seg(); draw(); }));
+  }
+  function draw(): void {
+    const W = 960, H = 420, m = { l: 150, r: 110, t: 20, b: 44 }, Ls = [64, 192, 512];
+    const x = scaleLog().domain([64, 512]).range([m.l, W - m.r]);
+    const rows = Hs.map(([s, h]) => ({ s, sc: h.models[hm].score, r: h.models[hm].full_over }));
+    const rel = (r: (typeof rows)[number], L: number) => r.sc[String(L)][0] / r.sc["512"][0];
+    const hi = Math.max(...rows.map((r) => rel(r, 64))), lo = Math.min(0.95, ...rows.flatMap((r) => Ls.map((L) => rel(r, L))));
+    const y = scaleLog().domain([lo, hi * 1.05]).range([H - m.b, m.t]);
+    const svg = select("#hist").attr("viewBox", `0 0 ${W} ${H}`).attr("width", "100%");
+    svg.selectAll("*").remove();
+    for (const t of [1, 1.25, 1.5, 2, 2.5, 3]) if (t >= lo && t <= hi * 1.05) {
+      svg.append("line").attr("x1", m.l).attr("x2", W - m.r).attr("y1", y(t)).attr("y2", y(t)).attr("stroke", cssVar(t === 1 ? "--axis" : "--grid")).attr("stroke-dasharray", t === 1 ? "4 3" : null);
+      svg.append("text").attr("x", W - m.r + 8).attr("y", y(t) + 4).text(t === 1 ? "same as 512" : `×${t}`);
+    }
+    for (const L of Ls) {
+      svg.append("line").attr("x1", x(L)).attr("x2", x(L)).attr("y1", m.t).attr("y2", H - m.b).attr("stroke", cssVar("--grid"));
+      svg.append("text").attr("x", x(L)).attr("y", H - m.b + 18).attr("text-anchor", "middle").text(`${L} steps (${L === 512 ? "21" : L === 192 ? "8" : "2.7"} days)`);
+    }
+    svg.append("text").attr("x", m.l).attr("y", H - 6).attr("class", "lbl").text("history given to the model →");
+    const placed: number[] = [];
+    for (const r of [...rows].sort((a, b) => rel(b, 64) - rel(a, 64))) {
+      const c = r.s === "fresh_wiki" || r.s === "fresh_paris_traffic" ? cssVar("--student") : cssVar("--ink-2");
+      const pts: [number, number][] = Ls.map((L) => [x(L), y(rel(r, L))]);
+      const g = svg.append("g");
+      g.append("path").attr("d", line()(pts) ?? "").attr("fill", "none").attr("stroke", c).attr("stroke-width", 2).attr("opacity", 0.85);
+      for (const [px, py] of pts) g.append("circle").attr("cx", px).attr("cy", py).attr("r", 3.5).attr("fill", c);
+      let ly = pts[0][1] + 4;
+      while (placed.some((p) => Math.abs(p - ly) < 13)) ly += 13;
+      placed.push(ly);
+      g.append("text").attr("x", m.l - 10).attr("y", ly).attr("text-anchor", "end").attr("class", "lbl halo").style("font-size", "13px").text(short(r.s));
+      g.append("path").attr("d", line()(pts) ?? "").attr("fill", "none").attr("stroke", "transparent").attr("stroke-width", 14)
+        .on("mousemove", (e: MouseEvent) => showTip(e, `<b>${short(r.s)}</b> · ${HM.find(([k]) => k === hm)![1]}<br>` + Ls.map((L) => `${L} steps: score ${r.sc[String(L)][0].toFixed(3)}`).join("<br>")
+          + `<br>512 vs 64: ${r.r["64"][0].toFixed(3)} [${r.r["64"][1].toFixed(3)}, ${r.r["64"][2].toFixed(3)}]<br>512 vs 192: ${r.r["192"][0].toFixed(3)} [${r.r["192"][1].toFixed(3)}, ${r.r["192"][2].toFixed(3)}]`))
+        .on("mouseleave", hideTip);
+    }
+  }
+  seg();
+  draw();
+  $("hist-cap").innerHTML = `Each line: one fresh dataset. Height: the model's error with that history, divided by its error with 512 steps, on the same windows (×2 = twice the error). Blue: the two datasets
+    added for this test (traffic, page views). Hover a line for scores and paired 95% intervals. Only the history changes: same model, same windows, same 64-step forecast. Source: <code>results/history_ablation.json</code>.`;
+}
+
+// ---------------------------------------------------------------- against other small models (GIFT-Eval), as size against score
+{
+  const sm = g.small, ours = sm.rows.find((r) => r.ours_over_theirs === null)!;
+  const raws512 = sm.rows.find((r) => r.model === "raws-tinycast@hist512")!.ours_over_theirs!;
+  $("small-lede").innerHTML = `GIFT-Eval short-term, ${sm.n_configs} public test configurations from many domains, scored as on its leaderboard.
+    Every model here has under 15M parameters. Ours scores ${ours.crps_rel.toFixed(3)}: level with raws-labs/tinycast, which is 6× smaller,
+    and ${pct(raws512[0])} better than it when both read the same 512 steps of history. Clearly ahead of it: ${sm.rows.filter((r) => r.ours_over_theirs && r.ours_over_theirs[1] > 1 && !r.label.includes("512")).map((r) => r.label).join(", ")}.`;
+  const verdict = (q: Ratio | null) => {
+    if (!q) return "";
+    const tie = q[1] <= 1 && q[2] >= 1;
+    return tie ? "tie" : q[0] < 1 ? `ours ${pct(q[0])} better` : `ours ${pct(q[0])} worse`;
+  };
+  const by = new Map<BRow, (typeof sm.rows)[number]>();
+  const rows: BRow[] = sm.rows.map((r) => {
+    const b: BRow = {
+      label: r.ours_over_theirs === null ? "Our student" : `${r.label} · ${verdict(r.ours_over_theirs)}`,
+      co: r.ours_over_theirs === null ? "ours" : company(r.label), v: r.crps_rel, ci: null, n: r.n_params,
+      ours: r.ours_over_theirs === null ? "zs" : undefined, hollow: r.label.includes("512"), note: r.note,
+    };
+    by.set(b, r);
+    return b;
+  });
+  scatter(select<SVGSVGElement, unknown>("#small"), rows, "CRPS relative to seasonal naive", (b) => {
+    const r = by.get(b)!, q = r.ours_over_theirs;
+    return q ? `<br>ours / theirs: ${q[0].toFixed(3)} [${q[1].toFixed(3)}, ${q[2].toFixed(3)}]<br>ours better on ${r.ours_better_on} of ${sm.n_configs} configs` : "";
+  }, 0.8);
+  const offSmall = rows.filter((r) => r.v > 0.8);
+  $("small-cap").innerHTML = `"Ours better / worse": ratio of the two scores config by config, with a 95% bootstrap interval over the ${sm.n_configs} configurations; "tie" when the interval contains 1.
+    Hollow points: our own re-runs with 512 steps of history, like our student; the others are the authors' leaderboard submissions with their own history length.
+    TTM-R2 outputs point forecasts only, which this probabilistic score penalises.${offSmall.length ? ` Not drawn (off the scale): ${offSmall.map((r) => `${r.label} (${r.v.toFixed(2)})`).join(", ")}.` : ""} Source: <code>results/gift_eval/small_models.json</code>.`;
+}
+
+// ---------------------------------------------------------------- findings, with section toggles
+const SECS: [string, string][] = [["how", "Training recipe"], ["labels", "What it learns from"], ["scale", "Data and teacher"], ["fresh", "Fine-tuning"], ["history", "History length"]];
+const shown = new Set(SECS.map(([k]) => k));
+function secToggle(): void {
+  $("sec-toggle").innerHTML = SECS.map(([k, l]) => `<button type="button" data-k="${k}" aria-pressed="${shown.has(k)}">${l}</button>`).join("");
+  $("sec-toggle").querySelectorAll<HTMLButtonElement>("button").forEach((b) => (b.onclick = () => {
+    const k = b.dataset.k!;
+    if (shown.has(k)) shown.delete(k); else shown.add(k);
+    secToggle();
+  }));
+  document.querySelectorAll<HTMLElement>(".fsec").forEach((s) => (s.hidden = !shown.has(s.dataset.sec!)));
+}
+secToggle();
+
+$("steps").innerHTML = [
+  ["Inputs", "3M windows of 512 steps: half Gaussian-process synthetic series (KernelSynth), half from about 40 public datasets, filtered series by series against GIFT-Eval."],
+  ["Labels", "Timestral-5M (Mistral AI) forecasts every window once; its quantiles are cached in float16. The real future is never used: the student only sees the teacher's answer."],
+  ["Loss", "Expected pinball loss of the student's 13 quantiles under the teacher's forecast distribution: each teacher quantile acts as a weighted pseudo-observation."],
+  ["Student", "Patch transformer, 4 layers, width 128, 4 heads, 16-step patches; 4 query tokens decode 64 steps as 4 blocks of 16, and the quantiles cannot cross. 0.87M parameters, 150k steps at batch 256 on a laptop."],
+  ["Fine-tuning", "Optional, per dataset: 1 year of the dataset's own history, 1,500 steps at a lower learning rate, with half of every batch replayed from the distillation windows and their teacher labels so it does not forget."],
+  ["Shipping", "ONNX export with the scaler inside, so the browser sends raw values and gets raw quantiles back; an int8 version is 3× smaller to download."],
+].map(([t, x]) => `<li><b>${t}</b><span>${x}</span></li>`).join("");
+
 function needle(r: Ratio): string {
   const W = 260, H = 30, x = scaleLog().domain([0.4, 2.5]).range([8, W - 8]).clamp(true);
   const w = ratioWords(r), c = w.cls === "good" ? cssVar("--good") : w.cls === "bad" ? cssVar("--bad") : cssVar("--baseline");
@@ -203,10 +337,9 @@ document.querySelectorAll<SVGElement>(".contrast svg").forEach((s) => {
 // ---------------------------------------------------------------- method
 const rel = Object.entries(res.splits.releases).map(([k, v]) => `${k} ${v}`).join(", ");
 $("method").innerHTML = [
-  `<b>Student</b>: patch transformer, 4 layers, width 128, 4 heads, patches of 16 steps; reads 512 steps, forecasts 64 as 4 blocks of 16 (one query token each), outputs 13 quantiles that cannot cross. 0.87M parameters.`,
-  `<b>Training data</b> of the published student: 3M windows, half Gaussian-process synthetic series (KernelSynth), half from about 40 public datasets, filtered per series against GIFT-Eval. Labels: Timestral-5M's quantiles, computed once and cached.`,
-  `<b>No test leakage</b>: checkpoints are selected on a validation split, never on a test set. The fresh electricity test starts on ${res.splits.fresh_start}, after the model releases (${rel}); a unit test enforces the cut-off.`,
-  `<b>One training seed</b> per student, except the fine-tuning runs (3 seeds). The intervals cover the choice of test windows, not training randomness: treat differences of 1–3% with care even when significant.`,
-  `<b>Which student we publish</b>: the one with the best GIFT-Eval score among students under 1M parameters (3M training windows, Timestral-5M labels). GIFT-Eval is a test set, so its lead over the other students there is a selected number.`,
-  `<b>Public data and GIFT-Eval</b> may overlap with what the teachers saw in pretraining. Our student's validation split contains earlier windows of 4 GIFT-Eval datasets (used for checkpoint selection only).`,
+  `<b>No test leakage</b>: checkpoints are selected on a validation split, never on a test set. Fresh test targets start on or after ${res.splits.fresh_start} (rivers: later), after the model releases (${rel}); a unit test enforces the cut-off.`,
+  `<b>Seeds</b>: the core claims (teacher labels vs real future, teacher size) and every fine-tuning run use 3 training seeds; the other students one. Single-seed intervals cover the choice of test windows, not training randomness (about 1% for distilled students, 3% for real-future ones): treat differences of 1–3% with care.`,
+  `<b>Which student we publish</b>: the one with the best GIFT-Eval score among students under 1M parameters. GIFT-Eval is a test set, so its lead over our other students there is a selected number; the fresh datasets are not affected.`,
+  `<b>Public data and GIFT-Eval</b> may overlap with what the foundation models saw in pretraining. Our student's validation split contains earlier windows of 4 GIFT-Eval datasets (used for checkpoint selection only).`,
+  `<b>Synthetic shapes and public data</b>: our student's score there comes from the study run that trained it (PyTorch); on the fresh datasets it is the shipped ONNX model.`,
 ].map((s) => `<li>${s}</li>`).join("");
