@@ -1,0 +1,22 @@
+{
+ "run": "2026-12-05_stage_seeds_gt_300k_s1_gt_300k_s1",
+ "n_params": 866640,
+ "fp32": {
+  "n": 1000,
+  "max_abs_diff": 40.0,
+  "max_rel_diff": 9.721335663925856e-05,
+  "p99_rel_diff": 1.5273418512151693e-06,
+  "finite": true,
+  "monotone": true,
+  "size_mb": 3.622
+ },
+ "int8": {
+  "n": 1000,
+  "max_abs_diff": 1752766.0,
+  "max_rel_diff": 0.09232531487941742,
+  "p99_rel_diff": 0.02891300991177559,
+  "finite": true,
+  "monotone": true,
+  "size_mb": 1.211
+ }
+}

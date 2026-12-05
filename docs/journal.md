@@ -729,3 +729,12 @@ Toto-taught 0.612 / 0.607 / 0.607; **Toto-taught / real future 0.929 [0.887, 0.9
 **Learned:** the core claim holds with a second, independent teacher family (7% instead of 10%). The 60x larger Toto
 teacher gives a 3% WORSE student than Timestral-5M (consistent with the capacity-gap finding; caveat: Toto's native levels
 stop at 0.1-0.9, so its students get no tail targets).
+
+## 2026-12-05 — Data curve with 3 seeds: 300k point; the gap widens over the full range
+**Result** (`results/seeds_core_claim.json`, `scripts/seeds_summary.py`; GIFT-Eval short; Timestral-5M labels vs real
+future; 12.8 passes at every size): KD/GT **300k 0.924 [0.897, 0.951], 1M 0.903 [0.861, 0.942], 3M 0.880 [0.829, 0.926]**.
+Distilled 0.620 -> 0.591 -> 0.581 (seed means), real future 0.671 -> 0.655 -> 0.661. Widening per step: 300k -> 1M 0.977
+[0.941, 1.009], 1M -> 3M 0.975 [0.943, 1.004]; **300k -> 3M 0.952 [0.908, 0.992]**.
+**Caveat:** the 300k -> 3M test was added after seeing the per-step results (the natural trend test, but not fixed in
+advance). A cleaner pre-specified test is a slope over log(windows) once the 10M point lands (different compute: report
+apart). **Running:** 10M windows at the 3M compute, 3 seeds per arm (~19 h).

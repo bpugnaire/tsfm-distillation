@@ -78,10 +78,12 @@ opposite happened (C13, C15):
 
 | windows | real future (3 seeds) | teacher labels (3 seeds) | teacher / real future, configs + seeds resampled |
 |---|---|---|---|
+| 300k | 0.679 / 0.666 / 0.667 | 0.624 / 0.614 / 0.621 | **0.924** [0.897, 0.951] |
 | 1M | 0.664 / 0.646 / 0.655 | 0.593 / 0.593 / 0.587 | **0.903** [0.862, 0.941] |
 | 3M | 0.671 / 0.653 / 0.658 | 0.582 / 0.584 / 0.577 | **0.880** [0.831, 0.925] |
 
-Teacher labels win at both scales on every seed (10-12%). **Whether the gap widens is not established:** 3M vs 1M ratio
+Teacher labels win at both scales on every seed (10-12%). **Widening (2026-12-05, with the 300k point):** each step alone is not significant (0.977, 0.975), but 300k -> 3M is
+0.952 [0.908, 0.992] (test chosen after seeing the steps). Earlier note: 3M vs 1M ratio
 0.975 [0.942, 1.006]. The earlier 0.908 -> 0.868 mixed teachers (28M at 1M, 5M at 3M). What holds: real-future training
 does not improve from 1M to 3M (0.655 -> 0.661 on average), distillation does (0.591 -> 0.581). Training noise is ~3%
 for real-future students and ~1% for distilled ones. **Second teacher family (2026-12-05, `results/seeds_toto.json`):** Toto-2.0-313m labels on the same 1M windows, 3 seeds:

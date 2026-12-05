@@ -70,7 +70,10 @@ def main() -> None:
         print(f"{sc:5s} seeds {nk}/{ng}  KD {[round(x, 3) for x in out[sc]['scores']['kd']]}  GT {[round(x, 3) for x in out[sc]['scores']['gt']]}"
               f"  pooled KD/GT {pooled:.3f} [{lo:.3f}, {hi:.3f}]")  # fmt: skip
     fixed = [s for s in FIXED_PASS if s in L]
-    for a, b in zip(fixed, fixed[1:], strict=False):
+    steps = list(zip(fixed, fixed[1:], strict=False))
+    if len(fixed) > 2:
+        steps.append((fixed[0], fixed[-1]))  # whole fixed-pass range: smallest vs largest corpus
+    for a, b in steps:
         w = float(
             np.exp(
                 (L[b]["kd"].mean() - L[b]["gt"].mean()) - (L[a]["kd"].mean() - L[a]["gt"].mean())

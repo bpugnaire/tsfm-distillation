@@ -1,0 +1,22 @@
+{
+ "run": "2026-12-05_stage_seeds_kd5m_300k_s0_kd5m_300k_s0",
+ "n_params": 866640,
+ "fp32": {
+  "n": 1000,
+  "max_abs_diff": 26.0,
+  "max_rel_diff": 9.76242808974348e-05,
+  "p99_rel_diff": 1.2537565226011793e-06,
+  "finite": true,
+  "monotone": true,
+  "size_mb": 3.622
+ },
+ "int8": {
+  "n": 1000,
+  "max_abs_diff": 1611308.0,
+  "max_rel_diff": 0.1314907968044281,
+  "p99_rel_diff": 0.031193947419524193,
+  "finite": true,
+  "monotone": true,
+  "size_mb": 1.211
+ }
+}
