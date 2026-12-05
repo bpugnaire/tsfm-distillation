@@ -15,10 +15,15 @@ ARMS = {  # identical to the seed-0 originals (configs/study/stage_c13/c14/c15)
     "gt_3m": ({"synth": 1500000, "multidomain_v2": 1500000}, 0.0, 150000, 2000, 5000),
     # teacher size (finding 1): Timestral-28M labels, seed 0 = C9 mt_1m (2026-11-28)
     "kd28m_1m": ({"synth": 500000, "multidomain_v2": 500000}, 1.0, 50000, 1000, 2500),
+    # second teacher family (2026-12-05): Toto-2.0-313m labels (cached, C3) on the same 1M windows; native levels
+    # 0.1-0.9 only, so the 1% / 99% levels get no direct teacher target (GIFT-Eval CRPS uses 0.1-0.9). All 3 seeds new:
+    # C3's Toto student used the older single-token design.
+    "kdtoto_1m": ({"synth": 500000, "multidomain_v2": 500000}, 1.0, 50000, 1000, 2500),
 }
-TEACHER = {"kd28m_1m": "timestral-28m"}  # default timestral-5m
+TEACHER = {"kd28m_1m": "timestral-28m", "kdtoto_1m": "toto-2.0-313m"}  # default timestral-5m
+SEEDS = {"kdtoto_1m": (0, 1, 2)}  # default (1, 2): seed 0 exists
 for name, (mix, alpha, steps, warm, ev) in ARMS.items():
-    for seed in (1, 2):
+    for seed in SEEDS.get(name, (1, 2)):
         study = {
             "name": f"stage_seeds_{name}_s{seed}", "base": "configs/train/study_base_m.yaml", "teacher": TEACHER.get(name, "timestral-5m"),
             "reference_arm": f"{name}_s{seed}", "eval_suites": ["shapes", "multidomain_test", "fresh_fr_power"],
