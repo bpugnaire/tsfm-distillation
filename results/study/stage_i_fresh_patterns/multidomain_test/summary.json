@@ -1,0 +1,787 @@
+{
+ "suite": "multidomain_test",
+ "baseline": "seasonal_naive",
+ "rows": [
+  {
+   "model": "replay_traffic_1y_s0",
+   "kind": "student",
+   "n_params": 866640,
+   "size_mb": 3.49,
+   "native_levels": [
+    0.01,
+    0.05,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    0.95,
+    0.99
+   ],
+   "rel_wql": 0.6729172746534524,
+   "rel_wql_ci": [
+    0.6410202681118548,
+    0.7097515517070561
+   ],
+   "rel_mase": 0.7360998732318387,
+   "rel_mase_ci": [
+    0.7037188592878617,
+    0.7698537179230179
+   ],
+   "mean_wql": 0.23122558333333332,
+   "mean_cov80": 0.8053096000000001,
+   "mean_cov98": 0.9824243500000001,
+   "tails_extrapolated": false,
+   "latency_ms_t1_b1": null,
+   "latency_ms_t8_b32": null,
+   "n_windows": 600,
+   "n_clusters": 425
+  },
+  {
+   "model": "replay_wiki_1y_s0",
+   "kind": "student",
+   "n_params": 866640,
+   "size_mb": 3.49,
+   "native_levels": [
+    0.01,
+    0.05,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    0.95,
+    0.99
+   ],
+   "rel_wql": 0.6756192617945957,
+   "rel_wql_ci": [
+    0.6445343461771099,
+    0.7109925169408988
+   ],
+   "rel_mase": 0.7358674905765269,
+   "rel_mase_ci": [
+    0.7045884484054925,
+    0.7684862107316653
+   ],
+   "mean_wql": 0.23280071666666666,
+   "mean_cov80": 0.8067265333333333,
+   "mean_cov98": 0.9804235166666668,
+   "tails_extrapolated": false,
+   "latency_ms_t1_b1": null,
+   "latency_ms_t8_b32": null,
+   "n_windows": 600,
+   "n_clusters": 425
+  },
+  {
+   "model": "zero_shot",
+   "kind": "student",
+   "n_params": 866640,
+   "size_mb": 3.51,
+   "native_levels": [
+    0.01,
+    0.05,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    0.95,
+    0.99
+   ],
+   "rel_wql": 0.6764872652894155,
+   "rel_wql_ci": [
+    0.6437958890176754,
+    0.7123603361463873
+   ],
+   "rel_mase": 0.740149006591634,
+   "rel_mase_ci": [
+    0.7065404359810903,
+    0.7737108474862526
+   ],
+   "mean_wql": 0.23408666666666667,
+   "mean_cov80": 0.8026929833333334,
+   "mean_cov98": 0.9805503166666665,
+   "tails_extrapolated": false,
+   "latency_ms_t1_b1": null,
+   "latency_ms_t8_b32": null,
+   "n_windows": 600,
+   "n_clusters": 425
+  },
+  {
+   "model": "replay_traffic_1y_s2",
+   "kind": "student",
+   "n_params": 866640,
+   "size_mb": 3.49,
+   "native_levels": [
+    0.01,
+    0.05,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    0.95,
+    0.99
+   ],
+   "rel_wql": 0.6767764369363938,
+   "rel_wql_ci": [
+    0.6455187394724405,
+    0.7115667818142306
+   ],
+   "rel_mase": 0.7372974651418502,
+   "rel_mase_ci": [
+    0.7041795162900207,
+    0.7695864265393452
+   ],
+   "mean_wql": 0.23980036666666663,
+   "mean_cov80": 0.7990140166666667,
+   "mean_cov98": 0.9785131000000001,
+   "tails_extrapolated": false,
+   "latency_ms_t1_b1": null,
+   "latency_ms_t8_b32": null,
+   "n_windows": 600,
+   "n_clusters": 425
+  },
+  {
+   "model": "replay_wiki_1y_s1",
+   "kind": "student",
+   "n_params": 866640,
+   "size_mb": 3.49,
+   "native_levels": [
+    0.01,
+    0.05,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    0.95,
+    0.99
+   ],
+   "rel_wql": 0.6774735398680285,
+   "rel_wql_ci": [
+    0.6450118016282587,
+    0.7147203320344341
+   ],
+   "rel_mase": 0.7403629256785648,
+   "rel_mase_ci": [
+    0.7070687935463281,
+    0.774102670414708
+   ],
+   "mean_wql": 0.23530726666666663,
+   "mean_cov80": 0.7970397499999999,
+   "mean_cov98": 0.9754739166666667,
+   "tails_extrapolated": false,
+   "latency_ms_t1_b1": null,
+   "latency_ms_t8_b32": null,
+   "n_windows": 600,
+   "n_clusters": 425
+  },
+  {
+   "model": "replay_wiki_1y_s2",
+   "kind": "student",
+   "n_params": 866640,
+   "size_mb": 3.49,
+   "native_levels": [
+    0.01,
+    0.05,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    0.95,
+    0.99
+   ],
+   "rel_wql": 0.6779459541504701,
+   "rel_wql_ci": [
+    0.6450973297299037,
+    0.7149363061752154
+   ],
+   "rel_mase": 0.7401166954852874,
+   "rel_mase_ci": [
+    0.7062238306002192,
+    0.7749159341462725
+   ],
+   "mean_wql": 0.23463389999999998,
+   "mean_cov80": 0.80106355,
+   "mean_cov98": 0.9795378666666666,
+   "tails_extrapolated": false,
+   "latency_ms_t1_b1": null,
+   "latency_ms_t8_b32": null,
+   "n_windows": 600,
+   "n_clusters": 425
+  },
+  {
+   "model": "kd_traffic_1y_s1",
+   "kind": "student",
+   "n_params": 866640,
+   "size_mb": 3.49,
+   "native_levels": [
+    0.01,
+    0.05,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    0.95,
+    0.99
+   ],
+   "rel_wql": 0.6857824284679801,
+   "rel_wql_ci": [
+    0.6557873468241626,
+    0.7198615901755907
+   ],
+   "rel_mase": 0.7465039866933584,
+   "rel_mase_ci": [
+    0.7144614978832203,
+    0.7799040579001234
+   ],
+   "mean_wql": 0.24041266666666666,
+   "mean_cov80": 0.79708345,
+   "mean_cov98": 0.9784365166666666,
+   "tails_extrapolated": false,
+   "latency_ms_t1_b1": null,
+   "latency_ms_t8_b32": null,
+   "n_windows": 600,
+   "n_clusters": 425
+  },
+  {
+   "model": "replay_traffic_1y_s1",
+   "kind": "student",
+   "n_params": 866640,
+   "size_mb": 3.49,
+   "native_levels": [
+    0.01,
+    0.05,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    0.95,
+    0.99
+   ],
+   "rel_wql": 0.6863141303788455,
+   "rel_wql_ci": [
+    0.6532543220590579,
+    0.7235576228351697
+   ],
+   "rel_mase": 0.7487045589921043,
+   "rel_mase_ci": [
+    0.7121205076630239,
+    0.784332829682909
+   ],
+   "mean_wql": 0.24314188333333334,
+   "mean_cov80": 0.8028072000000002,
+   "mean_cov98": 0.9824438166666668,
+   "tails_extrapolated": false,
+   "latency_ms_t1_b1": null,
+   "latency_ms_t8_b32": null,
+   "n_windows": 600,
+   "n_clusters": 425
+  },
+  {
+   "model": "kd_wiki_1y_s0",
+   "kind": "student",
+   "n_params": 866640,
+   "size_mb": 3.49,
+   "native_levels": [
+    0.01,
+    0.05,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    0.95,
+    0.99
+   ],
+   "rel_wql": 0.7015518787660293,
+   "rel_wql_ci": [
+    0.6716862088467207,
+    0.7339146879138608
+   ],
+   "rel_mase": 0.767092984956625,
+   "rel_mase_ci": [
+    0.7349866475078167,
+    0.7982778444916908
+   ],
+   "mean_wql": 0.23694964999999996,
+   "mean_cov80": 0.8192851666666666,
+   "mean_cov98": 0.9837386666666667,
+   "tails_extrapolated": false,
+   "latency_ms_t1_b1": null,
+   "latency_ms_t8_b32": null,
+   "n_windows": 600,
+   "n_clusters": 425
+  },
+  {
+   "model": "kd_wiki_1y_s2",
+   "kind": "student",
+   "n_params": 866640,
+   "size_mb": 3.49,
+   "native_levels": [
+    0.01,
+    0.05,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    0.95,
+    0.99
+   ],
+   "rel_wql": 0.7063321740207845,
+   "rel_wql_ci": [
+    0.6754496650856106,
+    0.7402727687662691
+   ],
+   "rel_mase": 0.77166314114892,
+   "rel_mase_ci": [
+    0.7380278091976168,
+    0.8042793964759923
+   ],
+   "mean_wql": 0.24119573333333336,
+   "mean_cov80": 0.8097196000000001,
+   "mean_cov98": 0.9805864166666667,
+   "tails_extrapolated": false,
+   "latency_ms_t1_b1": null,
+   "latency_ms_t8_b32": null,
+   "n_windows": 600,
+   "n_clusters": 425
+  },
+  {
+   "model": "kd_wiki_1y_s1",
+   "kind": "student",
+   "n_params": 866640,
+   "size_mb": 3.49,
+   "native_levels": [
+    0.01,
+    0.05,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    0.95,
+    0.99
+   ],
+   "rel_wql": 0.7064281867920281,
+   "rel_wql_ci": [
+    0.6760543568826682,
+    0.7395134828017872
+   ],
+   "rel_mase": 0.7686556916010602,
+   "rel_mase_ci": [
+    0.7372858492661353,
+    0.7997828880029976
+   ],
+   "mean_wql": 0.23515481666666668,
+   "mean_cov80": 0.8203315666666666,
+   "mean_cov98": 0.9851999833333334,
+   "tails_extrapolated": false,
+   "latency_ms_t1_b1": null,
+   "latency_ms_t8_b32": null,
+   "n_windows": 600,
+   "n_clusters": 425
+  },
+  {
+   "model": "kd_traffic_1y_s0",
+   "kind": "student",
+   "n_params": 866640,
+   "size_mb": 3.49,
+   "native_levels": [
+    0.01,
+    0.05,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    0.95,
+    0.99
+   ],
+   "rel_wql": 0.7138143707756064,
+   "rel_wql_ci": [
+    0.6811557662756341,
+    0.7508490787855974
+   ],
+   "rel_mase": 0.7772516178190411,
+   "rel_mase_ci": [
+    0.7421732292014347,
+    0.8121931155274059
+   ],
+   "mean_wql": 0.25305038333333335,
+   "mean_cov80": 0.7981531666666667,
+   "mean_cov98": 0.9715412666666666,
+   "tails_extrapolated": false,
+   "latency_ms_t1_b1": null,
+   "latency_ms_t8_b32": null,
+   "n_windows": 600,
+   "n_clusters": 425
+  },
+  {
+   "model": "kd_traffic_1y_s2",
+   "kind": "student",
+   "n_params": 866640,
+   "size_mb": 3.49,
+   "native_levels": [
+    0.01,
+    0.05,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    0.95,
+    0.99
+   ],
+   "rel_wql": 0.7233103624534184,
+   "rel_wql_ci": [
+    0.6896140462146673,
+    0.7613359474302206
+   ],
+   "rel_mase": 0.7853925257377206,
+   "rel_mase_ci": [
+    0.7491097068125357,
+    0.8216819058813064
+   ],
+   "mean_wql": 0.25588365,
+   "mean_cov80": 0.8006100833333334,
+   "mean_cov98": 0.9727943000000001,
+   "tails_extrapolated": false,
+   "latency_ms_t1_b1": null,
+   "latency_ms_t8_b32": null,
+   "n_windows": 600,
+   "n_clusters": 425
+  },
+  {
+   "model": "full_traffic_1y_s1",
+   "kind": "student",
+   "n_params": 866640,
+   "size_mb": 3.49,
+   "native_levels": [
+    0.01,
+    0.05,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    0.95,
+    0.99
+   ],
+   "rel_wql": 0.7509694460543501,
+   "rel_wql_ci": [
+    0.7184827673459455,
+    0.7843004985993753
+   ],
+   "rel_mase": 0.8196144214782454,
+   "rel_mase_ci": [
+    0.7786612920214506,
+    0.8577631143021017
+   ],
+   "mean_wql": 0.2545421333333333,
+   "mean_cov80": 0.6724583666666666,
+   "mean_cov98": 0.9375180166666667,
+   "tails_extrapolated": false,
+   "latency_ms_t1_b1": null,
+   "latency_ms_t8_b32": null,
+   "n_windows": 600,
+   "n_clusters": 425
+  },
+  {
+   "model": "full_traffic_1y_s0",
+   "kind": "student",
+   "n_params": 866640,
+   "size_mb": 3.49,
+   "native_levels": [
+    0.01,
+    0.05,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    0.95,
+    0.99
+   ],
+   "rel_wql": 0.761263835972643,
+   "rel_wql_ci": [
+    0.7252496752735741,
+    0.8005869840171245
+   ],
+   "rel_mase": 0.8298286276899293,
+   "rel_mase_ci": [
+    0.7894384878898281,
+    0.8663308662545333
+   ],
+   "mean_wql": 0.2552883166666667,
+   "mean_cov80": 0.6179850666666666,
+   "mean_cov98": 0.8942477833333333,
+   "tails_extrapolated": false,
+   "latency_ms_t1_b1": null,
+   "latency_ms_t8_b32": null,
+   "n_windows": 600,
+   "n_clusters": 425
+  },
+  {
+   "model": "full_traffic_1y_s2",
+   "kind": "student",
+   "n_params": 866640,
+   "size_mb": 3.49,
+   "native_levels": [
+    0.01,
+    0.05,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    0.95,
+    0.99
+   ],
+   "rel_wql": 0.7722680145173586,
+   "rel_wql_ci": [
+    0.7326323687696963,
+    0.8167981813896102
+   ],
+   "rel_mase": 0.8418117780530268,
+   "rel_mase_ci": [
+    0.8013159594157973,
+    0.880388746781818
+   ],
+   "mean_wql": 0.26708286666666664,
+   "mean_cov80": 0.6509662333333334,
+   "mean_cov98": 0.8955232000000001,
+   "tails_extrapolated": false,
+   "latency_ms_t1_b1": null,
+   "latency_ms_t8_b32": null,
+   "n_windows": 600,
+   "n_clusters": 425
+  },
+  {
+   "model": "full_wiki_1y_s2",
+   "kind": "student",
+   "n_params": 866640,
+   "size_mb": 3.49,
+   "native_levels": [
+    0.01,
+    0.05,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    0.95,
+    0.99
+   ],
+   "rel_wql": 0.7907952149756867,
+   "rel_wql_ci": [
+    0.7432728154136344,
+    0.8420243184087233
+   ],
+   "rel_mase": 0.860271821710857,
+   "rel_mase_ci": [
+    0.8199858659908758,
+    0.9037071308461888
+   ],
+   "mean_wql": 0.2640415333333333,
+   "mean_cov80": 0.6588977666666667,
+   "mean_cov98": 0.9014658166666667,
+   "tails_extrapolated": false,
+   "latency_ms_t1_b1": null,
+   "latency_ms_t8_b32": null,
+   "n_windows": 600,
+   "n_clusters": 425
+  },
+  {
+   "model": "full_wiki_1y_s0",
+   "kind": "student",
+   "n_params": 866640,
+   "size_mb": 3.49,
+   "native_levels": [
+    0.01,
+    0.05,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    0.95,
+    0.99
+   ],
+   "rel_wql": 0.8012393323249197,
+   "rel_wql_ci": [
+    0.7518840238743233,
+    0.856187935224628
+   ],
+   "rel_mase": 0.8666606506147279,
+   "rel_mase_ci": [
+    0.8223629850934521,
+    0.912116101392452
+   ],
+   "mean_wql": 0.26755740000000006,
+   "mean_cov80": 0.6250510333333333,
+   "mean_cov98": 0.8816326166666666,
+   "tails_extrapolated": false,
+   "latency_ms_t1_b1": null,
+   "latency_ms_t8_b32": null,
+   "n_windows": 600,
+   "n_clusters": 425
+  },
+  {
+   "model": "full_wiki_1y_s1",
+   "kind": "student",
+   "n_params": 866640,
+   "size_mb": 3.49,
+   "native_levels": [
+    0.01,
+    0.05,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    0.95,
+    0.99
+   ],
+   "rel_wql": 0.8200426428417121,
+   "rel_wql_ci": [
+    0.7707620020950402,
+    0.8766174253286172
+   ],
+   "rel_mase": 0.8827694683570039,
+   "rel_mase_ci": [
+    0.8389174549987233,
+    0.9282779861494015
+   ],
+   "mean_wql": 0.2820230833333333,
+   "mean_cov80": 0.6098543333333333,
+   "mean_cov98": 0.8785795666666667,
+   "tails_extrapolated": false,
+   "latency_ms_t1_b1": null,
+   "latency_ms_t8_b32": null,
+   "n_windows": 600,
+   "n_clusters": 425
+  },
+  {
+   "model": "seasonal_naive",
+   "kind": "seasonal_naive",
+   "n_params": 0,
+   "size_mb": null,
+   "native_levels": [
+    0.01,
+    0.05,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    0.95,
+    0.99
+   ],
+   "rel_wql": 1.0,
+   "rel_wql_ci": [
+    1.0,
+    1.0
+   ],
+   "rel_mase": 1.0,
+   "rel_mase_ci": [
+    1.0,
+    1.0
+   ],
+   "mean_wql": 0.4504051,
+   "mean_cov80": 0.8127446166666668,
+   "mean_cov98": 0.9621705333333334,
+   "tails_extrapolated": false,
+   "latency_ms_t1_b1": null,
+   "latency_ms_t8_b32": null,
+   "n_windows": 600,
+   "n_clusters": 425
+  }
+ ],
+ "git_sha": "943bc0ccafe045ca3ef88f0e44a329363075838f-dirty"
+}

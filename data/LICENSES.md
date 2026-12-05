@@ -41,3 +41,17 @@ model is distilled from Apache-2.0 teachers only (pending owner decision, docs/s
 - Source: Hub'Eau API "Hydrométrie" (observations_tr), https://hubeau.eaufrance.fr, Licence Ouverte v2.0 (Etalab).
   The API keeps one month; archived daily since 2026-11-28 (`tinycast/data/sources/hubeau.py`).
 - Use: evaluation only (targets after splits.fresh_start); never in distillation.
+
+## Paris road traffic counts (fresh test `fresh_paris_traffic`, fine-tuning domain `paris_traffic`)
+- Source: Ville de Paris open data, "Comptage routier - Données trafic issues des capteurs permanents",
+  https://opendata.paris.fr/explore/dataset/comptages-routiers-permanents (field `q`, vehicles per hour). Licence: ODbL.
+  Downloaded 2026-12-04 (rolling ~13 months: 2025-11-01 to 2026-12-02). We publish only aggregate scores and forecasts.
+- Use: evaluation (targets after splits.fresh_start) and fine-tuning on the history before it; never in distillation.
+
+## Wikipedia page views (fresh test `fresh_wiki`, fine-tuning domain `wiki`)
+- Source: Wikimedia Pageviews API (REST v1, metrics/pageviews/aggregate, agent "user", hourly), https://wikimedia.org/api/rest_v1/.
+  Data licence: CC0 1.0. Downloaded 2026-12-04 (2025-09-01 to 2026-12-03), 30 editions x desktop / mobile-web.
+- Use: evaluation (targets after splits.fresh_start) and fine-tuning on the history before it; never in distillation.
+  Overlap check (configs/data/gift_pretrain_v*.yaml): the distillation corpus has older page-view data, daily per article
+  (wiki-rolling_nips) and weekly (kaggle_web_traffic_weekly), so the domain is not new to the student (nor, likely, to the
+  other models); no hourly per-edition series and no target near splits.fresh_start.

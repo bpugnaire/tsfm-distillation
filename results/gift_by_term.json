@@ -1,0 +1,137 @@
+{
+ "n_configs": {
+  "short": 55,
+  "medium": 21,
+  "long": 21,
+  "all": 97
+ },
+ "rows": [
+  {
+   "model": "ours-chained",
+   "label": "Ours: 64 steps per pass, chained (site)",
+   "ours": true,
+   "n_params": 870000.0,
+   "short": 0.5824327536838686,
+   "medium": 0.6691959649279269,
+   "long": 0.7012878015999056,
+   "all": 0.6248308649488984
+  },
+  {
+   "model": "ours-onepass",
+   "label": "Ours: 1,024 steps in one pass",
+   "ours": true,
+   "n_params": 910000.0,
+   "short": 0.6432986827319925,
+   "medium": 0.5819347845301369,
+   "long": 0.5725708986976378,
+   "all": 0.6138125891525049
+  },
+  {
+   "model": "ours-routed",
+   "label": "Ours: both, routed by horizon",
+   "ours": true,
+   "n_params": 870000.0,
+   "short": 0.5824327536838686,
+   "medium": 0.5819347845301369,
+   "long": 0.5725708986976378,
+   "all": 0.5801759605409483
+  },
+  {
+   "model": "Timestral-5M",
+   "label": "Timestral-5M",
+   "ours": false,
+   "n_params": 5200000.0,
+   "short": 0.4935265538103033,
+   "medium": 0.4617915264015545,
+   "long": 0.4588527211225522,
+   "all": 0.4788640138386903
+  },
+  {
+   "model": "Timestral-28M",
+   "label": "Timestral-28M",
+   "ours": false,
+   "n_params": 27800000.0,
+   "short": 0.47805591340584686,
+   "medium": 0.437013059008449,
+   "long": 0.4421904908320848,
+   "all": 0.4610056744770429
+  },
+  {
+   "model": "Timestral-209M",
+   "label": "Timestral-209M",
+   "ours": false,
+   "n_params": 209000000.0,
+   "short": 0.4652429765364315,
+   "medium": 0.4210722654215123,
+   "long": 0.4229724033031401,
+   "all": 0.4460100703735699
+  },
+  {
+   "model": "Toto-2.0-4m",
+   "label": "Toto-2.0-4m",
+   "ours": false,
+   "n_params": 4100000.0,
+   "short": 0.5273974882898905,
+   "medium": 0.5212666572979429,
+   "long": 0.5186456413765097,
+   "all": 0.5241617599984693
+  },
+  {
+   "model": "Toto-2.0-22m",
+   "label": "Toto-2.0-22m",
+   "ours": false,
+   "n_params": 21900000.0,
+   "short": 0.5083923976727412,
+   "medium": 0.4832394937654861,
+   "long": 0.4784865236630123,
+   "all": 0.4962814766207442
+  },
+  {
+   "model": "Toto-2.0-313m",
+   "label": "Toto-2.0-313m",
+   "ours": false,
+   "n_params": 313000000.0,
+   "short": 0.49312969265546436,
+   "medium": 0.46956865848807344,
+   "long": 0.4633627258860701,
+   "all": 0.48139768295255325
+  },
+  {
+   "model": "t0-gamma",
+   "label": "t0-gamma",
+   "ours": false,
+   "n_params": 255600000.0,
+   "short": 0.46783672366696766,
+   "medium": 0.4260988290250821,
+   "long": 0.43800164955898113,
+   "all": 0.4519728192705138
+  },
+  {
+   "model": "Chronos-2",
+   "label": "Chronos-2",
+   "ours": false,
+   "n_params": 119000000.0,
+   "short": 0.4961606074790837,
+   "medium": 0.4711075159502761,
+   "long": 0.47228638959906893,
+   "all": 0.48541592743764506
+  },
+  {
+   "model": "TinyCast",
+   "label": "TinyCast",
+   "ours": false,
+   "n_params": 146000.0,
+   "short": 0.5699206418619479,
+   "medium": 0.5151396879083917,
+   "long": 0.5147021286667731,
+   "all": 0.5454197284419106
+  }
+ ],
+ "source": [
+  "external/gift-eval/results/*/all_results.csv",
+  "results/gift_eval/tinycast-c20-long_1m-medlong/all_results.csv",
+  "results/gift_eval/tinycast-c20-long_1m/all_results.csv",
+  "results/gift_eval/tinycast-kd5m_3m-medlong/all_results.csv",
+  "results/gift_eval/tinycast-kd5m_3m/all_results.csv"
+ ]
+}

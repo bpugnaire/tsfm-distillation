@@ -26,6 +26,8 @@ SETS = [  # (label, study, suite, arm)
     ("Wind production (FR)", "stage_h_fresh_multi", "fresh_fr_wind", "replay_wind_1y"),
     ("Bike counters (Paris)", "stage_h_fresh_multi", "fresh_paris_bike", "replay_bike_1y"),
     ("Pedestrian counts (Melbourne)", "stage_g_fresh_ped", "fresh_mel_ped", "replay_mel_1y"),
+    ("Road traffic (Paris)", "stage_i_fresh_patterns", "fresh_paris_traffic", "replay_traffic_1y"),
+    ("Wikipedia page views", "stage_i_fresh_patterns", "fresh_wiki", "replay_wiki_1y"),
 ]
 ZOO = ["timestral-5m", "toto-2.0-4m", "toto-2.0-22m", "timestral-28m", "chronos-bolt-tiny", "chronos-bolt-mini",
        "chronos-2-small", "toto-2.0-313m", "timestral-209m", "t0-gamma", "chronos-2"]  # fmt: skip

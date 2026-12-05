@@ -1,0 +1,21 @@
+{
+ "zero_shot": "runs/2026-11-22_stage_c15_3m_kd5m_3m",
+ "replay_traffic_1y_s0": "runs/2026-12-04_stage_i_fresh_patterns_replay_traffic_1y_s0",
+ "replay_traffic_1y_s1": "runs/2026-12-04_stage_i_fresh_patterns_replay_traffic_1y_s1",
+ "replay_traffic_1y_s2": "runs/2026-12-04_stage_i_fresh_patterns_replay_traffic_1y_s2",
+ "full_traffic_1y_s0": "runs/2026-12-04_stage_i_fresh_patterns_full_traffic_1y_s0",
+ "full_traffic_1y_s1": "runs/2026-12-04_stage_i_fresh_patterns_full_traffic_1y_s1",
+ "full_traffic_1y_s2": "runs/2026-12-04_stage_i_fresh_patterns_full_traffic_1y_s2",
+ "kd_traffic_1y_s0": "runs/2026-12-04_stage_i_fresh_patterns_kd_traffic_1y_s0",
+ "kd_traffic_1y_s1": "runs/2026-12-04_stage_i_fresh_patterns_kd_traffic_1y_s1",
+ "kd_traffic_1y_s2": "runs/2026-12-04_stage_i_fresh_patterns_kd_traffic_1y_s2",
+ "replay_wiki_1y_s0": "runs/2026-12-04_stage_i_fresh_patterns_replay_wiki_1y_s0",
+ "replay_wiki_1y_s1": "runs/2026-12-04_stage_i_fresh_patterns_replay_wiki_1y_s1",
+ "replay_wiki_1y_s2": "runs/2026-12-04_stage_i_fresh_patterns_replay_wiki_1y_s2",
+ "full_wiki_1y_s0": "runs/2026-12-04_stage_i_fresh_patterns_full_wiki_1y_s0",
+ "full_wiki_1y_s1": "runs/2026-12-04_stage_i_fresh_patterns_full_wiki_1y_s1",
+ "full_wiki_1y_s2": "runs/2026-12-04_stage_i_fresh_patterns_full_wiki_1y_s2",
+ "kd_wiki_1y_s0": "runs/2026-12-04_stage_i_fresh_patterns_kd_wiki_1y_s0",
+ "kd_wiki_1y_s1": "runs/2026-12-04_stage_i_fresh_patterns_kd_wiki_1y_s1",
+ "kd_wiki_1y_s2": "runs/2026-12-04_stage_i_fresh_patterns_kd_wiki_1y_s2"
+}

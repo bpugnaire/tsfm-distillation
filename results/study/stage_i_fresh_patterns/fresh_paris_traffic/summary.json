@@ -1,0 +1,436 @@
+{
+ "suite": "fresh_paris_traffic",
+ "baseline": "seasonal_naive",
+ "rows": [
+  {
+   "model": "full_traffic_1y_s1",
+   "kind": "student",
+   "n_params": 866640,
+   "size_mb": 3.49,
+   "native_levels": [
+    0.01,
+    0.05,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    0.95,
+    0.99
+   ],
+   "rel_wql": 0.48311034869047265,
+   "rel_wql_ci": [
+    0.4708754544041687,
+    0.4970446904863355
+   ],
+   "rel_mase": 0.5025952196821417,
+   "rel_mase_ci": [
+    0.48975179433617994,
+    0.5172579937524561
+   ],
+   "mean_wql": 0.12876996227996648,
+   "mean_cov80": 0.7624946898575021,
+   "mean_cov98": 0.9736162699077955,
+   "tails_extrapolated": false,
+   "latency_ms_t1_b1": null,
+   "latency_ms_t8_b32": null,
+   "n_windows": 2386,
+   "n_clusters": 120
+  },
+  {
+   "model": "replay_traffic_1y_s1",
+   "kind": "student",
+   "n_params": 866640,
+   "size_mb": 3.49,
+   "native_levels": [
+    0.01,
+    0.05,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    0.95,
+    0.99
+   ],
+   "rel_wql": 0.48332067150834607,
+   "rel_wql_ci": [
+    0.4720402932392446,
+    0.49579873097940075
+   ],
+   "rel_mase": 0.5024448721005104,
+   "rel_mase_ci": [
+    0.490031456553125,
+    0.5160995840707978
+   ],
+   "mean_wql": 0.12610247694886842,
+   "mean_cov80": 0.7756247359597653,
+   "mean_cov98": 0.9777353101424978,
+   "tails_extrapolated": false,
+   "latency_ms_t1_b1": null,
+   "latency_ms_t8_b32": null,
+   "n_windows": 2386,
+   "n_clusters": 120
+  },
+  {
+   "model": "full_traffic_1y_s2",
+   "kind": "student",
+   "n_params": 866640,
+   "size_mb": 3.49,
+   "native_levels": [
+    0.01,
+    0.05,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    0.95,
+    0.99
+   ],
+   "rel_wql": 0.48380778200423147,
+   "rel_wql_ci": [
+    0.47214792234554936,
+    0.4972997005131011
+   ],
+   "rel_mase": 0.5035845969590881,
+   "rel_mase_ci": [
+    0.49128818062543905,
+    0.5175444096611734
+   ],
+   "mean_wql": 0.12956457250628667,
+   "mean_cov80": 0.7661946563285834,
+   "mean_cov98": 0.9743365716680638,
+   "tails_extrapolated": false,
+   "latency_ms_t1_b1": null,
+   "latency_ms_t8_b32": null,
+   "n_windows": 2386,
+   "n_clusters": 120
+  },
+  {
+   "model": "full_traffic_1y_s0",
+   "kind": "student",
+   "n_params": 866640,
+   "size_mb": 3.49,
+   "native_levels": [
+    0.01,
+    0.05,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    0.95,
+    0.99
+   ],
+   "rel_wql": 0.4861132042952037,
+   "rel_wql_ci": [
+    0.4739068549937159,
+    0.499434128476962
+   ],
+   "rel_mase": 0.5057728471335722,
+   "rel_mase_ci": [
+    0.49329168602562146,
+    0.5197701991438228
+   ],
+   "mean_wql": 0.12908917015926236,
+   "mean_cov80": 0.7349054777870914,
+   "mean_cov98": 0.969137049455155,
+   "tails_extrapolated": false,
+   "latency_ms_t1_b1": null,
+   "latency_ms_t8_b32": null,
+   "n_windows": 2386,
+   "n_clusters": 120
+  },
+  {
+   "model": "replay_traffic_1y_s0",
+   "kind": "student",
+   "n_params": 866640,
+   "size_mb": 3.49,
+   "native_levels": [
+    0.01,
+    0.05,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    0.95,
+    0.99
+   ],
+   "rel_wql": 0.4863580322508969,
+   "rel_wql_ci": [
+    0.4748959199877569,
+    0.4990541048659688
+   ],
+   "rel_mase": 0.5058071853621545,
+   "rel_mase_ci": [
+    0.4937331623384678,
+    0.5193051461969835
+   ],
+   "mean_wql": 0.127798692372171,
+   "mean_cov80": 0.7506613956412406,
+   "mean_cov98": 0.970420590947192,
+   "tails_extrapolated": false,
+   "latency_ms_t1_b1": null,
+   "latency_ms_t8_b32": null,
+   "n_windows": 2386,
+   "n_clusters": 120
+  },
+  {
+   "model": "replay_traffic_1y_s2",
+   "kind": "student",
+   "n_params": 866640,
+   "size_mb": 3.49,
+   "native_levels": [
+    0.01,
+    0.05,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    0.95,
+    0.99
+   ],
+   "rel_wql": 0.487495516740473,
+   "rel_wql_ci": [
+    0.4756317680721563,
+    0.5006793614944604
+   ],
+   "rel_mase": 0.5070817864469963,
+   "rel_mase_ci": [
+    0.4945452619671156,
+    0.5211275045293965
+   ],
+   "mean_wql": 0.12866933780385584,
+   "mean_cov80": 0.764780100586756,
+   "mean_cov98": 0.974015766974015,
+   "tails_extrapolated": false,
+   "latency_ms_t1_b1": null,
+   "latency_ms_t8_b32": null,
+   "n_windows": 2386,
+   "n_clusters": 120
+  },
+  {
+   "model": "kd_traffic_1y_s1",
+   "kind": "student",
+   "n_params": 866640,
+   "size_mb": 3.49,
+   "native_levels": [
+    0.01,
+    0.05,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    0.95,
+    0.99
+   ],
+   "rel_wql": 0.5335279164964026,
+   "rel_wql_ci": [
+    0.5224938640667239,
+    0.5456248113990066
+   ],
+   "rel_mase": 0.5497078775199459,
+   "rel_mase_ci": [
+    0.5377468942346364,
+    0.5629889228864299
+   ],
+   "mean_wql": 0.1363998658843252,
+   "mean_cov80": 0.8571877745180219,
+   "mean_cov98": 0.9833212112321879,
+   "tails_extrapolated": false,
+   "latency_ms_t1_b1": null,
+   "latency_ms_t8_b32": null,
+   "n_windows": 2386,
+   "n_clusters": 120
+  },
+  {
+   "model": "kd_traffic_1y_s2",
+   "kind": "student",
+   "n_params": 866640,
+   "size_mb": 3.49,
+   "native_levels": [
+    0.01,
+    0.05,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    0.95,
+    0.99
+   ],
+   "rel_wql": 0.5357750503732736,
+   "rel_wql_ci": [
+    0.5246435617468214,
+    0.547833461035127
+   ],
+   "rel_mase": 0.5512473806053393,
+   "rel_mase_ci": [
+    0.539439628347787,
+    0.5643665078448052
+   ],
+   "mean_wql": 0.13708267393126572,
+   "mean_cov80": 0.8601149958088851,
+   "mean_cov98": 0.9826924769488683,
+   "tails_extrapolated": false,
+   "latency_ms_t1_b1": null,
+   "latency_ms_t8_b32": null,
+   "n_windows": 2386,
+   "n_clusters": 120
+  },
+  {
+   "model": "kd_traffic_1y_s0",
+   "kind": "student",
+   "n_params": 866640,
+   "size_mb": 3.49,
+   "native_levels": [
+    0.01,
+    0.05,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    0.95,
+    0.99
+   ],
+   "rel_wql": 0.5372326882531552,
+   "rel_wql_ci": [
+    0.5261243533377284,
+    0.5492255542831063
+   ],
+   "rel_mase": 0.552374577694116,
+   "rel_mase_ci": [
+    0.5407587192365924,
+    0.5654787147351763
+   ],
+   "mean_wql": 0.13725531014249792,
+   "mean_cov80": 0.8626232564962281,
+   "mean_cov98": 0.9839301676445935,
+   "tails_extrapolated": false,
+   "latency_ms_t1_b1": null,
+   "latency_ms_t8_b32": null,
+   "n_windows": 2386,
+   "n_clusters": 120
+  },
+  {
+   "model": "zero_shot",
+   "kind": "student",
+   "n_params": 866640,
+   "size_mb": 3.51,
+   "native_levels": [
+    0.01,
+    0.05,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    0.95,
+    0.99
+   ],
+   "rel_wql": 0.5500652629812903,
+   "rel_wql_ci": [
+    0.5383943128293399,
+    0.5625348892527959
+   ],
+   "rel_mase": 0.5698982260768181,
+   "rel_mase_ci": [
+    0.5578670358718991,
+    0.58321599356563
+   ],
+   "mean_wql": 0.14018949287510477,
+   "mean_cov80": 0.8619880092204527,
+   "mean_cov98": 0.9847814920368819,
+   "tails_extrapolated": false,
+   "latency_ms_t1_b1": null,
+   "latency_ms_t8_b32": null,
+   "n_windows": 2386,
+   "n_clusters": 120
+  },
+  {
+   "model": "seasonal_naive",
+   "kind": "seasonal_naive",
+   "n_params": 0,
+   "size_mb": null,
+   "native_levels": [
+    0.01,
+    0.05,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    0.95,
+    0.99
+   ],
+   "rel_wql": 1.0,
+   "rel_wql_ci": [
+    1.0,
+    1.0
+   ],
+   "rel_mase": 1.0,
+   "rel_mase_ci": [
+    1.0,
+    1.0
+   ],
+   "mean_wql": 0.2560260184409053,
+   "mean_cov80": 0.8215699036043588,
+   "mean_cov98": 0.9859405071248951,
+   "tails_extrapolated": false,
+   "latency_ms_t1_b1": null,
+   "latency_ms_t8_b32": null,
+   "n_windows": 2386,
+   "n_clusters": 120
+  }
+ ],
+ "git_sha": "943bc0ccafe045ca3ef88f0e44a329363075838f-dirty"
+}

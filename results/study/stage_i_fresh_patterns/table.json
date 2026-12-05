@@ -1,0 +1,2952 @@
+{
+ "study": "stage_i_fresh_patterns",
+ "reference_arm": "zero_shot",
+ "suites": {
+  "fresh_paris_traffic": {
+   "arms": {
+    "full_traffic_1y_s1": {
+     "rel_wql": 0.48311034869047265,
+     "rel_wql_ci": [
+      0.4708754544041687,
+      0.4970446904863355
+     ],
+     "cov80": 0.7624946898575021,
+     "vs_reference": [
+      0.8782782356989244,
+      0.8671927703805764,
+      0.8903564397017182
+     ]
+    },
+    "replay_traffic_1y_s1": {
+     "rel_wql": 0.48332067150834607,
+     "rel_wql_ci": [
+      0.4720402932392446,
+      0.49579873097940075
+     ],
+     "cov80": 0.7756247359597653,
+     "vs_reference": [
+      0.8786605954515354,
+      0.8693355587731808,
+      0.8886031161892425
+     ]
+    },
+    "full_traffic_1y_s2": {
+     "rel_wql": 0.48380778200423147,
+     "rel_wql_ci": [
+      0.47214792234554936,
+      0.4972997005131011
+     ],
+     "cov80": 0.7661946563285834,
+     "vs_reference": [
+      0.8795461458192233,
+      0.8693863895417625,
+      0.8913810400034783
+     ]
+    },
+    "full_traffic_1y_s0": {
+     "rel_wql": 0.4861132042952037,
+     "rel_wql_ci": [
+      0.4739068549937159,
+      0.499434128476962
+     ],
+     "cov80": 0.7349054777870914,
+     "vs_reference": [
+      0.8837373253866753,
+      0.8730871133503763,
+      0.8960253149615337
+     ]
+    },
+    "replay_traffic_1y_s0": {
+     "rel_wql": 0.4863580322508969,
+     "rel_wql_ci": [
+      0.4748959199877569,
+      0.4990541048659688
+     ],
+     "cov80": 0.7506613956412406,
+     "vs_reference": [
+      0.8841824143100627,
+      0.8743637801530588,
+      0.8949316755540054
+     ]
+    },
+    "replay_traffic_1y_s2": {
+     "rel_wql": 0.487495516740473,
+     "rel_wql_ci": [
+      0.4756317680721563,
+      0.5006793614944604
+     ],
+     "cov80": 0.764780100586756,
+     "vs_reference": [
+      0.8862503225495524,
+      0.8759486720121167,
+      0.8974848584637272
+     ]
+    },
+    "kd_traffic_1y_s1": {
+     "rel_wql": 0.5335279164964026,
+     "rel_wql_ci": [
+      0.5224938640667239,
+      0.5456248113990066
+     ],
+     "cov80": 0.8571877745180219,
+     "vs_reference": [
+      0.9699356647332041,
+      0.9663063625640971,
+      0.9734881536775667
+     ]
+    },
+    "kd_traffic_1y_s2": {
+     "rel_wql": 0.5357750503732736,
+     "rel_wql_ci": [
+      0.5246435617468214,
+      0.547833461035127
+     ],
+     "cov80": 0.8601149958088851,
+     "vs_reference": [
+      0.9740208779398912,
+      0.9695818712175663,
+      0.9786750836412982
+     ]
+    },
+    "kd_traffic_1y_s0": {
+     "rel_wql": 0.5372326882531552,
+     "rel_wql_ci": [
+      0.5261243533377284,
+      0.5492255542831063
+     ],
+     "cov80": 0.8626232564962281,
+     "vs_reference": [
+      0.9766708141892397,
+      0.9726187707653472,
+      0.9809113380491852
+     ]
+    },
+    "zero_shot": {
+     "rel_wql": 0.5500652629812903,
+     "rel_wql_ci": [
+      0.5383943128293399,
+      0.5625348892527959
+     ],
+     "cov80": 0.8619880092204527
+    },
+    "seasonal_naive": {
+     "rel_wql": 1.0,
+     "rel_wql_ci": [
+      1.0,
+      1.0
+     ],
+     "cov80": 0.8215699036043588
+    }
+   },
+   "pairs": [
+    {
+     "a": "replay_traffic_1y",
+     "b": "zero_shot",
+     "question": "paris_traffic 1y: replay vs zero-shot student",
+     "ratio": [
+      0.8839908970235252,
+      0.8742359042501666,
+      0.8946003569662716
+     ]
+    },
+    {
+     "a": "replay_traffic_1y",
+     "b": "zoo:toto-2.0-4m",
+     "question": "paris_traffic 1y: replay fine-tuning vs toto-2.0-4m zero-shot",
+     "ratio": [
+      0.6482284018164337,
+      0.633637882031315,
+      0.6648534371758872
+     ]
+    },
+    {
+     "a": "replay_traffic_1y",
+     "b": "zoo:toto-2.0-22m",
+     "question": "paris_traffic 1y: replay fine-tuning vs toto-2.0-22m zero-shot",
+     "ratio": [
+      0.7860354741756955,
+      0.7710167510267778,
+      0.8041725875863532
+     ]
+    },
+    {
+     "a": "replay_traffic_1y",
+     "b": "zoo:toto-2.0-313m",
+     "question": "paris_traffic 1y: replay fine-tuning vs toto-2.0-313m zero-shot",
+     "ratio": [
+      0.8569011906069489,
+      0.8415353042707435,
+      0.8748019331995698
+     ]
+    },
+    {
+     "a": "replay_traffic_1y",
+     "b": "zoo:timestral-5m",
+     "question": "paris_traffic 1y: replay fine-tuning vs timestral-5m zero-shot",
+     "ratio": [
+      0.8728147467515831,
+      0.8629657512306121,
+      0.8835078693088496
+     ]
+    },
+    {
+     "a": "replay_traffic_1y",
+     "b": "zoo:timestral-28m",
+     "question": "paris_traffic 1y: replay fine-tuning vs timestral-28m zero-shot",
+     "ratio": [
+      0.9617939580713192,
+      0.9541261027309639,
+      0.9698109649988804
+     ]
+    },
+    {
+     "a": "replay_traffic_1y",
+     "b": "zoo:timestral-209m",
+     "question": "paris_traffic 1y: replay fine-tuning vs timestral-209m zero-shot",
+     "ratio": [
+      1.0205321034880936,
+      1.0123725111177457,
+      1.029020772749125
+     ]
+    },
+    {
+     "a": "replay_traffic_1y",
+     "b": "zoo:chronos-2",
+     "question": "paris_traffic 1y: replay fine-tuning vs chronos-2 zero-shot",
+     "ratio": [
+      1.0955552265217394,
+      1.0838033547033983,
+      1.1077922232225268
+     ]
+    },
+    {
+     "a": "replay_traffic_1y",
+     "b": "zoo:t0-gamma",
+     "question": "paris_traffic 1y: replay fine-tuning vs t0-gamma zero-shot",
+     "ratio": [
+      1.0876077846544274,
+      1.073886121591859,
+      1.101254988606368
+     ]
+    },
+    {
+     "a": "full_traffic_1y",
+     "b": "zero_shot",
+     "question": "paris_traffic 1y: full vs zero-shot student",
+     "ratio": [
+      0.8813652059016981,
+      0.8710047792891753,
+      0.893180424252171
+     ]
+    },
+    {
+     "a": "full_traffic_1y",
+     "b": "zoo:toto-2.0-4m",
+     "question": "paris_traffic 1y: full fine-tuning vs toto-2.0-4m zero-shot",
+     "ratio": [
+      0.6463029888225934,
+      0.6313158912277119,
+      0.6641782868496955
+     ]
+    },
+    {
+     "a": "full_traffic_1y",
+     "b": "zoo:toto-2.0-22m",
+     "question": "paris_traffic 1y: full fine-tuning vs toto-2.0-22m zero-shot",
+     "ratio": [
+      0.783700737050083,
+      0.7684924868550471,
+      0.8026953164716657
+     ]
+    },
+    {
+     "a": "full_traffic_1y",
+     "b": "zoo:toto-2.0-313m",
+     "question": "paris_traffic 1y: full fine-tuning vs toto-2.0-313m zero-shot",
+     "ratio": [
+      0.8543559632114682,
+      0.8392229215794959,
+      0.8734426350398816
+     ]
+    },
+    {
+     "a": "full_traffic_1y",
+     "b": "zoo:timestral-5m",
+     "question": "paris_traffic 1y: full fine-tuning vs timestral-5m zero-shot",
+     "ratio": [
+      0.8702222518070515,
+      0.8595185069697646,
+      0.8822140449918157
+     ]
+    },
+    {
+     "a": "full_traffic_1y",
+     "b": "zoo:timestral-28m",
+     "question": "paris_traffic 1y: full fine-tuning vs timestral-28m zero-shot",
+     "ratio": [
+      0.9589371708971096,
+      0.950503727021244,
+      0.9677226754736901
+     ]
+    },
+    {
+     "a": "full_traffic_1y",
+     "b": "zoo:timestral-209m",
+     "question": "paris_traffic 1y: full fine-tuning vs timestral-209m zero-shot",
+     "ratio": [
+      1.017500848197241,
+      1.0089723026214967,
+      1.026449634533961
+     ]
+    },
+    {
+     "a": "full_traffic_1y",
+     "b": "zoo:chronos-2",
+     "question": "paris_traffic 1y: full fine-tuning vs chronos-2 zero-shot",
+     "ratio": [
+      1.0923011323433547,
+      1.081409442482652,
+      1.1039021731728467
+     ]
+    },
+    {
+     "a": "full_traffic_1y",
+     "b": "zoo:t0-gamma",
+     "question": "paris_traffic 1y: full fine-tuning vs t0-gamma zero-shot",
+     "ratio": [
+      1.084377296519524,
+      1.070850389714724,
+      1.0979979986096333
+     ]
+    },
+    {
+     "a": "kd_traffic_1y",
+     "b": "zero_shot",
+     "question": "paris_traffic 1y: kd vs zero-shot student",
+     "ratio": [
+      0.9738482367872818,
+      0.9699431096783513,
+      0.9778837249014123
+     ]
+    },
+    {
+     "a": "kd_traffic_1y",
+     "b": "zoo:toto-2.0-4m",
+     "question": "paris_traffic 1y: kd fine-tuning vs toto-2.0-4m zero-shot",
+     "ratio": [
+      0.7141205732660071,
+      0.7009052641908978,
+      0.7282526721339992
+     ]
+    },
+    {
+     "a": "kd_traffic_1y",
+     "b": "zoo:toto-2.0-22m",
+     "question": "paris_traffic 1y: kd fine-tuning vs toto-2.0-22m zero-shot",
+     "ratio": [
+      0.8659356823194582,
+      0.8529934550499206,
+      0.8806991643360783
+     ]
+    },
+    {
+     "a": "kd_traffic_1y",
+     "b": "zoo:toto-2.0-313m",
+     "question": "paris_traffic 1y: kd fine-tuning vs toto-2.0-313m zero-shot",
+     "ratio": [
+      0.9440048719769699,
+      0.9301053526389923,
+      0.9595791175557284
+     ]
+    },
+    {
+     "a": "kd_traffic_1y",
+     "b": "zoo:timestral-5m",
+     "question": "paris_traffic 1y: kd fine-tuning vs timestral-5m zero-shot",
+     "ratio": [
+      0.9615360350745182,
+      0.9567675733594382,
+      0.9663204408674837
+     ]
+    },
+    {
+     "a": "kd_traffic_1y",
+     "b": "zoo:timestral-28m",
+     "question": "paris_traffic 1y: kd fine-tuning vs timestral-28m zero-shot",
+     "ratio": [
+      1.0595599495132457,
+      1.0528016971134135,
+      1.0657670088264217
+     ]
+    },
+    {
+     "a": "kd_traffic_1y",
+     "b": "zoo:timestral-209m",
+     "question": "paris_traffic 1y: kd fine-tuning vs timestral-209m zero-shot",
+     "ratio": [
+      1.124268805157444,
+      1.114845085098473,
+      1.1338205009538416
+     ]
+    },
+    {
+     "a": "kd_traffic_1y",
+     "b": "zoo:chronos-2",
+     "question": "paris_traffic 1y: kd fine-tuning vs chronos-2 zero-shot",
+     "ratio": [
+      1.20691800022336,
+      1.1910128284132107,
+      1.2214670907657792
+     ]
+    },
+    {
+     "a": "kd_traffic_1y",
+     "b": "zoo:t0-gamma",
+     "question": "paris_traffic 1y: kd fine-tuning vs t0-gamma zero-shot",
+     "ratio": [
+      1.1981627039012923,
+      1.1808770310968175,
+      1.2139412475740439
+     ]
+    }
+   ],
+   "seed_spread": {
+    "kd_wiki_1y": [],
+    "replay_traffic_1y": [
+     0.48332067150834607,
+     0.4863580322508969,
+     0.487495516740473
+    ],
+    "full_wiki_1y": [],
+    "replay_wiki_1y": [],
+    "full_traffic_1y": [
+     0.48311034869047265,
+     0.48380778200423147,
+     0.4861132042952037
+    ],
+    "kd_traffic_1y": [
+     0.5335279164964026,
+     0.5357750503732736,
+     0.5372326882531552
+    ]
+   },
+   "zero_shot_models": {
+    "chronos-2": {
+     "rel_wql": 0.443841326729012,
+     "rel_wql_ci": [
+      0.43199953861067536,
+      0.45778082917644847
+     ],
+     "n_params": 119477664
+    },
+    "t0-gamma": {
+     "rel_wql": 0.44708459437775383,
+     "rel_wql_ci": [
+      0.43550130399219045,
+      0.46031832059182975
+     ],
+     "n_params": 255614272
+    },
+    "chronos-2-small": {
+     "rel_wql": 0.46080450173394905,
+     "rel_wql_ci": [
+      0.44907218028540025,
+      0.47464039377247436
+     ],
+     "n_params": 27934624
+    },
+    "timestral-209m": {
+     "rel_wql": 0.47646975884672427,
+     "rel_wql_ci": [
+      0.4643508223373395,
+      0.48956861677706986
+     ],
+     "n_params": 209312256
+    },
+    "chronos-bolt-mini": {
+     "rel_wql": 0.47919495344301527,
+     "rel_wql_ci": [
+      0.4674975348337807,
+      0.49223113473405067
+     ],
+     "n_params": 21236096
+    },
+    "chronos-bolt-tiny": {
+     "rel_wql": 0.5054484860782407,
+     "rel_wql_ci": [
+      0.49396604118897663,
+      0.5185367254046626
+     ],
+     "n_params": 8652672
+    },
+    "timestral-28m": {
+     "rel_wql": 0.5055684548272609,
+     "rel_wql_ci": [
+      0.49406143966453464,
+      0.5182517564071695
+     ],
+     "n_params": 27821184
+    },
+    "timestral-5m": {
+     "rel_wql": 0.5571086958074821,
+     "rel_wql_ci": [
+      0.5461493126441236,
+      0.5690082738867879
+     ],
+     "n_params": 5208960
+    },
+    "toto-2.0-313m": {
+     "rel_wql": 0.5674547900906709,
+     "rel_wql_ci": [
+      0.5524806427442368,
+      0.5835472546880633
+     ],
+     "n_params": 312684608
+    },
+    "toto-2.0-22m": {
+     "rel_wql": 0.618614173557801,
+     "rel_wql_ci": [
+      0.6027365953979421,
+      0.6345444062827471
+     ],
+     "n_params": 21915584
+    },
+    "toto-2.0-4m": {
+     "rel_wql": 0.7501255481582708,
+     "rel_wql_ci": [
+      0.7353792861807262,
+      0.7644913295415724
+     ],
+     "n_params": 4144448
+    },
+    "ets": {
+     "rel_wql": 1.7584149218544969,
+     "rel_wql_ci": [
+      1.6869026489108745,
+      1.8334981788231612
+     ],
+     "n_params": 0
+    }
+   },
+   "n_windows": 2386,
+   "flag": null
+  },
+  "fresh_wiki": {
+   "arms": {
+    "full_wiki_1y_s0": {
+     "rel_wql": 0.4762440662045828,
+     "rel_wql_ci": [
+      0.4442917118178106,
+      0.5134355978770293
+     ],
+     "cov80": 0.7585273475177305,
+     "vs_reference": [
+      0.809646216816254,
+      0.7782697898194965,
+      0.8411495530053946
+     ]
+    },
+    "full_wiki_1y_s2": {
+     "rel_wql": 0.4776879232678139,
+     "rel_wql_ci": [
+      0.4463053523392299,
+      0.5141518847453489
+     ],
+     "cov80": 0.7607934822695034,
+     "vs_reference": [
+      0.8121008687307333,
+      0.7799094763576112,
+      0.8425419329041731
+     ]
+    },
+    "replay_wiki_1y_s2": {
+     "rel_wql": 0.47960182572293736,
+     "rel_wql_ci": [
+      0.44897989449272135,
+      0.5154451894591944
+     ],
+     "cov80": 0.7697362907801418,
+     "vs_reference": [
+      0.8153546287082495,
+      0.7839277365070669,
+      0.8468386447043885
+     ]
+    },
+    "replay_wiki_1y_s1": {
+     "rel_wql": 0.484068934127929,
+     "rel_wql_ci": [
+      0.4536652934947905,
+      0.5199695755399408
+     ],
+     "cov80": 0.7618850531914895,
+     "vs_reference": [
+      0.8229490066267682,
+      0.7924078766815684,
+      0.8523238842515154
+     ]
+    },
+    "full_wiki_1y_s1": {
+     "rel_wql": 0.48412416301567274,
+     "rel_wql_ci": [
+      0.45354220247319477,
+      0.5205989310861885
+     ],
+     "cov80": 0.7623283865248227,
+     "vs_reference": [
+      0.8230428993662137,
+      0.7921331713428807,
+      0.8530096405110146
+     ]
+    },
+    "replay_wiki_1y_s0": {
+     "rel_wql": 0.4882262310580826,
+     "rel_wql_ci": [
+      0.4579722634568143,
+      0.5235579528260135
+     ],
+     "cov80": 0.7783079290780142,
+     "vs_reference": [
+      0.8300166846736684,
+      0.8003562561421464,
+      0.8593059404675535
+     ]
+    },
+    "kd_wiki_1y_s1": {
+     "rel_wql": 0.5312894470199625,
+     "rel_wql_ci": [
+      0.5017997788992177,
+      0.5650480000320061
+     ],
+     "cov80": 0.8344414716312056,
+     "vs_reference": [
+      0.9032269824215039,
+      0.8798976816199232,
+      0.9259187187883704
+     ]
+    },
+    "kd_wiki_1y_s2": {
+     "rel_wql": 0.5313662142839861,
+     "rel_wql_ci": [
+      0.502458234151416,
+      0.5647248305346514
+     ],
+     "cov80": 0.8284464397163122,
+     "vs_reference": [
+      0.9033574918163766,
+      0.880578401831407,
+      0.9256955816449834
+     ]
+    },
+    "kd_wiki_1y_s0": {
+     "rel_wql": 0.5324819698983797,
+     "rel_wql_ci": [
+      0.5039454216576987,
+      0.5654811327432645
+     ],
+     "cov80": 0.836846390070922,
+     "vs_reference": [
+      0.90525434970121,
+      0.8828440849301686,
+      0.927325666856491
+     ]
+    },
+    "zero_shot": {
+     "rel_wql": 0.5882125505103972,
+     "rel_wql_ci": [
+      0.5565024738801516,
+      0.6225169513207354
+     ],
+     "cov80": 0.7909188120567375
+    },
+    "seasonal_naive": {
+     "rel_wql": 1.0,
+     "rel_wql_ci": [
+      1.0,
+      1.0
+     ],
+     "cov80": 0.7688166914893617
+    }
+   },
+   "pairs": [
+    {
+     "a": "replay_wiki_1y",
+     "b": "zero_shot",
+     "question": "wiki 1y: replay vs zero-shot student",
+     "ratio": [
+      0.8239510346393176,
+      0.7934645711334245,
+      0.8540577487853129
+     ]
+    },
+    {
+     "a": "replay_wiki_1y",
+     "b": "zoo:toto-2.0-4m",
+     "question": "wiki 1y: replay fine-tuning vs toto-2.0-4m zero-shot",
+     "ratio": [
+      0.7075724975104128,
+      0.6769064913528431,
+      0.7398231103702657
+     ]
+    },
+    {
+     "a": "replay_wiki_1y",
+     "b": "zoo:toto-2.0-22m",
+     "question": "wiki 1y: replay fine-tuning vs toto-2.0-22m zero-shot",
+     "ratio": [
+      0.8955953794302581,
+      0.8701898471627032,
+      0.9196827776904832
+     ]
+    },
+    {
+     "a": "replay_wiki_1y",
+     "b": "zoo:toto-2.0-313m",
+     "question": "wiki 1y: replay fine-tuning vs toto-2.0-313m zero-shot",
+     "ratio": [
+      1.0646857010160333,
+      1.0467864600465118,
+      1.0826882493302667
+     ]
+    },
+    {
+     "a": "replay_wiki_1y",
+     "b": "zoo:timestral-5m",
+     "question": "wiki 1y: replay fine-tuning vs timestral-5m zero-shot",
+     "ratio": [
+      0.890344193264212,
+      0.8724211947796356,
+      0.9083515572573303
+     ]
+    },
+    {
+     "a": "replay_wiki_1y",
+     "b": "zoo:timestral-28m",
+     "question": "wiki 1y: replay fine-tuning vs timestral-28m zero-shot",
+     "ratio": [
+      0.9543434052615758,
+      0.9372129896998627,
+      0.971312656839098
+     ]
+    },
+    {
+     "a": "replay_wiki_1y",
+     "b": "zoo:timestral-209m",
+     "question": "wiki 1y: replay fine-tuning vs timestral-209m zero-shot",
+     "ratio": [
+      1.0563723513401406,
+      1.038432949046966,
+      1.074454215260338
+     ]
+    },
+    {
+     "a": "replay_wiki_1y",
+     "b": "zoo:chronos-2",
+     "question": "wiki 1y: replay fine-tuning vs chronos-2 zero-shot",
+     "ratio": [
+      1.0536673668035894,
+      1.0363579912629295,
+      1.0712615262986092
+     ]
+    },
+    {
+     "a": "replay_wiki_1y",
+     "b": "zoo:t0-gamma",
+     "question": "wiki 1y: replay fine-tuning vs t0-gamma zero-shot",
+     "ratio": [
+      1.0827004038473282,
+      1.0636137802524661,
+      1.1031216130692485
+     ]
+    },
+    {
+     "a": "full_wiki_1y",
+     "b": "zero_shot",
+     "question": "wiki 1y: full vs zero-shot student",
+     "ratio": [
+      0.816868934901759,
+      0.785717844100546,
+      0.8480038968140086
+     ]
+    },
+    {
+     "a": "full_wiki_1y",
+     "b": "zoo:toto-2.0-4m",
+     "question": "wiki 1y: full fine-tuning vs toto-2.0-4m zero-shot",
+     "ratio": [
+      0.70149070528217,
+      0.6699514574116413,
+      0.7343647122508925
+     ]
+    },
+    {
+     "a": "full_wiki_1y",
+     "b": "zoo:toto-2.0-22m",
+     "question": "wiki 1y: full fine-tuning vs toto-2.0-22m zero-shot",
+     "ratio": [
+      0.8878974756289745,
+      0.8610300720836803,
+      0.913802532679247
+     ]
+    },
+    {
+     "a": "full_wiki_1y",
+     "b": "zoo:toto-2.0-313m",
+     "question": "wiki 1y: full fine-tuning vs toto-2.0-313m zero-shot",
+     "ratio": [
+      1.0555344165261136,
+      1.0375575205029726,
+      1.0733083124799994
+     ]
+    },
+    {
+     "a": "full_wiki_1y",
+     "b": "zoo:timestral-5m",
+     "question": "wiki 1y: full fine-tuning vs timestral-5m zero-shot",
+     "ratio": [
+      0.882691424941379,
+      0.8634328120318436,
+      0.902581330926119
+     ]
+    },
+    {
+     "a": "full_wiki_1y",
+     "b": "zoo:timestral-28m",
+     "question": "wiki 1y: full fine-tuning vs timestral-28m zero-shot",
+     "ratio": [
+      0.9461405450237677,
+      0.9285189161713663,
+      0.96478390237151
+     ]
+    },
+    {
+     "a": "full_wiki_1y",
+     "b": "zoo:timestral-209m",
+     "question": "wiki 1y: full fine-tuning vs timestral-209m zero-shot",
+     "ratio": [
+      1.0472925225181948,
+      1.0295461312370153,
+      1.0655475196692434
+     ]
+    },
+    {
+     "a": "full_wiki_1y",
+     "b": "zoo:chronos-2",
+     "question": "wiki 1y: full fine-tuning vs chronos-2 zero-shot",
+     "ratio": [
+      1.0446107881135944,
+      1.0271045311340594,
+      1.0632378896051418
+     ]
+    },
+    {
+     "a": "full_wiki_1y",
+     "b": "zoo:t0-gamma",
+     "question": "wiki 1y: full fine-tuning vs t0-gamma zero-shot",
+     "ratio": [
+      1.0733942777262557,
+      1.0544557396443293,
+      1.0940265901119466
+     ]
+    },
+    {
+     "a": "kd_wiki_1y",
+     "b": "zero_shot",
+     "question": "wiki 1y: kd vs zero-shot student",
+     "ratio": [
+      0.9043885211361437,
+      0.8817193973109905,
+      0.9264535388060802
+     ]
+    },
+    {
+     "a": "kd_wiki_1y",
+     "b": "zoo:toto-2.0-4m",
+     "question": "wiki 1y: kd fine-tuning vs toto-2.0-4m zero-shot",
+     "ratio": [
+      0.7766486328889355,
+      0.7502874289615216,
+      0.8036278596214734
+     ]
+    },
+    {
+     "a": "kd_wiki_1y",
+     "b": "zoo:toto-2.0-22m",
+     "question": "wiki 1y: kd fine-tuning vs toto-2.0-22m zero-shot",
+     "ratio": [
+      0.9830270813287529,
+      0.9657016809984569,
+      1.0002810395220858
+     ]
+    },
+    {
+     "a": "kd_wiki_1y",
+     "b": "zoo:toto-2.0-313m",
+     "question": "wiki 1y: kd fine-tuning vs toto-2.0-313m zero-shot",
+     "ratio": [
+      1.1686246950805652,
+      1.1465198032270139,
+      1.1903387965953
+     ]
+    },
+    {
+     "a": "kd_wiki_1y",
+     "b": "zoo:timestral-5m",
+     "question": "wiki 1y: kd fine-tuning vs timestral-5m zero-shot",
+     "ratio": [
+      0.9772632527864415,
+      0.9692552696367488,
+      0.9854477174390273
+     ]
+    },
+    {
+     "a": "kd_wiki_1y",
+     "b": "zoo:timestral-28m",
+     "question": "wiki 1y: kd fine-tuning vs timestral-28m zero-shot",
+     "ratio": [
+      1.0475103309001443,
+      1.0338514498734055,
+      1.0620260066556733
+     ]
+    },
+    {
+     "a": "kd_wiki_1y",
+     "b": "zoo:timestral-209m",
+     "question": "wiki 1y: kd fine-tuning vs timestral-209m zero-shot",
+     "ratio": [
+      1.1594997620408738,
+      1.137599658091038,
+      1.1821925462509488
+     ]
+    },
+    {
+     "a": "kd_wiki_1y",
+     "b": "zoo:chronos-2",
+     "question": "wiki 1y: kd fine-tuning vs chronos-2 zero-shot",
+     "ratio": [
+      1.1565307057961922,
+      1.1348072099734963,
+      1.1783891553191668
+     ]
+    },
+    {
+     "a": "kd_wiki_1y",
+     "b": "zoo:t0-gamma",
+     "question": "wiki 1y: kd fine-tuning vs t0-gamma zero-shot",
+     "ratio": [
+      1.1883980672439167,
+      1.1622021567112895,
+      1.2153775229081087
+     ]
+    }
+   ],
+   "seed_spread": {
+    "kd_wiki_1y": [
+     0.5312894470199625,
+     0.5313662142839861,
+     0.5324819698983797
+    ],
+    "replay_traffic_1y": [],
+    "full_wiki_1y": [
+     0.4762440662045828,
+     0.4776879232678139,
+     0.48412416301567274
+    ],
+    "replay_wiki_1y": [
+     0.47960182572293736,
+     0.484068934127929,
+     0.4882262310580826
+    ],
+    "full_traffic_1y": [],
+    "kd_traffic_1y": []
+   },
+   "zero_shot_models": {
+    "t0-gamma": {
+     "rel_wql": 0.4476384583017256,
+     "rel_wql_ci": [
+      0.4169610510971369,
+      0.4831727752626919
+     ],
+     "n_params": 255614272
+    },
+    "toto-2.0-313m": {
+     "rel_wql": 0.4552125938371884,
+     "rel_wql_ci": [
+      0.4259379854305441,
+      0.4910446740972406
+     ],
+     "n_params": 312684608
+    },
+    "timestral-209m": {
+     "rel_wql": 0.4587949873603033,
+     "rel_wql_ci": [
+      0.42849716186102843,
+      0.49441949749583225
+     ],
+     "n_params": 209312256
+    },
+    "chronos-2": {
+     "rel_wql": 0.45997281006351715,
+     "rel_wql_ci": [
+      0.43065165807289635,
+      0.49386034315637656
+     ],
+     "n_params": 119477664
+    },
+    "chronos-2-small": {
+     "rel_wql": 0.4920151070942451,
+     "rel_wql_ci": [
+      0.46248561502045005,
+      0.525985302215981
+     ],
+     "n_params": 27934624
+    },
+    "timestral-28m": {
+     "rel_wql": 0.5078448039864997,
+     "rel_wql_ci": [
+      0.4767059008494177,
+      0.5436839489781383
+     ],
+     "n_params": 27821184
+    },
+    "chronos-bolt-mini": {
+     "rel_wql": 0.5277182549412445,
+     "rel_wql_ci": [
+      0.5011565693746671,
+      0.5586694909427352
+     ],
+     "n_params": 21236096
+    },
+    "toto-2.0-22m": {
+     "rel_wql": 0.5411577043744842,
+     "rel_wql_ci": [
+      0.5108233760891083,
+      0.5743731383802444
+     ],
+     "n_params": 21915584
+    },
+    "timestral-5m": {
+     "rel_wql": 0.5443494136846131,
+     "rel_wql_ci": [
+      0.5142765787981067,
+      0.5786219166127968
+     ],
+     "n_params": 5208960
+    },
+    "chronos-bolt-tiny": {
+     "rel_wql": 0.5768990066563198,
+     "rel_wql_ci": [
+      0.5491932582924595,
+      0.6076496579222443
+     ],
+     "n_params": 8652672
+    },
+    "toto-2.0-4m": {
+     "rel_wql": 0.6849592674759681,
+     "rel_wql_ci": [
+      0.6568055845558688,
+      0.714227360447762
+     ],
+     "n_params": 4144448
+    },
+    "ets": {
+     "rel_wql": 1.3884935774914398,
+     "rel_wql_ci": [
+      1.2349597960099725,
+      1.569824215302996
+     ],
+     "n_params": 0
+    }
+   },
+   "n_windows": 2820,
+   "flag": null
+  },
+  "multidomain_test": {
+   "arms": {
+    "replay_traffic_1y_s0": {
+     "rel_wql": 0.6729172746534524,
+     "rel_wql_ci": [
+      0.6410202681118548,
+      0.7097515517070561
+     ],
+     "cov80": 0.8053096000000001,
+     "vs_reference": [
+      0.9947227526383137,
+      0.9829410242433287,
+      1.0067588682543716
+     ]
+    },
+    "replay_wiki_1y_s0": {
+     "rel_wql": 0.6756192617945957,
+     "rel_wql_ci": [
+      0.6445343461771099,
+      0.7109925169408988
+     ],
+     "cov80": 0.8067265333333333,
+     "vs_reference": [
+      0.9987168960313713,
+      0.988825998779964,
+      1.0082411924385342
+     ]
+    },
+    "zero_shot": {
+     "rel_wql": 0.6764872652894155,
+     "rel_wql_ci": [
+      0.6437958890176754,
+      0.7123603361463873
+     ],
+     "cov80": 0.8026929833333334
+    },
+    "replay_traffic_1y_s2": {
+     "rel_wql": 0.6767764369363938,
+     "rel_wql_ci": [
+      0.6455187394724405,
+      0.7115667818142306
+     ],
+     "cov80": 0.7990140166666667,
+     "vs_reference": [
+      1.0004274605921142,
+      0.9873503703579143,
+      1.0146410616793184
+     ]
+    },
+    "replay_wiki_1y_s1": {
+     "rel_wql": 0.6774735398680285,
+     "rel_wql_ci": [
+      0.6450118016282587,
+      0.7147203320344341
+     ],
+     "cov80": 0.7970397499999999,
+     "vs_reference": [
+      1.0014579351736814,
+      0.9925735805583693,
+      1.0113854026189288
+     ]
+    },
+    "replay_wiki_1y_s2": {
+     "rel_wql": 0.6779459541504701,
+     "rel_wql_ci": [
+      0.6450973297299037,
+      0.7149363061752154
+     ],
+     "cov80": 0.80106355,
+     "vs_reference": [
+      1.0021562695055768,
+      0.9924231786247502,
+      1.012703640047854
+     ]
+    },
+    "kd_traffic_1y_s1": {
+     "rel_wql": 0.6857824284679801,
+     "rel_wql_ci": [
+      0.6557873468241626,
+      0.7198615901755907
+     ],
+     "cov80": 0.79708345,
+     "vs_reference": [
+      1.013740337262059,
+      1.000221605054383,
+      1.0281914622016994
+     ]
+    },
+    "replay_traffic_1y_s1": {
+     "rel_wql": 0.6863141303788455,
+     "rel_wql_ci": [
+      0.6532543220590579,
+      0.7235576228351697
+     ],
+     "cov80": 0.8028072000000002,
+     "vs_reference": [
+      1.0145263120145003,
+      0.9976934698191289,
+      1.0307085155833775
+     ]
+    },
+    "kd_wiki_1y_s0": {
+     "rel_wql": 0.7015518787660293,
+     "rel_wql_ci": [
+      0.6716862088467207,
+      0.7339146879138608
+     ],
+     "cov80": 0.8192851666666666,
+     "vs_reference": [
+      1.0370511238905447,
+      1.0151676183389409,
+      1.0592601448578356
+     ]
+    },
+    "kd_wiki_1y_s2": {
+     "rel_wql": 0.7063321740207845,
+     "rel_wql_ci": [
+      0.6754496650856106,
+      0.7402727687662691
+     ],
+     "cov80": 0.8097196000000001,
+     "vs_reference": [
+      1.0441174731036522,
+      1.0210813209015404,
+      1.068110996160564
+     ]
+    },
+    "kd_wiki_1y_s1": {
+     "rel_wql": 0.7064281867920281,
+     "rel_wql_ci": [
+      0.6760543568826682,
+      0.7395134828017872
+     ],
+     "cov80": 0.8203315666666666,
+     "vs_reference": [
+      1.0442594015273936,
+      1.0207723953712702,
+      1.070280659795936
+     ]
+    },
+    "kd_traffic_1y_s0": {
+     "rel_wql": 0.7138143707756064,
+     "rel_wql_ci": [
+      0.6811557662756341,
+      0.7508490787855974
+     ],
+     "cov80": 0.7981531666666667,
+     "vs_reference": [
+      1.0551778391130862,
+      1.0288804593164538,
+      1.0855251622458542
+     ]
+    },
+    "kd_traffic_1y_s2": {
+     "rel_wql": 0.7233103624534184,
+     "rel_wql_ci": [
+      0.6896140462146673,
+      0.7613359474302206
+     ],
+     "cov80": 0.8006100833333334,
+     "vs_reference": [
+      1.0692150459683392,
+      1.0423777964237582,
+      1.1006506767413498
+     ]
+    },
+    "full_traffic_1y_s1": {
+     "rel_wql": 0.7509694460543501,
+     "rel_wql_ci": [
+      0.7184827673459455,
+      0.7843004985993753
+     ],
+     "cov80": 0.6724583666666666,
+     "vs_reference": [
+      1.1101013789713685,
+      1.0698826112829072,
+      1.149832488896208
+     ]
+    },
+    "full_traffic_1y_s0": {
+     "rel_wql": 0.761263835972643,
+     "rel_wql_ci": [
+      0.7252496752735741,
+      0.8005869840171245
+     ],
+     "cov80": 0.6179850666666666,
+     "vs_reference": [
+      1.12531879760805,
+      1.0828762673565053,
+      1.1685085417913086
+     ]
+    },
+    "full_traffic_1y_s2": {
+     "rel_wql": 0.7722680145173586,
+     "rel_wql_ci": [
+      0.7326323687696963,
+      0.8167981813896102
+     ],
+     "cov80": 0.6509662333333334,
+     "vs_reference": [
+      1.141585443130206,
+      1.1004198861691308,
+      1.1893436048442048
+     ]
+    },
+    "full_wiki_1y_s2": {
+     "rel_wql": 0.7907952149756867,
+     "rel_wql_ci": [
+      0.7432728154136344,
+      0.8420243184087233
+     ],
+     "cov80": 0.6588977666666667,
+     "vs_reference": [
+      1.16897280340875,
+      1.1199515255158696,
+      1.226537624985137
+     ]
+    },
+    "full_wiki_1y_s0": {
+     "rel_wql": 0.8012393323249197,
+     "rel_wql_ci": [
+      0.7518840238743233,
+      0.856187935224628
+     ],
+     "cov80": 0.6250510333333333,
+     "vs_reference": [
+      1.1844115527912158,
+      1.1382712670838795,
+      1.2411298077120718
+     ]
+    },
+    "full_wiki_1y_s1": {
+     "rel_wql": 0.8200426428417121,
+     "rel_wql_ci": [
+      0.7707620020950402,
+      0.8766174253286172
+     ],
+     "cov80": 0.6098543333333333,
+     "vs_reference": [
+      1.212207065702679,
+      1.164427159786634,
+      1.2718002803101442
+     ]
+    },
+    "seasonal_naive": {
+     "rel_wql": 1.0,
+     "rel_wql_ci": [
+      1.0,
+      1.0
+     ],
+     "cov80": 0.8127446166666668
+    }
+   },
+   "pairs": [
+    {
+     "a": "replay_traffic_1y",
+     "b": "zero_shot",
+     "question": "paris_traffic 1y: replay vs zero-shot student",
+     "ratio": [
+      1.008629761958184,
+      0.9980942750181568,
+      1.019755593578457
+     ]
+    },
+    {
+     "a": "replay_traffic_1y",
+     "b": "zoo:toto-2.0-4m",
+     "question": "paris_traffic 1y: replay fine-tuning vs toto-2.0-4m zero-shot",
+     "ratio": [
+      0.9468636391807717,
+      0.9226161002639843,
+      0.9705387515922144
+     ]
+    },
+    {
+     "a": "replay_traffic_1y",
+     "b": "zoo:toto-2.0-22m",
+     "question": "paris_traffic 1y: replay fine-tuning vs toto-2.0-22m zero-shot",
+     "ratio": [
+      1.001583791341026,
+      0.9817071508994241,
+      1.0231698601939996
+     ]
+    },
+    {
+     "a": "replay_traffic_1y",
+     "b": "zoo:toto-2.0-313m",
+     "question": "paris_traffic 1y: replay fine-tuning vs toto-2.0-313m zero-shot",
+     "ratio": [
+      1.023285764491274,
+      1.0011903470693275,
+      1.0469801604876467
+     ]
+    },
+    {
+     "a": "replay_traffic_1y",
+     "b": "zoo:timestral-5m",
+     "question": "paris_traffic 1y: replay fine-tuning vs timestral-5m zero-shot",
+     "ratio": [
+      1.0341202078083722,
+      1.0174531097320396,
+      1.050662266121794
+     ]
+    },
+    {
+     "a": "replay_traffic_1y",
+     "b": "zoo:timestral-28m",
+     "question": "paris_traffic 1y: replay fine-tuning vs timestral-28m zero-shot",
+     "ratio": [
+      1.06987285274742,
+      1.0524018279763734,
+      1.0867554864315663
+     ]
+    },
+    {
+     "a": "replay_traffic_1y",
+     "b": "zoo:timestral-209m",
+     "question": "paris_traffic 1y: replay fine-tuning vs timestral-209m zero-shot",
+     "ratio": [
+      1.0869265780677775,
+      1.067184527197859,
+      1.1063358400919254
+     ]
+    },
+    {
+     "a": "replay_traffic_1y",
+     "b": "zoo:chronos-2",
+     "question": "paris_traffic 1y: replay fine-tuning vs chronos-2 zero-shot",
+     "ratio": [
+      1.110573370760908,
+      1.0857175963772039,
+      1.1356929372294353
+     ]
+    },
+    {
+     "a": "replay_traffic_1y",
+     "b": "zoo:t0-gamma",
+     "question": "paris_traffic 1y: replay fine-tuning vs t0-gamma zero-shot",
+     "ratio": [
+      1.3360639848577263,
+      1.2262274160413054,
+      1.4614966389390114
+     ]
+    },
+    {
+     "a": "full_traffic_1y",
+     "b": "zero_shot",
+     "question": "paris_traffic 1y: full vs zero-shot student",
+     "ratio": [
+      1.1331089670777836,
+      1.0937386070636967,
+      1.1743495716029044
+     ]
+    },
+    {
+     "a": "full_traffic_1y",
+     "b": "zoo:toto-2.0-4m",
+     "question": "paris_traffic 1y: full fine-tuning vs toto-2.0-4m zero-shot",
+     "ratio": [
+      1.0637200295108047,
+      1.0256171770551863,
+      1.1009341138652666
+     ]
+    },
+    {
+     "a": "full_traffic_1y",
+     "b": "zoo:toto-2.0-22m",
+     "question": "paris_traffic 1y: full fine-tuning vs toto-2.0-22m zero-shot",
+     "ratio": [
+      1.1251934238435959,
+      1.088740210656601,
+      1.1643154699510603
+     ]
+    },
+    {
+     "a": "full_traffic_1y",
+     "b": "zoo:toto-2.0-313m",
+     "question": "paris_traffic 1y: full fine-tuning vs toto-2.0-313m zero-shot",
+     "ratio": [
+      1.149573728002068,
+      1.1098360843774444,
+      1.1926640518810927
+     ]
+    },
+    {
+     "a": "full_traffic_1y",
+     "b": "zoo:timestral-5m",
+     "question": "paris_traffic 1y: full fine-tuning vs timestral-5m zero-shot",
+     "ratio": [
+      1.161745295150816,
+      1.1225543277917995,
+      1.2035538993577648
+     ]
+    },
+    {
+     "a": "full_traffic_1y",
+     "b": "zoo:timestral-28m",
+     "question": "paris_traffic 1y: full fine-tuning vs timestral-28m zero-shot",
+     "ratio": [
+      1.201910323097773,
+      1.161166854665395,
+      1.245395957730071
+     ]
+    },
+    {
+     "a": "full_traffic_1y",
+     "b": "zoo:timestral-209m",
+     "question": "paris_traffic 1y: full fine-tuning vs timestral-209m zero-shot",
+     "ratio": [
+      1.221068719777505,
+      1.17781857486483,
+      1.2658346673083822
+     ]
+    },
+    {
+     "a": "full_traffic_1y",
+     "b": "zoo:chronos-2",
+     "question": "paris_traffic 1y: full fine-tuning vs chronos-2 zero-shot",
+     "ratio": [
+      1.247633861768949,
+      1.2008890414568842,
+      1.2954578605152696
+     ]
+    },
+    {
+     "a": "full_traffic_1y",
+     "b": "zoo:t0-gamma",
+     "question": "paris_traffic 1y: full fine-tuning vs t0-gamma zero-shot",
+     "ratio": [
+      1.5009532128943166,
+      1.3787869417512026,
+      1.6431087811787062
+     ]
+    },
+    {
+     "a": "kd_traffic_1y",
+     "b": "zero_shot",
+     "question": "paris_traffic 1y: kd vs zero-shot student",
+     "ratio": [
+      1.0506827667640473,
+      1.0284014147461626,
+      1.0769097017714926
+     ]
+    },
+    {
+     "a": "kd_traffic_1y",
+     "b": "zoo:toto-2.0-4m",
+     "question": "paris_traffic 1y: kd fine-tuning vs toto-2.0-4m zero-shot",
+     "ratio": [
+      0.986341416528588,
+      0.9604031763023851,
+      1.0130445507023493
+     ]
+    },
+    {
+     "a": "kd_traffic_1y",
+     "b": "zoo:toto-2.0-22m",
+     "question": "paris_traffic 1y: kd fine-tuning vs toto-2.0-22m zero-shot",
+     "ratio": [
+      1.0433430270678863,
+      1.0178460440696264,
+      1.0718558532702092
+     ]
+    },
+    {
+     "a": "kd_traffic_1y",
+     "b": "zoo:toto-2.0-313m",
+     "question": "paris_traffic 1y: kd fine-tuning vs toto-2.0-313m zero-shot",
+     "ratio": [
+      1.0659498249770354,
+      1.0391916247312363,
+      1.0954406123835159
+     ]
+    },
+    {
+     "a": "kd_traffic_1y",
+     "b": "zoo:timestral-5m",
+     "question": "paris_traffic 1y: kd fine-tuning vs timestral-5m zero-shot",
+     "ratio": [
+      1.077235990932179,
+      1.054861010031146,
+      1.101917021057083
+     ]
+    },
+    {
+     "a": "kd_traffic_1y",
+     "b": "zoo:timestral-28m",
+     "question": "paris_traffic 1y: kd fine-tuning vs timestral-28m zero-shot",
+     "ratio": [
+      1.1144792781327886,
+      1.0903708000271541,
+      1.1402312758871473
+     ]
+    },
+    {
+     "a": "kd_traffic_1y",
+     "b": "zoo:timestral-209m",
+     "question": "paris_traffic 1y: kd fine-tuning vs timestral-209m zero-shot",
+     "ratio": [
+      1.1322440278744983,
+      1.1082944179984915,
+      1.1591102095798986
+     ]
+    },
+    {
+     "a": "kd_traffic_1y",
+     "b": "zoo:chronos-2",
+     "question": "paris_traffic 1y: kd fine-tuning vs chronos-2 zero-shot",
+     "ratio": [
+      1.1568767310813508,
+      1.129157948645762,
+      1.1856908067591647
+     ]
+    },
+    {
+     "a": "kd_traffic_1y",
+     "b": "zoo:t0-gamma",
+     "question": "paris_traffic 1y: kd fine-tuning vs t0-gamma zero-shot",
+     "ratio": [
+      1.3917687709896391,
+      1.2736210918702562,
+      1.529795643026456
+     ]
+    },
+    {
+     "a": "replay_wiki_1y",
+     "b": "zero_shot",
+     "question": "wiki 1y: replay vs zero-shot student",
+     "ratio": [
+      1.001795056446792,
+      0.9931598910651821,
+      1.010722144528569
+     ]
+    },
+    {
+     "a": "replay_wiki_1y",
+     "b": "zoo:toto-2.0-4m",
+     "question": "wiki 1y: replay fine-tuning vs toto-2.0-4m zero-shot",
+     "ratio": [
+      0.9404474750169445,
+      0.9165309127955658,
+      0.9650534407666095
+     ]
+    },
+    {
+     "a": "replay_wiki_1y",
+     "b": "zoo:toto-2.0-22m",
+     "question": "wiki 1y: replay fine-tuning vs toto-2.0-22m zero-shot",
+     "ratio": [
+      0.9947968309349503,
+      0.9739735930425659,
+      1.0193439669903903
+     ]
+    },
+    {
+     "a": "replay_wiki_1y",
+     "b": "zoo:toto-2.0-313m",
+     "question": "wiki 1y: replay fine-tuning vs toto-2.0-313m zero-shot",
+     "ratio": [
+      1.0163517465611274,
+      0.9930779368856371,
+      1.0414151595166234
+     ]
+    },
+    {
+     "a": "replay_wiki_1y",
+     "b": "zoo:timestral-5m",
+     "question": "wiki 1y: replay fine-tuning vs timestral-5m zero-shot",
+     "ratio": [
+      1.0271127732170828,
+      1.0100733024272237,
+      1.0465554252589446
+     ]
+    },
+    {
+     "a": "replay_wiki_1y",
+     "b": "zoo:timestral-28m",
+     "question": "wiki 1y: replay fine-tuning vs timestral-28m zero-shot",
+     "ratio": [
+      1.0626231500726095,
+      1.044351689960135,
+      1.0810471322531934
+     ]
+    },
+    {
+     "a": "replay_wiki_1y",
+     "b": "zoo:timestral-209m",
+     "question": "wiki 1y: replay fine-tuning vs timestral-209m zero-shot",
+     "ratio": [
+      1.0795613154572672,
+      1.0602021987192578,
+      1.0992351307713617
+     ]
+    },
+    {
+     "a": "replay_wiki_1y",
+     "b": "zoo:chronos-2",
+     "question": "wiki 1y: replay fine-tuning vs chronos-2 zero-shot",
+     "ratio": [
+      1.1030478720851515,
+      1.0782191919653041,
+      1.1284740106085116
+     ]
+    },
+    {
+     "a": "replay_wiki_1y",
+     "b": "zoo:t0-gamma",
+     "question": "wiki 1y: replay fine-tuning vs t0-gamma zero-shot",
+     "ratio": [
+      1.327010510307113,
+      1.2161952455115,
+      1.4512241037377112
+     ]
+    },
+    {
+     "a": "full_wiki_1y",
+     "b": "zero_shot",
+     "question": "wiki 1y: full vs zero-shot student",
+     "ratio": [
+      1.1969085911419297,
+      1.1500415855613382,
+      1.253494496648513
+     ]
+    },
+    {
+     "a": "full_wiki_1y",
+     "b": "zoo:toto-2.0-4m",
+     "question": "wiki 1y: full fine-tuning vs toto-2.0-4m zero-shot",
+     "ratio": [
+      1.1236127141193388,
+      1.080288339194815,
+      1.1735652837018276
+     ]
+    },
+    {
+     "a": "full_wiki_1y",
+     "b": "zoo:toto-2.0-22m",
+     "question": "wiki 1y: full fine-tuning vs toto-2.0-22m zero-shot",
+     "ratio": [
+      1.1885473637791386,
+      1.1358305061016067,
+      1.246830044030798
+     ]
+    },
+    {
+     "a": "full_wiki_1y",
+     "b": "zoo:toto-2.0-313m",
+     "question": "wiki 1y: full fine-tuning vs toto-2.0-313m zero-shot",
+     "ratio": [
+      1.2143003993209756,
+      1.1634357534381088,
+      1.2723857013765572
+     ]
+    },
+    {
+     "a": "full_wiki_1y",
+     "b": "zoo:timestral-5m",
+     "question": "wiki 1y: full fine-tuning vs timestral-5m zero-shot",
+     "ratio": [
+      1.227157285738147,
+      1.1812554017121506,
+      1.2807681044174941
+     ]
+    },
+    {
+     "a": "full_wiki_1y",
+     "b": "zoo:timestral-28m",
+     "question": "wiki 1y: full fine-tuning vs timestral-28m zero-shot",
+     "ratio": [
+      1.2695838028781075,
+      1.2238967973362254,
+      1.326096403438778
+     ]
+    },
+    {
+     "a": "full_wiki_1y",
+     "b": "zoo:timestral-209m",
+     "question": "wiki 1y: full fine-tuning vs timestral-209m zero-shot",
+     "ratio": [
+      1.2898209117923662,
+      1.2427594053767432,
+      1.3448147784298048
+     ]
+    },
+    {
+     "a": "full_wiki_1y",
+     "b": "zoo:chronos-2",
+     "question": "wiki 1y: full fine-tuning vs chronos-2 zero-shot",
+     "ratio": [
+      1.3178818023141885,
+      1.2700236721588316,
+      1.373632333317471
+     ]
+    },
+    {
+     "a": "full_wiki_1y",
+     "b": "zoo:t0-gamma",
+     "question": "wiki 1y: full fine-tuning vs t0-gamma zero-shot",
+     "ratio": [
+      1.5854642824408662,
+      1.4402841559610737,
+      1.748353179416544
+     ]
+    },
+    {
+     "a": "kd_wiki_1y",
+     "b": "zero_shot",
+     "question": "wiki 1y: kd vs zero-shot student",
+     "ratio": [
+      1.0425297847621589,
+      1.0203883051367568,
+      1.0663012767937534
+     ]
+    },
+    {
+     "a": "kd_wiki_1y",
+     "b": "zoo:toto-2.0-4m",
+     "question": "wiki 1y: kd fine-tuning vs toto-2.0-4m zero-shot",
+     "ratio": [
+      0.9786877040370033,
+      0.953884185876789,
+      1.0024303955475828
+     ]
+    },
+    {
+     "a": "kd_wiki_1y",
+     "b": "zoo:toto-2.0-22m",
+     "question": "wiki 1y: kd fine-tuning vs toto-2.0-22m zero-shot",
+     "ratio": [
+      1.0352469992366897,
+      1.0127690691632951,
+      1.0593484433086517
+     ]
+    },
+    {
+     "a": "kd_wiki_1y",
+     "b": "zoo:toto-2.0-313m",
+     "question": "wiki 1y: kd fine-tuning vs toto-2.0-313m zero-shot",
+     "ratio": [
+      1.0576783751989831,
+      1.0327396258558024,
+      1.0837871151990603
+     ]
+    },
+    {
+     "a": "kd_wiki_1y",
+     "b": "zoo:timestral-5m",
+     "question": "wiki 1y: kd fine-tuning vs timestral-5m zero-shot",
+     "ratio": [
+      1.0688769639035869,
+      1.0477205090068196,
+      1.0909688861765918
+     ]
+    },
+    {
+     "a": "kd_wiki_1y",
+     "b": "zoo:timestral-28m",
+     "question": "wiki 1y: kd fine-tuning vs timestral-28m zero-shot",
+     "ratio": [
+      1.105831254406199,
+      1.0835949827886322,
+      1.1287710744039896
+     ]
+    },
+    {
+     "a": "kd_wiki_1y",
+     "b": "zoo:timestral-209m",
+     "question": "wiki 1y: kd fine-tuning vs timestral-209m zero-shot",
+     "ratio": [
+      1.1234581550373173,
+      1.0995621004037532,
+      1.1476910834498313
+     ]
+    },
+    {
+     "a": "kd_wiki_1y",
+     "b": "zoo:chronos-2",
+     "question": "wiki 1y: kd fine-tuning vs chronos-2 zero-shot",
+     "ratio": [
+      1.1478997158820259,
+      1.1199960190719294,
+      1.1777456134295698
+     ]
+    },
+    {
+     "a": "kd_wiki_1y",
+     "b": "zoo:t0-gamma",
+     "question": "wiki 1y: kd fine-tuning vs t0-gamma zero-shot",
+     "ratio": [
+      1.3809690642659664,
+      1.2656726273527739,
+      1.516314773776787
+     ]
+    }
+   ],
+   "seed_spread": {
+    "kd_wiki_1y": [
+     0.7015518787660293,
+     0.7063321740207845,
+     0.7064281867920281
+    ],
+    "replay_traffic_1y": [
+     0.6729172746534524,
+     0.6767764369363938,
+     0.6863141303788455
+    ],
+    "full_wiki_1y": [
+     0.7907952149756867,
+     0.8012393323249197,
+     0.8200426428417121
+    ],
+    "replay_wiki_1y": [
+     0.6756192617945957,
+     0.6774735398680285,
+     0.6779459541504701
+    ],
+    "full_traffic_1y": [
+     0.7509694460543501,
+     0.761263835972643,
+     0.7722680145173586
+    ],
+    "kd_traffic_1y": [
+     0.6857824284679801,
+     0.7138143707756064,
+     0.7233103624534184
+    ]
+   },
+   "zero_shot_models": {
+    "t0-gamma": {
+     "rel_wql": 0.5106979883371865,
+     "rel_wql_ci": [
+      0.4766325660447555,
+      0.5469507724667926
+     ],
+     "n_params": 255614272
+    },
+    "chronos-2": {
+     "rel_wql": 0.6143900144923443,
+     "rel_wql_ci": [
+      0.5817346745227319,
+      0.648980792872497
+     ],
+     "n_params": 119477664
+    },
+    "timestral-209m": {
+     "rel_wql": 0.6277564677547688,
+     "rel_wql_ci": [
+      0.5980441200778494,
+      0.6622431158077786
+     ],
+     "n_params": 209312256
+    },
+    "chronos-bolt-mini": {
+     "rel_wql": 0.6368012451377048,
+     "rel_wql_ci": [
+      0.5973881400687853,
+      0.680892791504564
+     ],
+     "n_params": 21236096
+    },
+    "timestral-28m": {
+     "rel_wql": 0.6377628777143037,
+     "rel_wql_ci": [
+      0.6081162495374917,
+      0.6719962034465359
+     ],
+     "n_params": 27821184
+    },
+    "chronos-2-small": {
+     "rel_wql": 0.6419157491441998,
+     "rel_wql_ci": [
+      0.6111875316929276,
+      0.6732054685344127
+     ],
+     "n_params": 27934624
+    },
+    "chronos-bolt-tiny": {
+     "rel_wql": 0.651481841493244,
+     "rel_wql_ci": [
+      0.617181684250412,
+      0.6894083549454171
+     ],
+     "n_params": 8652672
+    },
+    "timestral-5m": {
+     "rel_wql": 0.6598122579991632,
+     "rel_wql_ci": [
+      0.630711782821703,
+      0.6941979912212608
+     ],
+     "n_params": 5208960
+    },
+    "toto-2.0-313m": {
+     "rel_wql": 0.6667982816078982,
+     "rel_wql_ci": [
+      0.6343065199474456,
+      0.7028386132555556
+     ],
+     "n_params": 312684608
+    },
+    "toto-2.0-22m": {
+     "rel_wql": 0.6812462374646032,
+     "rel_wql_ci": [
+      0.6504195811801028,
+      0.714143537605656
+     ],
+     "n_params": 21915584
+    },
+    "toto-2.0-4m": {
+     "rel_wql": 0.7206161068207827,
+     "rel_wql_ci": [
+      0.6902848218778956,
+      0.7550991996073144
+     ],
+     "n_params": 4144448
+    },
+    "ttm-r2.1-l1": {
+     "rel_wql": 0.8841637695318783,
+     "rel_wql_ci": [
+      0.803068425969192,
+      0.9684980647405936
+     ],
+     "n_params": 855100
+    },
+    "ttm-r2": {
+     "rel_wql": 0.9730120205777204,
+     "rel_wql_ci": [
+      0.9167989443791442,
+      1.0226900651649133
+     ],
+     "n_params": 805280
+    },
+    "ets": {
+     "rel_wql": 1.2196670845607764,
+     "rel_wql_ci": [
+      1.143315551296107,
+      1.2997476167404498
+     ],
+     "n_params": 0
+    }
+   },
+   "n_windows": 600,
+   "flag": "public datasets: teachers may have seen them in pretraining"
+  },
+  "shapes": {
+   "arms": {
+    "zero_shot": {
+     "rel_wql": 0.4812847626574221,
+     "rel_wql_ci": [
+      0.4362621509444803,
+      0.5332056312561675
+     ],
+     "cov80": 0.82851545
+    },
+    "replay_traffic_1y_s0": {
+     "rel_wql": 0.48539146916054265,
+     "rel_wql_ci": [
+      0.44027733115477957,
+      0.5368200503443875
+     ],
+     "cov80": 0.8504691499999999,
+     "vs_reference": [
+      1.0085327997513265,
+      0.9952479147986952,
+      1.0219836326883418
+     ]
+    },
+    "replay_wiki_1y_s2": {
+     "rel_wql": 0.4917289360611097,
+     "rel_wql_ci": [
+      0.44691635901570415,
+      0.5448051483165196
+     ],
+     "cov80": 0.82507805,
+     "vs_reference": [
+      1.02170061097721,
+      1.0080254310109173,
+      1.0345146119885316
+     ]
+    },
+    "replay_wiki_1y_s0": {
+     "rel_wql": 0.4925875039407452,
+     "rel_wql_ci": [
+      0.447884133117859,
+      0.5457822023394471
+     ],
+     "cov80": 0.8283598000000001,
+     "vs_reference": [
+      1.0234845192707012,
+      1.0081785600711484,
+      1.03918012587817
+     ]
+    },
+    "replay_wiki_1y_s1": {
+     "rel_wql": 0.4926580253378744,
+     "rel_wql_ci": [
+      0.44626355318574534,
+      0.54675746717072
+     ],
+     "cov80": 0.8217972499999999,
+     "vs_reference": [
+      1.023631046654489,
+      1.0104635458947182,
+      1.0364200246752506
+     ]
+    },
+    "replay_traffic_1y_s2": {
+     "rel_wql": 0.49704816613634595,
+     "rel_wql_ci": [
+      0.45136172668143354,
+      0.5506258458319669
+     ],
+     "cov80": 0.835625,
+     "vs_reference": [
+      1.032752758246253,
+      1.007722250738315,
+      1.060313533528602
+     ]
+    },
+    "replay_traffic_1y_s1": {
+     "rel_wql": 0.5555990106918305,
+     "rel_wql_ci": [
+      0.5002084289869458,
+      0.6216055994076283
+     ],
+     "cov80": 0.793203,
+     "vs_reference": [
+      1.1544080631684264,
+      1.1104329733005214,
+      1.2024715104709207
+     ]
+    },
+    "kd_traffic_1y_s1": {
+     "rel_wql": 0.5689337146441616,
+     "rel_wql_ci": [
+      0.5227646932650168,
+      0.6205622210475028
+     ],
+     "cov80": 0.75867175,
+     "vs_reference": [
+      1.1821145375614726,
+      1.1227360154331263,
+      1.2490729137836867
+     ]
+    },
+    "kd_wiki_1y_s0": {
+     "rel_wql": 0.8095244539962679,
+     "rel_wql_ci": [
+      0.7307157722307965,
+      0.9058050643977343
+     ],
+     "cov80": 0.7414061,
+     "vs_reference": [
+      1.6820072373088746,
+      1.5310593809050566,
+      1.8467176897799165
+     ]
+    },
+    "kd_wiki_1y_s2": {
+     "rel_wql": 0.8270640214277988,
+     "rel_wql_ci": [
+      0.7435475406423105,
+      0.9312761602008474
+     ],
+     "cov80": 0.73226515,
+     "vs_reference": [
+      1.7184504592689587,
+      1.5561994190773283,
+      1.8975266762659257
+     ]
+    },
+    "kd_wiki_1y_s1": {
+     "rel_wql": 0.8373450621286362,
+     "rel_wql_ci": [
+      0.7518801348502421,
+      0.9428108875363703
+     ],
+     "cov80": 0.7354688500000001,
+     "vs_reference": [
+      1.739812117685216,
+      1.5689652177914601,
+      1.9320864469640762
+     ]
+    },
+    "kd_traffic_1y_s0": {
+     "rel_wql": 0.951570395477007,
+     "rel_wql_ci": [
+      0.8492628560790038,
+      1.0809738834727574
+     ],
+     "cov80": 0.6227348,
+     "vs_reference": [
+      1.9771463160871634,
+      1.764341004709716,
+      2.2133180275673396
+     ]
+    },
+    "kd_traffic_1y_s2": {
+     "rel_wql": 0.9583582119311713,
+     "rel_wql_ci": [
+      0.8511156816311857,
+      1.0942442694943972
+     ],
+     "cov80": 0.6412501,
+     "vs_reference": [
+      1.9912498510020964,
+      1.7723465386495127,
+      2.2374965006997067
+     ]
+    },
+    "seasonal_naive": {
+     "rel_wql": 1.0,
+     "rel_wql_ci": [
+      1.0,
+      1.0
+     ],
+     "cov80": 0.76281305
+    },
+    "full_traffic_1y_s1": {
+     "rel_wql": 1.0259166158222603,
+     "rel_wql_ci": [
+      0.9264286103182262,
+      1.1504904412308599
+     ],
+     "cov80": 0.5183593,
+     "vs_reference": [
+      2.1316208104275813,
+      1.9179911148136368,
+      2.3708530886145773
+     ]
+    },
+    "full_wiki_1y_s2": {
+     "rel_wql": 1.0397400126983058,
+     "rel_wql_ci": [
+      0.9244467933220889,
+      1.1784223929172224
+     ],
+     "cov80": 0.5374213999999999,
+     "vs_reference": [
+      2.1603426772901835,
+      1.9240083968953376,
+      2.4121882806884503
+     ]
+    },
+    "full_wiki_1y_s0": {
+     "rel_wql": 1.1026581822405663,
+     "rel_wql_ci": [
+      0.9794345913679464,
+      1.2504301805766977
+     ],
+     "cov80": 0.49328095000000005,
+     "vs_reference": [
+      2.291072287749606,
+      2.0182119733615567,
+      2.5930041772246533
+     ]
+    },
+    "full_wiki_1y_s1": {
+     "rel_wql": 1.1900781021811635,
+     "rel_wql_ci": [
+      1.053257299528726,
+      1.3501269288942719
+     ],
+     "cov80": 0.45390585,
+     "vs_reference": [
+      2.4727109489403456,
+      2.1752503954942375,
+      2.792879848764392
+     ]
+    },
+    "full_traffic_1y_s0": {
+     "rel_wql": 1.2005686040186108,
+     "rel_wql_ci": [
+      1.0626149831096254,
+      1.3719051238980677
+     ],
+     "cov80": 0.43578135,
+     "vs_reference": [
+      2.4945078198396526,
+      2.2006916280669486,
+      2.8274058474645867
+     ]
+    },
+    "full_traffic_1y_s2": {
+     "rel_wql": 1.2230145088219886,
+     "rel_wql_ci": [
+      1.0738403532580356,
+      1.407074818716925
+     ],
+     "cov80": 0.45296885000000003,
+     "vs_reference": [
+      2.5411452921739985,
+      2.217854518748196,
+      2.9184479779145986
+     ]
+    }
+   },
+   "pairs": [
+    {
+     "a": "replay_traffic_1y",
+     "b": "zero_shot",
+     "question": "paris_traffic 1y: replay vs zero-shot student",
+     "ratio": [
+      1.073307879781525,
+      1.0475150161030098,
+      1.101870159980341
+     ]
+    },
+    {
+     "a": "replay_traffic_1y",
+     "b": "zoo:toto-2.0-4m",
+     "question": "paris_traffic 1y: replay fine-tuning vs toto-2.0-4m zero-shot",
+     "ratio": [
+      0.9944961063320206,
+      0.954133075484839,
+      1.038283266298079
+     ]
+    },
+    {
+     "a": "replay_traffic_1y",
+     "b": "zoo:toto-2.0-22m",
+     "question": "paris_traffic 1y: replay fine-tuning vs toto-2.0-22m zero-shot",
+     "ratio": [
+      1.0869522061102088,
+      1.0330072139004036,
+      1.145355918152976
+     ]
+    },
+    {
+     "a": "replay_traffic_1y",
+     "b": "zoo:toto-2.0-313m",
+     "question": "paris_traffic 1y: replay fine-tuning vs toto-2.0-313m zero-shot",
+     "ratio": [
+      1.175827014735154,
+      1.125650195127615,
+      1.2358756279400291
+     ]
+    },
+    {
+     "a": "replay_traffic_1y",
+     "b": "zoo:timestral-5m",
+     "question": "paris_traffic 1y: replay fine-tuning vs timestral-5m zero-shot",
+     "ratio": [
+      1.0502598607054932,
+      1.0178618945787157,
+      1.084593598610771
+     ]
+    },
+    {
+     "a": "replay_traffic_1y",
+     "b": "zoo:timestral-28m",
+     "question": "paris_traffic 1y: replay fine-tuning vs timestral-28m zero-shot",
+     "ratio": [
+      1.1562420178359964,
+      1.1147679799925043,
+      1.201981520286041
+     ]
+    },
+    {
+     "a": "replay_traffic_1y",
+     "b": "zoo:timestral-209m",
+     "question": "paris_traffic 1y: replay fine-tuning vs timestral-209m zero-shot",
+     "ratio": [
+      1.2840409204592635,
+      1.2355819276202953,
+      1.3419739267477517
+     ]
+    },
+    {
+     "a": "replay_traffic_1y",
+     "b": "zoo:chronos-2",
+     "question": "paris_traffic 1y: replay fine-tuning vs chronos-2 zero-shot",
+     "ratio": [
+      1.0250993789048048,
+      0.962962099124603,
+      1.09220052592962
+     ]
+    },
+    {
+     "a": "replay_traffic_1y",
+     "b": "zoo:t0-gamma",
+     "question": "paris_traffic 1y: replay fine-tuning vs t0-gamma zero-shot",
+     "ratio": [
+      1.0643829467128973,
+      1.0101469846547866,
+      1.120452476681295
+     ]
+    },
+    {
+     "a": "full_traffic_1y",
+     "b": "zero_shot",
+     "question": "paris_traffic 1y: full vs zero-shot student",
+     "ratio": [
+      2.420468264629576,
+      2.142442189413752,
+      2.738627947340651
+     ]
+    },
+    {
+     "a": "full_traffic_1y",
+     "b": "zoo:toto-2.0-4m",
+     "question": "paris_traffic 1y: full fine-tuning vs toto-2.0-4m zero-shot",
+     "ratio": [
+      2.2427360406264025,
+      2.0252937130455484,
+      2.4883061876528414
+     ]
+    },
+    {
+     "a": "full_traffic_1y",
+     "b": "zoo:toto-2.0-22m",
+     "question": "paris_traffic 1y: full fine-tuning vs toto-2.0-22m zero-shot",
+     "ratio": [
+      2.4512382417190497,
+      2.1918164694464246,
+      2.742870400812135
+     ]
+    },
+    {
+     "a": "full_traffic_1y",
+     "b": "zoo:toto-2.0-313m",
+     "question": "paris_traffic 1y: full fine-tuning vs toto-2.0-313m zero-shot",
+     "ratio": [
+      2.651664100742366,
+      2.3490902285083943,
+      2.9799471265498374
+     ]
+    },
+    {
+     "a": "full_traffic_1y",
+     "b": "zoo:timestral-5m",
+     "question": "paris_traffic 1y: full fine-tuning vs timestral-5m zero-shot",
+     "ratio": [
+      2.368491567367773,
+      2.091037197250042,
+      2.6722254081297647
+     ]
+    },
+    {
+     "a": "full_traffic_1y",
+     "b": "zoo:timestral-28m",
+     "question": "paris_traffic 1y: full fine-tuning vs timestral-28m zero-shot",
+     "ratio": [
+      2.6074970314882684,
+      2.3019704415746487,
+      2.9467447789707903
+     ]
+    },
+    {
+     "a": "full_traffic_1y",
+     "b": "zoo:timestral-209m",
+     "question": "paris_traffic 1y: full fine-tuning vs timestral-209m zero-shot",
+     "ratio": [
+      2.8957024885441403,
+      2.5492538760274397,
+      3.2882579712752285
+     ]
+    },
+    {
+     "a": "full_traffic_1y",
+     "b": "zoo:chronos-2",
+     "question": "paris_traffic 1y: full fine-tuning vs chronos-2 zero-shot",
+     "ratio": [
+      2.3117509537297254,
+      2.0312231722851304,
+      2.6289958092167005
+     ]
+    },
+    {
+     "a": "full_traffic_1y",
+     "b": "zoo:t0-gamma",
+     "question": "paris_traffic 1y: full fine-tuning vs t0-gamma zero-shot",
+     "ratio": [
+      2.400341218454387,
+      2.1029813091105023,
+      2.7333973249714063
+     ]
+    },
+    {
+     "a": "kd_traffic_1y",
+     "b": "zero_shot",
+     "question": "paris_traffic 1y: kd vs zero-shot student",
+     "ratio": [
+      1.7712464354767379,
+      1.6049620694621374,
+      1.9611630633815509
+     ]
+    },
+    {
+     "a": "kd_traffic_1y",
+     "b": "zoo:toto-2.0-4m",
+     "question": "paris_traffic 1y: kd fine-tuning vs toto-2.0-4m zero-shot",
+     "ratio": [
+      1.6411858299173618,
+      1.51294444623667,
+      1.7796583356365796
+     ]
+    },
+    {
+     "a": "kd_traffic_1y",
+     "b": "zoo:toto-2.0-22m",
+     "question": "paris_traffic 1y: kd fine-tuning vs toto-2.0-22m zero-shot",
+     "ratio": [
+      1.7937632406073236,
+      1.6384025430282334,
+      1.964834375125135
+     ]
+    },
+    {
+     "a": "kd_traffic_1y",
+     "b": "zoo:toto-2.0-313m",
+     "question": "paris_traffic 1y: kd fine-tuning vs toto-2.0-313m zero-shot",
+     "ratio": [
+      1.9404305584813468,
+      1.762603938170379,
+      2.143629549950312
+     ]
+    },
+    {
+     "a": "kd_traffic_1y",
+     "b": "zoo:timestral-5m",
+     "question": "paris_traffic 1y: kd fine-tuning vs timestral-5m zero-shot",
+     "ratio": [
+      1.7332110102252885,
+      1.5694246956055105,
+      1.912991297217925
+     ]
+    },
+    {
+     "a": "kd_traffic_1y",
+     "b": "zoo:timestral-28m",
+     "question": "paris_traffic 1y: kd fine-tuning vs timestral-28m zero-shot",
+     "ratio": [
+      1.9081100504519855,
+      1.7276417144771985,
+      2.108981877769907
+     ]
+    },
+    {
+     "a": "kd_traffic_1y",
+     "b": "zoo:timestral-209m",
+     "question": "paris_traffic 1y: kd fine-tuning vs timestral-209m zero-shot",
+     "ratio": [
+      2.1190125836332174,
+      1.9055151233714478,
+      2.362234820792803
+     ]
+    },
+    {
+     "a": "kd_traffic_1y",
+     "b": "zoo:chronos-2",
+     "question": "paris_traffic 1y: kd fine-tuning vs chronos-2 zero-shot",
+     "ratio": [
+      1.691689453788549,
+      1.5176678195962892,
+      1.8823936735378635
+     ]
+    },
+    {
+     "a": "kd_traffic_1y",
+     "b": "zoo:t0-gamma",
+     "question": "paris_traffic 1y: kd fine-tuning vs t0-gamma zero-shot",
+     "ratio": [
+      1.7565178974845512,
+      1.5790058822731068,
+      1.9648357309663078
+     ]
+    },
+    {
+     "a": "replay_wiki_1y",
+     "b": "zero_shot",
+     "question": "wiki 1y: replay vs zero-shot student",
+     "ratio": [
+      1.024521336875949,
+      1.0125857548323483,
+      1.0360173246081663
+     ]
+    },
+    {
+     "a": "replay_wiki_1y",
+     "b": "zoo:toto-2.0-4m",
+     "question": "wiki 1y: replay fine-tuning vs toto-2.0-4m zero-shot",
+     "ratio": [
+      0.949291903628439,
+      0.9143297034421575,
+      0.9859214163866634
+     ]
+    },
+    {
+     "a": "replay_wiki_1y",
+     "b": "zoo:toto-2.0-22m",
+     "question": "wiki 1y: replay fine-tuning vs toto-2.0-22m zero-shot",
+     "ratio": [
+      1.0375454688276127,
+      0.9876060825097431,
+      1.0868502431062375
+     ]
+    },
+    {
+     "a": "replay_wiki_1y",
+     "b": "zoo:toto-2.0-313m",
+     "question": "wiki 1y: replay fine-tuning vs toto-2.0-313m zero-shot",
+     "ratio": [
+      1.1223805282381119,
+      1.076607683621616,
+      1.1740286127309618
+     ]
+    },
+    {
+     "a": "replay_wiki_1y",
+     "b": "zoo:timestral-5m",
+     "question": "wiki 1y: replay fine-tuning vs timestral-5m zero-shot",
+     "ratio": [
+      1.002520951188922,
+      0.9810367121618332,
+      1.0260017529935634
+     ]
+    },
+    {
+     "a": "replay_wiki_1y",
+     "b": "zoo:timestral-28m",
+     "question": "wiki 1y: replay fine-tuning vs timestral-28m zero-shot",
+     "ratio": [
+      1.1036857552062393,
+      1.0693076160087114,
+      1.140317685893611
+     ]
+    },
+    {
+     "a": "replay_wiki_1y",
+     "b": "zoo:timestral-209m",
+     "question": "wiki 1y: replay fine-tuning vs timestral-209m zero-shot",
+     "ratio": [
+      1.2256756381031397,
+      1.1812081290708103,
+      1.2759933382899709
+     ]
+    },
+    {
+     "a": "replay_wiki_1y",
+     "b": "zoo:chronos-2",
+     "question": "wiki 1y: replay fine-tuning vs chronos-2 zero-shot",
+     "ratio": [
+      0.9785041234580653,
+      0.9185677367911775,
+      1.0399668190207987
+     ]
+    },
+    {
+     "a": "replay_wiki_1y",
+     "b": "zoo:t0-gamma",
+     "question": "wiki 1y: replay fine-tuning vs t0-gamma zero-shot",
+     "ratio": [
+      1.016002081095529,
+      0.9657420481901711,
+      1.066742436132901
+     ]
+    },
+    {
+     "a": "full_wiki_1y",
+     "b": "zero_shot",
+     "question": "wiki 1y: full vs zero-shot student",
+     "ratio": [
+      2.3282894696241367,
+      2.058012084724651,
+      2.6184860496909703
+     ]
+    },
+    {
+     "a": "full_wiki_1y",
+     "b": "zoo:toto-2.0-4m",
+     "question": "wiki 1y: full fine-tuning vs toto-2.0-4m zero-shot",
+     "ratio": [
+      2.157325829403555,
+      1.9288825805074354,
+      2.39519274650923
+     ]
+    },
+    {
+     "a": "full_wiki_1y",
+     "b": "zoo:toto-2.0-22m",
+     "question": "wiki 1y: full fine-tuning vs toto-2.0-22m zero-shot",
+     "ratio": [
+      2.357887632378384,
+      2.094937800112703,
+      2.6425087398012397
+     ]
+    },
+    {
+     "a": "full_wiki_1y",
+     "b": "zoo:toto-2.0-313m",
+     "question": "wiki 1y: full fine-tuning vs toto-2.0-313m zero-shot",
+     "ratio": [
+      2.55068066495953,
+      2.2553808410422462,
+      2.872237111386092
+     ]
+    },
+    {
+     "a": "full_wiki_1y",
+     "b": "zoo:timestral-5m",
+     "question": "wiki 1y: full fine-tuning vs timestral-5m zero-shot",
+     "ratio": [
+      2.278292203116278,
+      2.0073433298736214,
+      2.5567867178942185
+     ]
+    },
+    {
+     "a": "full_wiki_1y",
+     "b": "zoo:timestral-28m",
+     "question": "wiki 1y: full fine-tuning vs timestral-28m zero-shot",
+     "ratio": [
+      2.508195612066588,
+      2.2140386629661686,
+      2.8282336576180582
+     ]
+    },
+    {
+     "a": "full_wiki_1y",
+     "b": "zoo:timestral-209m",
+     "question": "wiki 1y: full fine-tuning vs timestral-209m zero-shot",
+     "ratio": [
+      2.7854253285462995,
+      2.440748357087105,
+      3.161534792879736
+     ]
+    },
+    {
+     "a": "full_wiki_1y",
+     "b": "zoo:chronos-2",
+     "question": "wiki 1y: full fine-tuning vs chronos-2 zero-shot",
+     "ratio": [
+      2.2237124446604506,
+      1.9572278170630069,
+      2.515537935642853
+     ]
+    },
+    {
+     "a": "full_wiki_1y",
+     "b": "zoo:t0-gamma",
+     "question": "wiki 1y: full fine-tuning vs t0-gamma zero-shot",
+     "ratio": [
+      2.3089289225972984,
+      2.0228983866146684,
+      2.6249475241099876
+     ]
+    },
+    {
+     "a": "kd_wiki_1y",
+     "b": "zero_shot",
+     "question": "wiki 1y: kd vs zero-shot student",
+     "ratio": [
+      1.714937840175891,
+      1.5555129355435813,
+      1.8945800506915684
+     ]
+    },
+    {
+     "a": "kd_wiki_1y",
+     "b": "zoo:toto-2.0-4m",
+     "question": "wiki 1y: kd fine-tuning vs toto-2.0-4m zero-shot",
+     "ratio": [
+      1.5890119105466063,
+      1.4602200981215046,
+      1.7253531836742102
+     ]
+    },
+    {
+     "a": "kd_wiki_1y",
+     "b": "zoo:toto-2.0-22m",
+     "question": "wiki 1y: kd fine-tuning vs toto-2.0-22m zero-shot",
+     "ratio": [
+      1.7367388275398625,
+      1.5897945001937652,
+      1.9028768797820819
+     ]
+    },
+    {
+     "a": "kd_wiki_1y",
+     "b": "zoo:toto-2.0-313m",
+     "question": "wiki 1y: kd fine-tuning vs toto-2.0-313m zero-shot",
+     "ratio": [
+      1.8787435358071056,
+      1.7035067271339264,
+      2.0715899281648724
+     ]
+    },
+    {
+     "a": "kd_wiki_1y",
+     "b": "zoo:timestral-5m",
+     "question": "wiki 1y: kd fine-tuning vs timestral-5m zero-shot",
+     "ratio": [
+      1.6781115755046314,
+      1.5166861633778923,
+      1.855874699414578
+     ]
+    },
+    {
+     "a": "kd_wiki_1y",
+     "b": "zoo:timestral-28m",
+     "question": "wiki 1y: kd fine-tuning vs timestral-28m zero-shot",
+     "ratio": [
+      1.8474505089740882,
+      1.6769029761522656,
+      2.046806793481564
+     ]
+    },
+    {
+     "a": "kd_wiki_1y",
+     "b": "zoo:timestral-209m",
+     "question": "wiki 1y: kd fine-tuning vs timestral-209m zero-shot",
+     "ratio": [
+      2.0516483707154984,
+      1.8357189455887888,
+      2.290283452980024
+     ]
+    },
+    {
+     "a": "kd_wiki_1y",
+     "b": "zoo:chronos-2",
+     "question": "wiki 1y: kd fine-tuning vs chronos-2 zero-shot",
+     "ratio": [
+      1.6379100050793398,
+      1.47159505956395,
+      1.8239517211860143
+     ]
+    },
+    {
+     "a": "kd_wiki_1y",
+     "b": "zoo:t0-gamma",
+     "question": "wiki 1y: kd fine-tuning vs t0-gamma zero-shot",
+     "ratio": [
+      1.7006775279870505,
+      1.5209297115205052,
+      1.911601457364235
+     ]
+    }
+   ],
+   "seed_spread": {
+    "kd_wiki_1y": [
+     0.8095244539962679,
+     0.8270640214277988,
+     0.8373450621286362
+    ],
+    "replay_traffic_1y": [
+     0.48539146916054265,
+     0.49704816613634595,
+     0.5555990106918305
+    ],
+    "full_wiki_1y": [
+     1.0397400126983058,
+     1.1026581822405663,
+     1.1900781021811635
+    ],
+    "replay_wiki_1y": [
+     0.4917289360611097,
+     0.4925875039407452,
+     0.4926580253378744
+    ],
+    "full_traffic_1y": [
+     1.0259166158222603,
+     1.2005686040186108,
+     1.2230145088219886
+    ],
+    "kd_traffic_1y": [
+     0.5689337146441616,
+     0.951570395477007,
+     0.9583582119311713
+    ]
+   },
+   "zero_shot_models": {
+    "timestral-209m": {
+     "rel_wql": 0.4022977149312591,
+     "rel_wql_ci": [
+      0.3661675995754396,
+      0.44303207021247215
+     ],
+     "n_params": 209312256
+    },
+    "toto-2.0-313m": {
+     "rel_wql": 0.4393220445741715,
+     "rel_wql_ci": [
+      0.4053175122944783,
+      0.47624132895979954
+     ],
+     "n_params": 312684608
+    },
+    "timestral-28m": {
+     "rel_wql": 0.446763497788975,
+     "rel_wql_ci": [
+      0.4094515337583436,
+      0.4885133896908922
+     ],
+     "n_params": 27821184
+    },
+    "toto-2.0-22m": {
+     "rel_wql": 0.4752432768204126,
+     "rel_wql_ci": [
+      0.43941619023901296,
+      0.5138336342029056
+     ],
+     "n_params": 21915584
+    },
+    "t0-gamma": {
+     "rel_wql": 0.48532037249778404,
+     "rel_wql_ci": [
+      0.44038230602311745,
+      0.5362432775061354
+     ],
+     "n_params": 255614272
+    },
+    "timestral-5m": {
+     "rel_wql": 0.49184658721699404,
+     "rel_wql_ci": [
+      0.4457930920426655,
+      0.5456025005190859
+     ],
+     "n_params": 5208960
+    },
+    "chronos-2-small": {
+     "rel_wql": 0.4941730166328879,
+     "rel_wql_ci": [
+      0.4557785405506189,
+      0.5375718278929378
+     ],
+     "n_params": 27934624
+    },
+    "chronos-2": {
+     "rel_wql": 0.5039186822363325,
+     "rel_wql_ci": [
+      0.4685080935715394,
+      0.5425159657039957
+     ],
+     "n_params": 119477664
+    },
+    "toto-2.0-4m": {
+     "rel_wql": 0.5194255914024989,
+     "rel_wql_ci": [
+      0.4752626914556136,
+      0.5685260615135291
+     ],
+     "n_params": 4144448
+    },
+    "chronos-bolt-mini": {
+     "rel_wql": 0.6512977065518273,
+     "rel_wql_ci": [
+      0.5933030179850557,
+      0.7195342898271262
+     ],
+     "n_params": 21236096
+    },
+    "chronos-bolt-tiny": {
+     "rel_wql": 0.6861199520839746,
+     "rel_wql_ci": [
+      0.6207763807811105,
+      0.7638351338392525
+     ],
+     "n_params": 8652672
+    },
+    "ets": {
+     "rel_wql": 1.2462394935485,
+     "rel_wql_ci": [
+      1.0077046466249022,
+      1.575325729748843
+     ],
+     "n_params": 0
+    },
+    "ttm-r2": {
+     "rel_wql": 1.380395331118599,
+     "rel_wql_ci": [
+      1.236397037030756,
+      1.5528736122821867
+     ],
+     "n_params": 805280
+    },
+    "ttm-r2.1-l1": {
+     "rel_wql": 1.7895335137015174,
+     "rel_wql_ci": [
+      1.5141461018183862,
+      2.134746331738395
+     ],
+     "n_params": 855100
+    }
+   },
+   "n_windows": 200,
+   "flag": null
+  }
+ }
+}

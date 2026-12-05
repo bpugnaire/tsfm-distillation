@@ -154,3 +154,21 @@ def test_finetune_warm_mode_targets_in_history_contexts_from_past():
     assert np.isfinite(tr.context).sum(1).mean() > 400
     assert np.isfinite(cold.context).sum(1).max() <= 168
     assert len(tr.ids) and len(va.ids) and not set(tr.ids) & set(va.ids)
+
+
+@pytest.mark.parametrize("suite", ["fresh_paris_traffic", "fresh_wiki"])
+def test_registry_fresh_suites_and_histories(suite):
+    """Every fresh-registry dataset: test targets after fresh_start, fine-tuning history ends right before it."""
+    from tinycast.data.fresh_sources import SOURCES
+    from tinycast.data.target_domain import _domain_series
+
+    domain, loader = SOURCES[suite]
+    try:
+        series = loader()
+    except FileNotFoundError:
+        pytest.skip("data not downloaded")
+    fresh = fresh_test_windows(series, SP)
+    assert fresh and all(w.target_start >= SP.fresh_start for w in fresh)
+    for sid, _, end in _domain_series(domain):
+        ts = series[sid][0]
+        assert ts[end - 1] < SP.fresh_start <= ts[end]
