@@ -1,0 +1,22 @@
+{
+ "run": "2026-12-05_stage_seeds_kdtoto_1m_s2_kdtoto_1m_s2",
+ "n_params": 866640,
+ "fp32": {
+  "n": 1000,
+  "max_abs_diff": 6.0,
+  "max_rel_diff": 9.753386984812096e-05,
+  "p99_rel_diff": 1.2071041055605747e-06,
+  "finite": true,
+  "monotone": true,
+  "size_mb": 3.622
+ },
+ "int8": {
+  "n": 1000,
+  "max_abs_diff": 426278.5,
+  "max_rel_diff": 0.12714418768882751,
+  "p99_rel_diff": 0.03155362233519554,
+  "finite": true,
+  "monotone": true,
+  "size_mb": 1.211
+ }
+}

@@ -719,3 +719,13 @@ arXiv 2609.09586), at least at our scale.
 **Learned:** one seed is not enough even for a 2% architecture result; the multi-token output layout is sensitive to init.
 **Next (for the paper):** core claim with a second teacher family (Toto-2.0) at 1M windows; 300k and 10M points on the
 3-seed curve; a seed for C (512 control) so the multi-scale gain rests on 3 vs 3.
+
+## 2026-12-05 — Core claim with a second teacher family (Toto-2.0-313m), 3 seeds
+**Design:** Toto-2.0-313m labels (cached, C3) on the same 1M windows, multi-token student, 50k steps, seeds 0-2
+(`configs/study/stage_seeds_kdtoto_1m_s*.yaml`); compared with the real-future and Timestral-5M-taught students (3 seeds
+each). **Result** (`results/seeds_toto.json`, `scripts/seeds_toto_report.py`, GIFT-Eval short, configs + seeds resampled):
+Toto-taught 0.612 / 0.607 / 0.607; **Toto-taught / real future 0.929 [0.887, 0.968]**; Toto-taught / Timestral-5M-taught
+1.030 [1.010, 1.051]; Timestral-5M-taught / real future 0.903 [0.859, 0.941].
+**Learned:** the core claim holds with a second, independent teacher family (7% instead of 10%). The 60x larger Toto
+teacher gives a 3% WORSE student than Timestral-5M (consistent with the capacity-gap finding; caveat: Toto's native levels
+stop at 0.1-0.9, so its students get no tail targets).

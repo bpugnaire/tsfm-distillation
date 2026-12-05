@@ -1,0 +1,52 @@
+{
+ "seeds_present": {
+  "toto": [
+   "tinycast-kdtoto_1m_s0",
+   "tinycast-kdtoto_1m_s1",
+   "tinycast-kdtoto_1m_s2"
+  ],
+  "timestral5m": [
+   "tinycast-kd5m_1m",
+   "tinycast-kd5m_1m_s1",
+   "tinycast-kd5m_1m_s2"
+  ],
+  "real_future": [
+   "tinycast-gt_1m",
+   "tinycast-gt_1m_s1",
+   "tinycast-gt_1m_s2"
+  ]
+ },
+ "n_configs": 55,
+ "scores": {
+  "toto": [
+   0.6121788609965026,
+   0.6067974575761286,
+   0.6065573397109809
+  ],
+  "timestral5m": [
+   0.5925776058791672,
+   0.5932672007256222,
+   0.5870069830787406
+  ],
+  "real_future": [
+   0.6638749585069199,
+   0.6457495177977941,
+   0.6548007589868782
+  ]
+ },
+ "toto/real_future": [
+  0.9293474906056415,
+  0.8871889310136694,
+  0.9684675276400733
+ ],
+ "toto/timestral5m": [
+  1.0297181493187622,
+  1.0101132719336712,
+  1.0514557263947295
+ ],
+ "timestral5m/real_future": [
+  0.9025260856288455,
+  0.8592530780962743,
+  0.9414940655930648
+ ]
+}

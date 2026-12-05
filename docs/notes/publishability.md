@@ -55,3 +55,7 @@ seeds resampled: **1M 0.903 [0.862, 0.941], 3M 0.880 [0.831, 0.925]**, every see
 0.975 [0.942, 1.006], not significant. C1 should therefore be stated as "teacher labels beat the real future by ~10-12% at
 1M and 3M windows, and only distillation improves with more data", not "the gap grows". Item 2.1 (seeds) is done for C1;
 C2 (teacher size) still has one seed.
+
+## Update 2026-12-05: second teacher family
+Toto-2.0-313m-taught students (3 seeds) beat real-future students by 7% [3%, 11%] on the same 1M windows
+(`results/seeds_toto.json`): C1 no longer rests on one teacher family. Remaining for C1: 300k and 10M points with seeds.
