@@ -19,9 +19,19 @@ ARMS = {  # identical to the seed-0 originals (configs/study/stage_c13/c14/c15)
     # 0.1-0.9 only, so the 1% / 99% levels get no direct teacher target (GIFT-Eval CRPS uses 0.1-0.9). All 3 seeds new:
     # C3's Toto student used the older single-token design.
     "kdtoto_1m": ({"synth": 500000, "multidomain_v2": 500000}, 1.0, 50000, 1000, 2500),
+    # data curve (2026-12-05). 300k: 15k steps = the same 12.8 passes as 1M (50k) and 3M (150k); gt_300k seed 0 = C13.
+    "kd5m_300k": ({"synth": 150000, "multidomain_v2": 150000}, 1.0, 15000, 500, 1000),
+    "gt_300k": ({"synth": 150000, "multidomain_v2": 150000}, 0.0, 15000, 500, 1000),
+    # 10M: 150k steps = the compute of the 3M runs (3.8 passes; data v4, not v2); kd5m_10m seed 0 = C17.
+    "kd5m_10m": ({"synth": 5000000, "multidomain_v4": 5000000}, 1.0, 150000, 2000, 5000),
+    "gt_10m": ({"synth": 5000000, "multidomain_v4": 5000000}, 0.0, 150000, 2000, 5000),
 }
 TEACHER = {"kd28m_1m": "timestral-28m", "kdtoto_1m": "toto-2.0-313m"}  # default timestral-5m
-SEEDS = {"kdtoto_1m": (0, 1, 2)}  # default (1, 2): seed 0 exists
+SEEDS = {
+    "kdtoto_1m": (0, 1, 2),
+    "kd5m_300k": (0, 1, 2),
+    "gt_10m": (0, 1, 2),
+}  # default (1, 2): seed 0 exists
 for name, (mix, alpha, steps, warm, ev) in ARMS.items():
     for seed in SEEDS.get(name, (1, 2)):
         study = {
