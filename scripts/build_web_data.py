@@ -306,8 +306,35 @@ def _gift_pair(a: str, b: str) -> list[dict]:
 def _seed_pairs() -> list[dict]:
     p = ROOT / "results" / "seeds_core_claim.json"
     d = read(p)
-    return [{"suite": "gift", "name": f"GIFT-Eval, {k.upper()} windows", "ratio": d[k]["kd_over_gt_pooled"], "source": rel(p)}
-            for k in ("1m", "3m")]  # fmt: skip
+    return [{"suite": "gift", "name": f"GIFT-Eval, {k.replace('m', 'M')} windows" + (" (same compute as 3M)" if k == "10m" else ""),
+             "ratio": d[k]["kd_over_gt_pooled"], "source": rel(p)}
+            for k in ("300k", "1m", "3m", "10m")]  # fmt: skip
+
+
+def data_curve() -> dict:
+    """Core claim as the data grows (scripts/seeds_summary.py): GIFT-Eval score per seed for each arm, at each size.
+    300k-3M are trained for the same number of passes; 10M for the 3M runs' compute (fewer passes), so it is drawn apart."""
+    p = ROOT / "results" / "seeds_core_claim.json"
+    d = read(p)
+    n = {"300k": 300_000, "1m": 1_000_000, "3m": 3_000_000, "10m": 10_000_000}
+    pts = [{"key": k, "windows": n[k], "fixed": "compute" if k == "10m" else "passes", "kd": d[k]["scores"]["kd"],
+            "gt": d[k]["scores"]["gt"], "ratio": d[k]["kd_over_gt_pooled"]} for k in n]  # fmt: skip
+    return {
+        "n_configs": d["n_configs"],
+        "points": pts,
+        "trend_per_10x": d["trend_per_10x_windows"],
+        "source": rel(p),
+    }
+
+
+def _toto_pair(key: str, name: str, invert: bool = False) -> list[dict]:
+    """Second teacher family (scripts/seeds_toto_report.py): Toto-2.0-313m labels on the same 1M windows, 3 seeds.
+    invert: report b/a instead of a/b (1/point, bounds swapped: exact for a percentile-bootstrap ratio)."""
+    p = ROOT / "results" / "seeds_toto.json"
+    r = read(p)[key]
+    if invert:
+        r = [1 / r[0], 1 / r[2], 1 / r[1]]
+    return [{"suite": "gift", "name": name, "ratio": r, "source": rel(p)}]
 
 
 def _teacher_size_pair() -> list[dict]:
@@ -316,7 +343,7 @@ def _teacher_size_pair() -> list[dict]:
     return [
         {
             "suite": "gift",
-            "name": f"GIFT-Eval ({d['n_configs']} configs)",
+            "name": "GIFT-Eval, vs Timestral-28M (5× larger)",
             "ratio": d["ratio_5m_over_28m"],
             "source": rel(p),
         }
@@ -383,13 +410,13 @@ def findings() -> list[dict]:
     gmin, gmax = min(gains), max(gains)
     F = [
         ("labels", "Teacher forecasts are better labels than the real future", "teacher labels vs real futures, same network, same windows, 3 training seeds each",
-         "Only the training target changes: Timestral-5M's 13 quantiles instead of the one future that happened. Teacher labels win on every seed, at both data scales. Seed-to-seed noise is about 3% for real-future students and 1% for distilled ones.",
+         "Only the training target changes: Timestral-5M's 13 quantiles instead of the one future that happened. Teacher labels win on every seed, at every data size from 300k to 10M windows. It also holds with a second, independent teacher family (Toto-2.0-313m, last row). Seed-to-seed noise is about 3% for real-future students and 1% for distilled ones.",
          "With real inputs, train on the teacher's quantiles, not on the observed values.",
-         _seed_pairs()),
-        ("scale", "A smaller teacher teaches at least as well", "student taught by Timestral-5M vs by Timestral-28M (5× larger), same 1M windows, 3 seeds each",
-         "The weakest of our teachers gives a student at least as good, about 1% better, at the edge of significance. A 1M-parameter student can only copy what it can represent; a teacher closer to its size wastes less. And the small teacher labels several times faster.",
+         _seed_pairs() + _toto_pair("toto/real_future", "GIFT-Eval, 1M windows, Toto-2.0-313m as teacher")),
+        ("scale", "A smaller teacher teaches at least as well", "student taught by Timestral-5M vs by a larger teacher, same 1M windows, 3 seeds each",
+         "Against Timestral-28M (5× larger), the weakest of our teachers gives a student at least as good, about 1% better, at the edge of significance. Against Toto-2.0-313m (60× larger, another company's model), it gives a clearly better one (second row: caveat: Toto's native quantiles stop at 10–90%, so its students get no tail targets). A 1M-parameter student can only copy what it can represent; a teacher closer to its size wastes less. And the small teacher labels several times faster.",
          "Before paying for the biggest teacher, try one closer to your student's size.",
-         _teacher_size_pair()),
+         _teacher_size_pair() + _toto_pair("toto/timestral5m", "GIFT-Eval, vs Toto-2.0-313m (60× larger)", invert=True)),
         ("scale", "More training windows is the biggest lever", "300k windows vs 30k, same student and teacher",
          "No other change we tested (teacher, loss, student size) moved the score as much.",
          "Spend your compute on labelling more windows before tuning anything else.",
@@ -524,6 +551,7 @@ def results() -> dict:
         "suites": leaderboards(),
         "gift": gift(),
         "findings": findings(),
+        "data_curve": data_curve(),
         "finetune": finetune_curves(),
         "family": family(),
         "gift_terms": gift_terms(),

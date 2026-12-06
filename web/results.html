@@ -56,7 +56,14 @@
       <div class="fsec" data-sec="labels">
         <h3 class="sec-title">Distillation: what the student learns from</h3>
         <p class="prose">The labels and the inputs. The core claim of the study, tested with 3 training seeds: copying the teacher's forecast distribution beats learning from the one future that happened.</p>
-        <div class="findings" data-group="labels"></div>
+        <div class="findings" data-group="labels" data-slice="0:1"></div>
+        <h3 class="sec-title">Does the gap close with more data?</h3>
+        <p class="prose" id="curve-lede"></p>
+        <div class="figure">
+          <svg id="curve" role="img" aria-label="GIFT-Eval score against number of training windows, teacher labels vs real future"></svg>
+          <p class="cap" id="curve-cap"></p>
+        </div>
+        <div class="findings" data-group="labels" data-slice="1:"></div>
       </div>
       <div class="fsec" data-sec="scale">
         <h3 class="sec-title">Distillation: how much data, which teacher</h3>

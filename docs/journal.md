@@ -748,3 +748,15 @@ Seed means: distilled 0.620 / 0.591 / 0.581 / 0.578; real future 0.671 / 0.655 /
 **Learned:** distillation beats the real future at every data size from 300k to 10M windows, by 8-12%; at fixed passes the
 gap grows ~5% per 10x data; at fixed compute it does not close at 10M (both arms are compute-bound there). Also: the power
 supply dropped at 01:37 on 2026-12-06 (charger or outlet), the Mac hibernated on battery at 03:32; no work lost.
+
+## 2026-12-06 — Site: the data curve of the core claim
+**Did:** results page, Findings > "What it learns from": the core-claim card now lists KD/GT at all four sizes (300k, 1M,
+3M, 10M at the 3M compute), and a new chart "Does the gap close with more data?" sits right under it: GIFT-Eval score
+against training windows (log), teacher labels vs real future, seed means plus each seed, 10M dashed and starred as a
+different budget. The lede states the per-size gaps and the fixed-pass trend (x0.952 per 10x windows [0.908, 0.993]),
+and the caption says the trend test was chosen after seeing the per-size results. All numbers read from
+`results/seeds_core_claim.json` via `scripts/build_web_data.py` (`data_curve`).
+Also added the second teacher family (`results/seeds_toto.json`): a "Toto-2.0-313m as teacher" row on the core-claim card
+(0.929 [0.887, 0.968] vs real future) and a row on the teacher-size card, shown as Timestral-5M-taught / Toto-taught
+= 1/1.030 = 0.971 [0.951, 0.990] (inverted so both rows read "5M-taught over larger-teacher-taught"; exact for a
+percentile-bootstrap ratio), with the caveat that Toto's native quantiles stop at 0.1-0.9.

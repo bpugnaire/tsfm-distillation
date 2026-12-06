@@ -283,6 +283,50 @@ board();
     TTM-R2 outputs point forecasts only, which this probabilistic score penalises.${offSmall.length ? ` Not drawn (off the scale): ${offSmall.map((r) => `${r.label} (${r.v.toFixed(2)})`).join(", ")}.` : ""} Source: <code>results/gift_eval/small_models.json</code>.`;
 }
 
+// ---------------------------------------------------------------- findings: the core claim as the data grows (3 seeds per arm and size)
+{
+  const C = res.data_curve, P = C.points, tr = C.trend_per_10x;
+  const mean = (v: number[]) => v.reduce((a, b) => a + b, 0) / v.length;
+  const wl = (n: number) => (n >= 1e6 ? `${n / 1e6}M` : `${n / 1e3}k`);
+  const fp = P.filter((p) => p.fixed === "passes"), fc = P.find((p) => p.fixed === "compute");
+  $("curve-lede").innerHTML = `Same comparison, repeated at four data sizes with 3 seeds per arm. Teacher labels stay ahead at every size, with an error lower by
+    ${P.map((p) => `${pct(p.ratio[0])} at ${wl(p.windows)}`).join(", ")}. With the number of passes over the data fixed (300k to 3M), the gap
+    grows by about ${pct(tr[0])} per 10× more windows (95% interval ${pct(tr[2])} to ${pct(tr[1])}): on that curve the real-future students level off after 1M, while the distilled ones keep improving.
+    ${fc ? `At 10M windows, trained for the same compute as 3M, the gap does not close.` : ""}`;
+  const W = 960, H = 400, m = { l: 64, r: 170, t: 20, b: 48 };
+  const x = scaleLog().domain([2.2e5, 1.35e7]).range([m.l, W - m.r]);
+  const all = P.flatMap((p) => [...p.kd, ...p.gt]);
+  const y = scaleLinear().domain([Math.min(...all) - 0.01, Math.max(...all) + 0.01]).range([H - m.b, m.t]).nice();
+  const svg = select("#curve").attr("viewBox", `0 0 ${W} ${H}`).attr("width", "100%");
+  for (const t of y.ticks(5)) {
+    svg.append("line").attr("x1", m.l).attr("x2", W - m.r).attr("y1", y(t)).attr("y2", y(t)).attr("stroke", cssVar("--grid"));
+    svg.append("text").attr("x", m.l - 8).attr("y", y(t) + 4).attr("text-anchor", "end").text(t.toFixed(2));
+  }
+  for (const p of P) svg.append("text").attr("x", x(p.windows)).attr("y", H - m.b + 18).attr("text-anchor", "middle").text(wl(p.windows) + (p.fixed === "compute" ? "*" : ""));
+  svg.append("text").attr("x", m.l).attr("y", H - 6).attr("class", "lbl").text("training windows (log scale) →");
+  svg.append("text").attr("x", m.l).attr("y", m.t - 6).attr("class", "lbl").text("GIFT-Eval score (lower is better)");
+  const arms: ["kd" | "gt", string, string][] = [["kd", "Teacher labels", cssVar("--student")], ["gt", "Real future", cssVar("--baseline")]];
+  for (const [k, name, c] of arms) {
+    const pt = (p: (typeof P)[number]): [number, number] => [x(p.windows), y(mean(p[k]))];
+    svg.append("path").attr("d", line()(fp.map(pt)) ?? "").attr("fill", "none").attr("stroke", c).attr("stroke-width", 2.5);
+    if (fc) svg.append("path").attr("d", line()([pt(fp[fp.length - 1]), pt(fc)]) ?? "").attr("fill", "none").attr("stroke", c).attr("stroke-width", 2).attr("stroke-dasharray", "5 4");
+    for (const p of P) {
+      for (const v of p[k]) svg.append("circle").attr("cx", x(p.windows)).attr("cy", y(v)).attr("r", 3).attr("fill", c).attr("opacity", 0.35);
+      svg.append("circle").attr("cx", x(p.windows)).attr("cy", y(mean(p[k]))).attr("r", 5.5).attr("fill", c).attr("stroke", cssVar("--surface")).attr("stroke-width", 2);
+    }
+    const last = P[P.length - 1];
+    svg.append("text").attr("x", x(last.windows) + 12).attr("y", y(mean(last[k])) + 4).attr("class", "lbl halo").style("fill", c).style("font-weight", "600").text(name);
+  }
+  for (const p of P) {
+    svg.append("rect").attr("x", x(p.windows) - 24).attr("width", 48).attr("y", m.t).attr("height", H - m.t - m.b).attr("fill", "transparent")
+      .on("mousemove", (e: MouseEvent) => showTip(e, `<b>${wl(p.windows)} windows</b>${p.fixed === "compute" ? " (same compute as 3M)" : ""}<br>teacher labels: ${p.kd.map((v) => v.toFixed(3)).join(" / ")}<br>real future: ${p.gt.map((v) => v.toFixed(3)).join(" / ")}<br>ratio ${p.ratio[0].toFixed(3)} [${p.ratio[1].toFixed(3)}, ${p.ratio[2].toFixed(3)}]`))
+      .on("mouseleave", hideTip);
+  }
+  $("curve-cap").innerHTML = `Large dots: mean of 3 training seeds; small dots: each seed. Same network, same windows at each size; only the label changes (Timestral-5M's quantiles vs the observed future).
+    GIFT-Eval short-term, ${C.n_configs} configurations, scored as on its leaderboard. 300k to 3M: same number of passes over the data. *10M (dashed): same training compute as 3M,
+    so fewer passes, and a newer data mix. Ratios are paired over configurations, with a bootstrap that also resamples seeds. The trend test was chosen after seeing the per-size results. Hover a size for the numbers. Source: <code>${C.source}</code>.`;
+}
+
 // ---------------------------------------------------------------- findings, with section toggles
 const SECS: [string, string][] = [["how", "Training recipe"], ["labels", "What it learns from"], ["scale", "Data and teacher"], ["fresh", "Fine-tuning"], ["history", "History length"]];
 const shown = new Set(SECS.map(([k]) => k));
@@ -328,7 +372,10 @@ function card(f: Finding): string {
     <div class="do"><b>Do this:</b> ${f.takeaway}</div><div class="src">${src}</div></div>`;
 }
 for (const el of document.querySelectorAll<HTMLElement>(".findings[data-group]"))
-  el.innerHTML = res.findings.filter((f) => f.group === el.dataset.group).map(card).join("");
+{
+  const [lo, hi] = (el.dataset.slice ?? "0:").split(":").map((v) => (v === "" ? undefined : Number(v)));
+  el.innerHTML = res.findings.filter((f) => f.group === el.dataset.group).slice(lo, hi).map(card).join("");
+}
 document.querySelectorAll<SVGElement>(".contrast svg").forEach((s) => {
   s.addEventListener("mousemove", (e) => showTip(e as MouseEvent, "Dot: ratio of the two scores. Bar: 95% confidence interval. Left of the dashed line: the first model is better."));
   s.addEventListener("mouseleave", hideTip);

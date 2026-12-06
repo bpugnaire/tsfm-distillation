@@ -15,10 +15,13 @@ export interface Suite { rows: Row[]; n_windows: number; n_series: number; sourc
 export interface GiftRow { model: string; label: string; role: Role; crps: number; mase: number | null }
 export interface Contrast { suite: string; name: string; ratio: Ratio; source: string }
 export interface Finding { group: "labels" | "scale" | "fresh"; title: string; versus: string; text: string; takeaway: string; contrasts: Contrast[] }
+export interface CurvePoint { key: string; windows: number; fixed: "passes" | "compute"; kd: number[]; gt: number[]; ratio: Ratio }
+export interface DataCurve { n_configs: number; points: CurvePoint[]; trend_per_10x: Ratio; source: string }
 export interface Results {
   suites: Record<string, Suite>;
   gift: { n_configs: number; rank: number; n_models: number; rows: GiftRow[]; small: { n_configs: number; rows: SmallRow[] }; source: string[] };
   findings: Finding[];
+  data_curve: DataCurve;
   splits: { train_end: string; fresh_start: string; releases: Record<string, string> };
   size_score: SizeScore;
   family: Family;
