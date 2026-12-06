@@ -1,0 +1,22 @@
+{
+ "run": "2026-12-06_stage_seeds_gt_10m_s1_gt_10m_s1",
+ "n_params": 866640,
+ "fp32": {
+  "n": 1000,
+  "max_abs_diff": 228.0,
+  "max_rel_diff": 9.748691081767902e-05,
+  "p99_rel_diff": 1.8260959677718347e-06,
+  "finite": true,
+  "monotone": true,
+  "size_mb": 3.622
+ },
+ "int8": {
+  "n": 1000,
+  "max_abs_diff": 3378951.0,
+  "max_rel_diff": 0.5109070539474487,
+  "p99_rel_diff": 0.06523734331130981,
+  "finite": true,
+  "monotone": true,
+  "size_mb": 1.211
+ }
+}

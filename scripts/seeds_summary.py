@@ -86,6 +86,28 @@ def main() -> None:
         lo, hi = np.percentile(bs, [2.5, 97.5])
         out[f"widening_{b}_over_{a}"] = [w, float(lo), float(hi)]
         print(f"widening (KD/GT at {b}) / (KD/GT at {a}) = {w:.3f} [{lo:.3f}, {hi:.3f}]")
+    if (
+        len(fixed) >= 3
+    ):  # trend: slope of log(KD/GT) against log10(windows), configs and seeds resampled
+        x = np.log10([{"300k": 3e5, "1m": 1e6, "3m": 3e6}[f] for f in fixed])
+
+        def slope(c, boot):
+            y = []
+            for f in fixed:
+                d = L[f]
+                if boot:
+                    y.append(boot_gap(d, c))
+                else:
+                    y.append(d["kd"][:, c].mean() - d["gt"][:, c].mean())
+            return np.polyfit(x, y, 1)[0]
+
+        b = slope(slice(None), False)
+        bs = [slope(rng.integers(0, len(cfg), len(cfg)), True) for _ in range(4000)]
+        lo, hi = np.percentile(bs, [2.5, 97.5])
+        out["trend_per_10x_windows"] = [float(np.exp(b)), float(np.exp(lo)), float(np.exp(hi))]
+        print(
+            f"trend: KD/GT x{np.exp(b):.3f} per 10x windows [{np.exp(lo):.3f}, {np.exp(hi):.3f}] (fixed-pass curve)"
+        )
     (ROOT / "results" / "seeds_core_claim.json").write_text(json.dumps(out, indent=1))
 
 

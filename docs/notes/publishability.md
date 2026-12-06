@@ -59,3 +59,9 @@ C2 (teacher size) still has one seed.
 ## Update 2026-12-05: second teacher family
 Toto-2.0-313m-taught students (3 seeds) beat real-future students by 7% [3%, 11%] on the same 1M windows
 (`results/seeds_toto.json`): C1 no longer rests on one teacher family. Remaining for C1: 300k and 10M points with seeds.
+
+## Update 2026-12-06: the data curve is complete
+3 seeds at every point (`results/seeds_core_claim.json`): KD/GT 0.924 (300k), 0.903 (1M), 0.880 (3M) at fixed passes, trend
+x0.952 per 10x windows [0.908, 0.993]; 0.895 at 10M with fixed compute. With the Toto-2.0 replication (0.929, 1M), the core
+claim now has seeds, two teacher families and four data sizes. Remaining reviewer items: protocol section (pre-registration
+of the trend test is retrospective), contamination statement, related work (DistilTS, Synthetic Data Distillation).

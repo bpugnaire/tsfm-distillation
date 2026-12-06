@@ -738,3 +738,13 @@ Distilled 0.620 -> 0.591 -> 0.581 (seed means), real future 0.671 -> 0.655 -> 0.
 **Caveat:** the 300k -> 3M test was added after seeing the per-step results (the natural trend test, but not fixed in
 advance). A cleaner pre-specified test is a slope over log(windows) once the 10M point lands (different compute: report
 apart). **Running:** 10M windows at the 3M compute, 3 seeds per arm (~19 h).
+
+## 2026-12-06 — Data curve complete: 300k, 1M, 3M (fixed passes) + 10M (fixed compute), 3 seeds each
+**Result** (`results/seeds_core_claim.json`, `scripts/seeds_summary.py`; GIFT-Eval short; Timestral-5M labels vs real
+future): KD/GT 300k 0.924 [0.897, 0.951], 1M 0.903 [0.861, 0.942], 3M 0.880 [0.829, 0.926]; 10M (150k steps = the 3M
+compute, data v4) 0.895 [0.848, 0.937]. Trend on the fixed-pass curve: KD/GT x0.952 per 10x windows [0.908, 0.993]
+(slope over log10 windows, configs and seeds resampled; computed after seeing the per-step results).
+Seed means: distilled 0.620 / 0.591 / 0.581 / 0.578; real future 0.671 / 0.655 / 0.661 / 0.646.
+**Learned:** distillation beats the real future at every data size from 300k to 10M windows, by 8-12%; at fixed passes the
+gap grows ~5% per 10x data; at fixed compute it does not close at 10M (both arms are compute-bound there). Also: the power
+supply dropped at 01:37 on 2026-12-06 (charger or outlet), the Mac hibernated on battery at 03:32; no work lost.
