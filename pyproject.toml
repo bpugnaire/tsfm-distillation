@@ -32,7 +32,12 @@ teachers = [
 tracking = ["wandb>=0.18"]
 
 [dependency-groups]
-dev = ["ruff>=0.6", "pytest>=8", "pre-commit>=3.7"]
+dev = [
+    "ruff>=0.6",
+ "pytest>=8",
+ "pre-commit>=3.7",
+ "scikit-learn==1.5.2",
+]
 
 [build-system]
 requires = ["hatchling"]

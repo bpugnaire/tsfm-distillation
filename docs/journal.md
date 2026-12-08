@@ -760,3 +760,20 @@ Also added the second teacher family (`results/seeds_toto.json`): a "Toto-2.0-31
 (0.929 [0.887, 0.968] vs real future) and a row on the teacher-size card, shown as Timestral-5M-taught / Toto-taught
 = 1/1.030 = 0.971 [0.951, 0.990] (inverted so both rows read "5M-taught over larger-teacher-taught"; exact for a
 percentile-bootstrap ratio), with the caveat that Toto's native quantiles stop at 0.1-0.9.
+
+## 2026-12-08 — When does fine-tuning beat the teacher? Per-series analysis and two checks
+**Per series** (`scripts/finetune_taxonomy.py`, `results/finetune_taxonomy.json`; pre-registered arm replay 1y, 7 fresh
+datasets, 402 series): the outcome is set per dataset: fine-tuned beats teacher on 95-100% of series on solar, bikes,
+pedestrians, traffic, Wikipedia; 8% on electricity, 18% on wind. Within datasets, weekly cycle strength (Spearman -0.23
+[-0.31, -0.13]) and week-to-week stability (-0.18) go with bigger gains. Leave-one-dataset-out prediction from six history
+features fails on the two losing datasets (pooled AUC 0.65; depth-2 tree 0.46).
+**Checks** (`scripts/finetune_checks.py`, `results/finetune_checks.json`):
+A. Common share of residual variance (outside-driver proxy): electricity 0.91 (highest, as predicted) but wind 0.65 below
+   solar 0.84 and bikes 0.71, which win: prediction only partly right. The share of variance explained by each series' own
+   hour-of-week profile separates all 7 (winners 0.62-0.79, losers 0.23 and 0.03), computed descriptively (not the
+   pre-registered predictor).
+B. Validation rule (fine-tune if the student beats the teacher on the end of the own history): agrees with the fresh test
+   on 6 of 7; wrong on solar (validation 1.049, test 0.948), plausibly seasonal (validation late summer, test autumn).
+**Learned:** fine-tuning pays where series have strong repeatable series-specific structure, not simply where covariate
+dependence is low (solar: cloud-driven, strong own envelope, wins). Next: pre-register own-profile R2 as the predictor and
+test it on new fresh datasets; a season-aware validation rule.
