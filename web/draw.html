@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>tinycast · demo</title>
+  <meta name="description" content="Draw a time series and a 0.87M-parameter forecaster predicts it live in your browser, with quantile bands." />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <main>
+    <section id="draw">
+      <p class="kicker">Live demo · runs in this tab</p>
+      <h1>Draw a series, get a forecast</h1>
+      <p class="prose">Draw left to right: the student forecasts as you draw, in this tab. Or load a shape to compare with the truth and the teacher.</p>
+      <div class="figure">
+        <div class="toolbar">
+          <select id="preset" aria-label="Load a shape"><option value="">Load a shape…</option></select>
+          <button id="clear" type="button">Clear</button>
+          <button id="undo" type="button">Undo</button>
+          <select id="horizon" aria-label="Forecast length"><option value="long">Forecast to the edge (rolled out)</option><option value="short">64 steps (one pass)</option></select>
+          <span class="grow"></span>
+          <button id="teacher" type="button" aria-pressed="false" disabled title="The teacher cannot run in your browser: its forecasts are precomputed for the preset shapes">Teacher: pick a shape</button>
+        </div>
+        <div class="pad-wrap"><svg id="pad" role="img" aria-label="Drawing area with the forecast"></svg></div>
+        <div class="legend" id="legend"></div>
+        <p class="readout" id="readout"></p>
+      </div>
+    </section>
+
+  </main>
+  <script type="module" src="/src/pages/draw.ts"></script>
+</body>
+</html>

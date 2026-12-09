@@ -38,9 +38,7 @@ const model = (m: string) => ds.models.find((x) => x.model === m)!;
 const resetFocus = () => (focus = has("fine_tuned") ? "fine_tuned" : "student");
 resetFocus();
 
-$("lede").innerHTML = `Every model's own forecast on data published after its release, next to what really happened. For each fresh dataset,
-  ${EX.datasets[0].windows.length} windows drawn at random (one per series, seed 0), not chosen by how any model did. Each line is a median forecast;
-  the band is the 80% interval (quantiles 0.1 to 0.9) of the model you select on the right. A single window is noisy: the leaderboards average thousands.`;
+$("lede").innerHTML = `Every model's forecast on data published after its release, next to what happened. ${EX.datasets[0].windows.length} random windows per dataset.`;
 
 // ---------------------------------------------------------------- controls
 const SHORT: Record<string, string> = { fresh_paris_traffic: "Traffic", fresh_wiki: "Wikipedia", fresh_fr_power: "Electricity", fresh_fr_solar: "Solar", fresh_fr_wind: "Wind", fresh_paris_bike: "Bikes", fresh_mel_ped: "Pedestrians", fresh_fr_river: "Rivers" };
@@ -81,7 +79,7 @@ function modelList(): void {
       return `<label class="${m === focus ? "focus" : ""}" data-m="${m}" title="Click the name to show its 80% band"><input type="checkbox" data-m="${m}" ${on.has(m) ? "checked" : ""} aria-label="Show ${x.label}">${sw}<span class="n">${x.label.replace(", fine-tuned (seed 0)", ", fine-tuned")}</span>${sc}</label>`;
     }).join("");
   }).join("");
-  $("models").innerHTML = `<div class="small muted" style="margin-bottom:8px">Score on this window, relative to seasonal naive: below 1 is better.</div>${rows}`;
+  $("models").innerHTML = `<div class="small muted" style="margin-bottom:8px">Error vs seasonal naive (lower is better)</div>${rows}`;
   $("models").querySelectorAll<HTMLInputElement>("input").forEach((i) => (i.onchange = () => {
     if (i.checked) on.add(i.dataset.m!); else on.delete(i.dataset.m!);
     draw();
@@ -161,8 +159,8 @@ function draw(): void {
   const best = ranked[0];
   $("cap").innerHTML = `On this window: best <b>${best.label.replace(" (seed 0)", "")}</b> (${best.score[w]!.toFixed(2)}); our student ranks ${pos("student")} of ${ranked.length}`
     + (has("fine_tuned") ? `, fine-tuned ${pos("fine_tuned")} of ${ranked.length}` : "")
-    + `. The fine-tuned line is one of its 3 training seeds (seed 0); the leaderboards average the 3. Use ← → to move between windows.`;
-  $("src").textContent = `Forecasts as saved by the benchmark runs: ${ds.source.join(", ")}`;
+    + `. One window is noisy; the leaderboards average thousands.`;
+  $("src").textContent = ds.source[0];
   modelList();
 }
 

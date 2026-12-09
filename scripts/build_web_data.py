@@ -10,6 +10,7 @@ Outputs (web/public/data/):
   results.json  leaderboards (3 test sets + GIFT-Eval), findings (paired comparisons), fine-tuning curves, splits
   code.json     source of the functions the posts show, extracted from the repo
   explore.json  a random sample of fresh-data windows with every model's forecast (0.1 / 0.5 / 0.9 quantiles)
+  race.json     CPU latency of the race page's models (one series, 1 thread, 64 steps) + their fresh-data averages
 """
 
 import importlib
@@ -48,6 +49,7 @@ GT_STUDENT = {"stage": "stage_c_lite", "arm": "gt_mix_m_300k"}
 LABELS = {
     "seasonal_naive": "Seasonal naive", "ets": "ETS", "t0-gamma": "t0-gamma", "chronos-2": "Chronos-2",
     "chronos-2-small": "Chronos-2-small", "chronos-bolt-tiny": "Chronos-Bolt-tiny", "chronos-bolt-mini": "Chronos-Bolt-mini",
+    "chronos-3-tiny": "Chronos-3-tiny", "chronos-3-mini": "Chronos-3-mini", "chronos-3-small": "Chronos-3-small", "chronos-3-base": "Chronos-3-base",
     "ttm-r2": "TTM-R2", "ttm-r2.1-l1": "TTM-R2.1", "student": "Our student", "student-gt": "Same student, real futures only",
 }  # fmt: skip
 
@@ -410,41 +412,40 @@ def findings() -> list[dict]:
     gmin, gmax = min(gains), max(gains)
     F = [
         ("labels", "Teacher forecasts are better labels than the real future", "teacher labels vs real futures, same network, same windows, 3 training seeds each",
-         "Only the training target changes: Timestral-5M's 13 quantiles instead of the one future that happened. Teacher labels win on every seed, at every data size from 300k to 10M windows. It also holds with a second, independent teacher family (Toto-2.0-313m, last row). Seed-to-seed noise is about 3% for real-future students and 1% for distilled ones.",
+         "Only the target changes. Teacher labels win on every seed and data size, and with a second teacher family (last row).",
          "With real inputs, train on the teacher's quantiles, not on the observed values.",
          _seed_pairs() + _toto_pair("toto/real_future", "GIFT-Eval, 1M windows, Toto-2.0-313m as teacher")),
         ("scale", "A smaller teacher teaches at least as well", "student taught by Timestral-5M vs by a larger teacher, same 1M windows, 3 seeds each",
-         "Against Timestral-28M (5× larger), the weakest of our teachers gives a student at least as good, about 1% better, at the edge of significance. Against Toto-2.0-313m (60× larger, another company's model), it gives a clearly better one (second row: caveat: Toto's native quantiles stop at 10–90%, so its students get no tail targets). A 1M-parameter student can only copy what it can represent; a teacher closer to its size wastes less. And the small teacher labels several times faster.",
+         "A small student can only copy what it can represent. (Toto's quantiles stop at 10–90%, so its students get no tail targets.)",
          "Before paying for the biggest teacher, try one closer to your student's size.",
          _teacher_size_pair() + _toto_pair("toto/timestral5m", "GIFT-Eval, vs Toto-2.0-313m (60× larger)", invert=True)),
         ("scale", "More training windows is the biggest lever", "300k windows vs 30k, same student and teacher",
-         "No other change we tested (teacher, loss, student size) moved the score as much.",
+         "No other change we tested moved the score as much.",
          "Spend your compute on labelling more windows before tuning anything else.",
          _study_pair("stage_c_lite", "kd_mix_m_300k", "kd_mix_m_30k")),
         ("scale", "…and it keeps paying off at 1M windows", "1M windows (about 40 datasets) vs 300k",
-         "Same student, labels from Timestral-28M. Gains on all three test sets, largest on the fresh electricity data.",
+         "Labels from Timestral-28M.",
          "If 300k windows helped, try 1M before changing the architecture.",
          _study_pair("stage_c2", "kd_v2_1m", "kd_v2_300k")),
         ("labels", "Random noise as input teaches nothing", "white-noise inputs vs KernelSynth inputs, both labelled by the teacher",
-         "On noise, the teacher answers every input with the same flat forecast, so the student learns one flat forecast. Gaussian-process series (KernelSynth) make the teacher react to trend and seasonality.",
+         "On noise the teacher answers with one flat forecast, so that is all the student learns.",
          "Data-free distillation works only with structured synthetic inputs.",
          _study_pair("stage_a", "kd_noise", "kd_synth")),
         ("labels", "On synthetic inputs, the real future beats the teacher", "teacher labels vs the generator's true future, synthetic inputs only",
-         "When the generator knows the exact continuation, that continuation is a better target on the shapes than the teacher's guess; elsewhere it is a tie.",
+         "When the generator knows the exact continuation, it is the better target.",
          "Distil where the truth is noisy (real data); use the generator's truth where it is exact.",
          _study_pair("stage_a", "kd_synth", "gt_synth")),
         ("fresh", f"Fine-tuned on a year of history, it beats its teacher on {len(vt['win'])} of {len(ft_t)} fresh datasets", "fine-tuned student (replay, 1 year, 3 seeds) vs its teacher Timestral-5M, zero-shot",
-         f"Every target was published after every model's release, and the arm was fixed before the results. Wins on {_and(vt['win'])}"
-         + (f"; losses on {_and(vt['loss'])}" if vt["loss"] else "") + (f"; level on {_and(vt['tie'])}" if vt["tie"] else "") + ".",
-         "Fine-tune where each series has its own repeating profile (a counter's location, a region's solar capacity); not where weather the history cannot reveal drives the future.",
+         f"Wins on {_and(vt['win'])}" + (f"; losses on {_and(vt['loss'])}" if vt["loss"] else "") + (f"; level on {_and(vt['tie'])}" if vt["tie"] else "") + ".",
+         "Fine-tune where series repeat; not where the weather drives them.",
          ft_t),
         ("fresh", "What fine-tuning adds to the untouched student", "fine-tuned (replay, 1 year, 3 seeds) vs the same student zero-shot",
-         f"Gains of {gmin}–{gmax}% on the series with a strong daily or weekly profile ({_and(vz['win'])}), nothing or a small loss where the weather drives the future"
+         f"Gains of {gmin}–{gmax}% where series repeat daily or weekly; none where the weather drives them"
          + (f" ({_and(vz['loss'] + vz['tie'])})" if vz["loss"] + vz["tie"] else "") + ".",
          "Check the zero-shot score on your domain first: fine-tuning a model that is already good there mostly overfits.",
          ft_z),
         ("fresh", "Replaying old windows removes forgetting", "after fine-tuning on a year of fresh pedestrian counts, scored on other data, vs the untouched student (3 seeds)",
-         "Plain fine-tuning makes the student 2.7× worse on the shapes. Replaying distillation windows with their teacher labels in half of each batch keeps it within 2%, at the same score on pedestrians.",
+         "Replay: half of each batch from the distillation windows, with their teacher labels.",
          "When you fine-tune a small foundation model, mix its distillation data back in.",
          _forgetting_pairs()),
     ]  # fmt: skip
@@ -613,6 +614,30 @@ def code_snippets() -> dict:
     return out
 
 
+RACE = ["student-site-onnx-fp32", "timestral-5m", "toto-2.0-22m", "t0-gamma"]
+
+
+def race() -> dict:
+    """The race page replays each model's measured latency on the explorer's windows (none of the others runs in a browser).
+    Setting: one series, 1 thread, 64 steps, Apple M1 Pro CPU (scripts/latency_by_horizon.py, `single`)."""
+    p = ROOT / "results" / "latency_by_horizon.json"
+    d = read(p)
+    fa = family()["average"]
+    avg = {r["label"]: r["rel_wql"] for r in fa["rows"]}  # fresh-data average, all windows
+    return {
+        "latency_ms": {k: d["models"][k]["single"]["64"]["p50_ms"] for k in RACE},
+        "hardware": d["hardware"]["cpu"],
+        "setting": d["settings"]["single"],
+        "fresh_average": {
+            "timestral-5m": avg["Timestral-5M"],
+            "toto-2.0-22m": avg["Toto-2.0-22m"],
+            "t0-gamma": avg["t0-gamma"],
+            "fine_tuned": fa["fine_tuned"]["rel_wql"],
+        },
+        "source": [rel(p), "results/family_compare.json"],
+    }
+
+
 if __name__ == "__main__":
     palette_ts()
     DATA.mkdir(parents=True, exist_ok=True)
@@ -631,6 +656,7 @@ if __name__ == "__main__":
         ("results", results()),
         ("code", code_snippets()),
         ("explore", explorer()),
+        ("race", race()),
     ):
         (DATA / f"{name}.json").write_text(json.dumps(obj, separators=(",", ":")))
         print(f"{name}.json", f"{(DATA / f'{name}.json').stat().st_size / 1e3:.0f} kB")

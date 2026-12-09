@@ -15,7 +15,7 @@
       <h1>A forecaster 6× smaller than its teacher, tested against Mistral, Datadog and The Forecasting Company</h1>
       <p class="lede" id="lede">Loading results…</p>
       <div class="numbers" id="numbers"></div>
-      <p class="hero-links"><a class="btn primary" href="#draw">Try it in your browser</a> <a class="btn" href="results.html">All results</a> <a class="btn" href="https://github.com/bpugnaire/tsfm-distillation">Code</a></p>
+      <p class="hero-links"><a class="btn primary" href="draw.html">Try it in your browser</a> <a class="btn" href="results.html">All results</a> <a class="btn" href="https://github.com/bpugnaire/tsfm-distillation">Code</a></p>
     </section>
 
     <section id="families">
@@ -36,7 +36,7 @@
 
     <section id="gift">
       <p class="kicker">02 · Public benchmark</p>
-      <h2>On GIFT-Eval, the large models stay ahead</h2>
+      <h2>On GIFT-Eval, by forecast horizon</h2>
       <p class="prose" id="terms-lede"></p>
       <div class="figure">
         <svg id="terms" role="img" aria-label="GIFT-Eval score by forecast horizon"></svg>
@@ -44,46 +44,18 @@
       </div>
     </section>
 
-    <section id="draw">
-      <p class="kicker">03 · Live demo</p>
-      <h2>Draw a series, get a forecast</h2>
-      <p class="prose">Draw from left to right. The student forecasts on every move of the pen, in this tab: 64 steps in one pass, and further by feeding its own sampled forecasts back in. Move the pointer back over your drawing to forecast from an earlier point, or load a shape to see the true continuation and the teacher's forecast.</p>
-      <div class="figure">
-        <div class="toolbar">
-          <select id="preset" aria-label="Load a shape"><option value="">Load a shape…</option></select>
-          <button id="clear" type="button">Clear</button>
-          <button id="undo" type="button">Undo</button>
-          <select id="horizon" aria-label="Forecast length"><option value="long">Forecast to the edge (rolled out)</option><option value="short">64 steps (one pass)</option></select>
-          <span class="grow"></span>
-          <button id="teacher" type="button" aria-pressed="false" disabled>Show teacher</button>
-        </div>
-        <div class="pad-wrap"><svg id="pad" role="img" aria-label="Drawing area with the forecast"></svg></div>
-        <div class="legend" id="legend"></div>
-        <p class="readout" id="readout"></p>
-      </div>
-    </section>
-
     <section id="learned">
-      <p class="kicker">04 · Findings</p>
+      <p class="kicker">03 · Findings</p>
       <h2>What we learned</h2>
-      <p class="prose">Each card is a controlled comparison: two models that differ in one thing, scored on the same windows, with a 95% interval from a bootstrap over series or configurations.</p>
       <div class="tiles" id="tiles"></div>
-    </section>
-
-    <section id="shapes">
-      <p class="kicker">05 · Failure modes</p>
-      <h2>Where it works, where it fails</h2>
-      <p class="prose">The two shapes it forecasts best and the two it forecasts worst, out of 20. These forecasts are computed live by the model in this page.</p>
-      <div class="figure"><div class="multiples" id="multiples"></div>
-        <p class="cap">Score: forecast error divided by the error of seasonal naive (repeat the last season), averaged over 10 random draws of each shape. Below 1 beats seasonal naive. Low-noise series that repeat exactly are the hardest to win on: seasonal naive copies the last period almost perfectly.</p></div>
     </section>
 
     <section id="more">
       <p class="kicker">Read more</p>
       <div class="more">
-        <a href="results.html"><b>Results</b><span>Leaderboards on 9 test sets, every controlled comparison, and where the student loses.</span></a>
-        <a href="posts.html"><b>Posts</b><span>How to evaluate, distil, compress and ship a probabilistic forecaster, with the code.</span></a>
-        <a href="cards.html"><b>Study cards</b><span>The hard questions of the topic, each answered with a number measured here.</span></a>
+        <a href="draw.html"><b>Demo</b><span>Draw a series, forecast it live.</span></a>
+        <a href="results.html"><b>Results</b><span>Every comparison, with intervals.</span></a>
+        <a href="posts.html"><b>Posts</b><span>How it was built, with the code.</span></a>
       </div>
     </section>
   </main>

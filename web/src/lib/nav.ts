@@ -1,9 +1,9 @@
 const PAGES = [
-  ["index.html", "Demo"],
+  ["index.html", "Overview"],
+  ["draw.html", "Demo"],
   ["results.html", "Results"],
   ["explore.html", "Forecasts"],
   ["posts.html", "Posts"],
-  ["cards.html", "Study cards"],
 ] as const;
 const REPO = "https://github.com/bpugnaire/tsfm-distillation";
 

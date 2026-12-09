@@ -21,7 +21,7 @@
     --student: #4a93ec; --teacher: #e5703f; --comparator: #22b282; --baseline: #8f8d86; --you: #e05ff0;
     --wash: rgba(74, 147, 236, 0.1); --good: #3cc48b; --bad: #f07a4c;
     --win: #3b82e0; --loss: #d9762c;
-  --co-mistral: #e5703f; --co-datadog: #a080f0; --co-tfc: #2bb8a8; --co-aws: #d4a72c; --co-other: #8f8d86; --co-baseline: #5e5d59;
+  --co-mistral: #e5703f; --co-datadog: #c9a8ff; --co-tfc: #2bb8a8; --co-aws: #d4a72c; --co-other: #8f8d86; --co-baseline: #5e5d59;
     --code-bg: #1e1e1c;
     --hl-kw: #c678dd; --hl-str: #98c379; --hl-num: #d19a66; --hl-fn: #61afef; --hl-com: #7f7d76;
   }
@@ -33,7 +33,7 @@
   --student: #4a93ec; --teacher: #e5703f; --comparator: #22b282; --baseline: #8f8d86; --you: #e05ff0;
   --wash: rgba(74, 147, 236, 0.1); --good: #3cc48b; --bad: #f07a4c;
   --win: #3b82e0; --loss: #d9762c;
-  --co-mistral: #e5703f; --co-datadog: #a080f0; --co-tfc: #2bb8a8; --co-aws: #d4a72c; --co-other: #8f8d86; --co-baseline: #5e5d59;
+  --co-mistral: #e5703f; --co-datadog: #c9a8ff; --co-tfc: #2bb8a8; --co-aws: #d4a72c; --co-other: #8f8d86; --co-baseline: #5e5d59;
   --code-bg: #1e1e1c;
   --hl-kw: #c678dd; --hl-str: #98c379; --hl-num: #d19a66; --hl-fn: #61afef; --hl-com: #7f7d76;
 }

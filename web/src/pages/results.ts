@@ -11,7 +11,6 @@ const S = res.suites;
 const F = res.family;
 const A = F.average;
 const fresh = (suite: string) => F.datasets.find((d) => d.suite === suite)!;
-const avgRow = (m: string) => A.rows.find((r) => r.model === m)!;
 
 // ---------------------------------------------------------------- companies: one colour each, on every chart of this page
 type Co = "ours" | "mistral" | "datadog" | "tfc" | "aws" | "other" | "baseline";
@@ -29,27 +28,22 @@ const coColor = (c: Co) => cssVar(c === "ours" ? "--student" : `--co-${c}`);
 
 // ---------------------------------------------------------------- intro
 const pct = (r: number) => `${Math.round(Math.abs(1 - r) * 100)}%`;
-$("lede").innerHTML = `A 0.87M-parameter student distilled from Timestral-5M (Mistral AI), compared with Timestral, Toto 2.0 (Datadog), t0 (The Forecasting Company)
-  and Chronos (AWS) on ${F.datasets.length} fresh datasets published after every model's release, and on public benchmarks. Averaged over them, the untouched student
-  scores <b>${A.student.rel_wql.toFixed(3)}</b> and, fine-tuned on a year of each dataset's history, <b>${A.fine_tuned.rel_wql.toFixed(3)}</b>:
-  Timestral-5M ${avgRow("timestral-5m").rel_wql.toFixed(3)}, Toto-2.0-4m ${avgRow("toto-2.0-4m").rel_wql.toFixed(3)}, t0-gamma ${avgRow("t0-gamma").rel_wql.toFixed(3)} (lower is better).`;
-$("howto").innerHTML = `<b>Score</b>: weighted quantile loss (an approximation of CRPS) of each forecast window,
-  divided by that of seasonal naive (repeat the last day) on the same window, then a geometric mean over windows. 0.70 means 30% less error than repeating the last day.
-  <b>Intervals</b>: 95%, from a bootstrap that resamples whole series. <b>Comparisons</b> in the findings are paired: the ratio of two models' scores on the same windows; one counts only if its interval excludes 1.`;
+$("lede").innerHTML = `Every comparison, with 95% intervals. Lower scores are better.`;
+$("howto").innerHTML = `<b>Score</b>: forecast error relative to seasonal naive (0.70 = 30% less error). <b>Intervals</b>: 95%, bootstrap over series. A comparison counts only if its interval excludes 1.`;
 
 // ---------------------------------------------------------------- leaderboards: shared tabs, scatter + table
 interface BRow { label: string; co: Co; v: number; ci: [number, number] | null; n: number; ours?: "zs" | "ft"; hollow?: boolean; note?: string }
 const FRESH_SUITES = ["fresh_paris_traffic", "fresh_wiki", "fresh_fr_power", "fresh_fr_solar", "fresh_fr_wind", "fresh_paris_bike", "fresh_mel_ped", "fresh_fr_river"];
 const SHORT: Record<string, string> = { fresh_paris_traffic: "Traffic", fresh_wiki: "Wikipedia", fresh_fr_power: "Electricity", fresh_fr_solar: "Solar", fresh_fr_wind: "Wind", fresh_paris_bike: "Bikes", fresh_mel_ped: "Pedestrians", fresh_fr_river: "Rivers" };
 const NOTE: Record<string, string> = {
-  fresh_paris_traffic: "Paris road traffic, vehicles per hour on 120 permanent sensors drawn at random (Ville de Paris open data). Daily and weekly patterns; the test period includes the 1 and 11 November holidays.",
-  fresh_wiki: "Wikipedia hourly page views (human traffic) of 30 language editions, desktop and mobile web (Wikimedia, CC0). Daily and weekly rhythms peaking at each language's local hours, plus news spikes. Older daily page views of single articles are in our training data, so the domain is not new to the student.",
-  fresh_fr_power: "RTE éCO2mix: French national and regional electricity demand, hourly.",
-  fresh_fr_solar: "RTE éCO2mix: regional solar production, hourly.",
-  fresh_fr_wind: "RTE éCO2mix: regional wind production, hourly.",
-  fresh_paris_bike: "Paris bike counters, hourly (Ville de Paris open data).",
-  fresh_mel_ped: "City of Melbourne pedestrian counting sensors, hourly.",
-  fresh_fr_river: "French river flow, Hub'Eau real-time archive, hourly. The archive has no history before the test period, so no fine-tuning: zero-shot only.",
+  fresh_paris_traffic: "Paris road traffic, 120 sensors (Ville de Paris).",
+  fresh_wiki: "Wikipedia hourly page views, 30 languages (Wikimedia).",
+  fresh_fr_power: "French electricity demand (RTE éCO2mix).",
+  fresh_fr_solar: "French regional solar production (RTE éCO2mix).",
+  fresh_fr_wind: "French regional wind production (RTE éCO2mix).",
+  fresh_paris_bike: "Paris bike counters (Ville de Paris).",
+  fresh_mel_ped: "Melbourne pedestrian counts.",
+  fresh_fr_river: "French river flow (Hub'Eau); no history, so zero-shot only.",
 };
 const g = res.gift, gt = res.gift_terms, SZ = res.size_score;
 const TABS: [string, string][] = [["fresh_all", "All fresh"], ...FRESH_SUITES.map((s) => [s, SHORT[s]] as [string, string]), ["shapes", "Synthetic shapes"], ["multidomain_test", "Public data"], ["gift", "GIFT-Eval"]];
@@ -85,11 +79,11 @@ function rowsFor(tab: string): BRow[] {
   return S[tab].rows.map((r) => ({ label: r.label, co: r.model === "student" ? "ours" : company(r.label), v: r.rel_wql, ci: r.ci, n: r.n_params, ours: r.model === "student" ? "zs" : undefined } as BRow));
 }
 function noteFor(tab: string): string {
-  if (tab === "fresh_all") return `The fresh datasets, each weighing the same: geometric mean of the per-dataset scores. ${F.datasets.reduce((s, d) => s + d.n_windows, 0).toLocaleString("en")} windows of ${F.datasets.reduce((s, d) => s + d.n_series, 0)} series. The fine-tuned student counts its zero-shot score on rivers, where there is no history to fine-tune on.`;
-  if (FRESH_SUITES.includes(tab)) { const d = fresh(tab); return `${NOTE[tab]} Targets start on or after ${d.target_start}. ${d.n_windows.toLocaleString("en")} windows, ${d.n_series} series.`; }
-  if (tab === "shapes") return `20 canonical shapes (seasonality, trends, level shifts, spikes, gaps…) × 10 random draws. ${S.shapes.n_windows} windows. Half our training inputs come from similar generators.`;
-  if (tab === "multidomain_test") return `Held-out windows of public datasets (energy, traffic, weather, sales…). The foundation models may have seen these series in pretraining. ${S.multidomain_test.n_windows} windows.`;
-  return `The public GIFT-Eval benchmark, ${gt.n_configs.short} short-term configurations, leaderboard rule (CRPS divided by seasonal naive's, geometric mean over configurations). Other models' scores are from their own leaderboard submissions, each with its own history length; "512 history" rows are our re-runs with the history our student reads. The foundation models may have seen these datasets in pretraining.`;
+  if (tab === "fresh_all") return `Each fresh dataset weighs the same. ${F.datasets.reduce((s, d) => s + d.n_windows, 0).toLocaleString("en")} windows, ${F.datasets.reduce((s, d) => s + d.n_series, 0)} series.`;
+  if (FRESH_SUITES.includes(tab)) { const d = fresh(tab); return `${NOTE[tab]} From ${d.target_start} · ${d.n_windows.toLocaleString("en")} windows, ${d.n_series} series.`; }
+  if (tab === "shapes") return `20 synthetic shapes × 10 draws.`;
+  if (tab === "multidomain_test") return `Held-out windows of public datasets; the models may have seen them.`;
+  return `${gt.n_configs.short} short-term configurations, leaderboard rule; other models' own submissions. The models may have seen this data.`;
 }
 function sourceFor(tab: string): string[] {
   if (tab === "fresh_all") return [F.source];
@@ -202,10 +196,8 @@ board();
   const short = (s: string) => SHORT[s] ?? s;
   const lc = (s: string) => (s === "Wikipedia" ? s : s.toLowerCase());
   const st = Hs.map(([s, h]) => [s, h.models[HM[0][0]].full_over["64"]] as [string, Ratio]).sort((a, b) => a[1][0] - b[1][0]);
-  $("hist-lede").innerHTML = `We forecast the same fresh windows again, giving each model only the last 64 steps (2.7 days) or 192 steps (8 days) of history instead of 512 (21 days).
-    Where daily and weekly patterns drive the series, the long history matters a lot: going from 64 to 512 steps cuts our student's error by
-    ${st.slice(0, 2).map(([s, r]) => `${pct(r[0])} on ${lc(short(s))}`).join(" and ")}. Where the weather drives it, much less:
-    ${st.slice(-2).map(([s, r]) => `${pct(r[0])} ${r[0] < 1 ? "less" : "more"} on ${lc(short(s))}`).join(", ")}.`;
+  $("hist-lede").innerHTML = `The same windows with only 64 or 192 steps of history instead of 512. The long history cuts our student's error by
+    ${st.slice(0, 2).map(([s, r]) => `${pct(r[0])} on ${lc(short(s))}`).join(" and ")}, but only ${st.slice(-2).map(([s, r]) => `${pct(r[0])} on ${lc(short(s))}`).join(" and ")}.`;
   function seg(): void {
     $("hist-model").innerHTML = HM.map(([k, l]) => `<button type="button" data-k="${k}" aria-pressed="${k === hm}">${l}</button>`).join("");
     $("hist-model").querySelectorAll<HTMLButtonElement>("button").forEach((b) => (b.onclick = () => { hm = b.dataset.k!; seg(); draw(); }));
@@ -247,17 +239,13 @@ board();
   }
   seg();
   draw();
-  $("hist-cap").innerHTML = `Each line: one fresh dataset. Height: the model's error with that history, divided by its error with 512 steps, on the same windows (×2 = twice the error). Blue: the two datasets
-    added for this test (traffic, page views). Hover a line for scores and paired 95% intervals. Only the history changes: same model, same windows, same 64-step forecast. Source: <code>results/history_ablation.json</code>.`;
+  $("hist-cap").innerHTML = `Error relative to the same model with 512 steps (×2 = twice the error). Source: <code>results/history_ablation.json</code>.`;
 }
 
 // ---------------------------------------------------------------- against other small models (GIFT-Eval), as size against score
 {
   const sm = g.small, ours = sm.rows.find((r) => r.ours_over_theirs === null)!;
-  const raws512 = sm.rows.find((r) => r.model === "raws-tinycast@hist512")!.ours_over_theirs!;
-  $("small-lede").innerHTML = `GIFT-Eval short-term, ${sm.n_configs} public test configurations from many domains, scored as on its leaderboard.
-    Every model here has under 15M parameters. Ours scores ${ours.crps_rel.toFixed(3)}: level with raws-labs/tinycast, which is 6× smaller,
-    and ${pct(raws512[0])} better than it when both read the same 512 steps of history. Clearly ahead of it: ${sm.rows.filter((r) => r.ours_over_theirs && r.ours_over_theirs[1] > 1 && !r.label.includes("512")).map((r) => r.label).join(", ")}.`;
+  $("small-lede").innerHTML = `Models under 15M parameters, ${sm.n_configs} short-term configurations. Ours: <b>${ours.crps_rel.toFixed(3)}</b>, level with raws-labs/tinycast (6× smaller).`;
   const verdict = (q: Ratio | null) => {
     if (!q) return "";
     const tie = q[1] <= 1 && q[2] >= 1;
@@ -278,21 +266,16 @@ board();
     return q ? `<br>ours / theirs: ${q[0].toFixed(3)} [${q[1].toFixed(3)}, ${q[2].toFixed(3)}]<br>ours better on ${r.ours_better_on} of ${sm.n_configs} configs` : "";
   }, 0.8);
   const offSmall = rows.filter((r) => r.v > 0.8);
-  $("small-cap").innerHTML = `"Ours better / worse": ratio of the two scores config by config, with a 95% bootstrap interval over the ${sm.n_configs} configurations; "tie" when the interval contains 1.
-    Hollow points: our own re-runs with 512 steps of history, like our student; the others are the authors' leaderboard submissions with their own history length.
-    TTM-R2 outputs point forecasts only, which this probabilistic score penalises.${offSmall.length ? ` Not drawn (off the scale): ${offSmall.map((r) => `${r.label} (${r.v.toFixed(2)})`).join(", ")}.` : ""} Source: <code>results/gift_eval/small_models.json</code>.`;
+  $("small-cap").innerHTML = `Hollow: our re-runs with 512 steps of history. "Better / worse": paired over configurations; "tie" if the interval contains 1.${offSmall.length ? ` Off the scale: ${offSmall.map((r) => `${r.label} (${r.v.toFixed(2)})`).join(", ")}.` : ""} Source: <code>results/gift_eval/small_models.json</code>.`;
 }
 
 // ---------------------------------------------------------------- findings: the core claim as the data grows (3 seeds per arm and size)
 {
-  const C = res.data_curve, P = C.points, tr = C.trend_per_10x;
+  const C = res.data_curve, P = C.points;
   const mean = (v: number[]) => v.reduce((a, b) => a + b, 0) / v.length;
   const wl = (n: number) => (n >= 1e6 ? `${n / 1e6}M` : `${n / 1e3}k`);
   const fp = P.filter((p) => p.fixed === "passes"), fc = P.find((p) => p.fixed === "compute");
-  $("curve-lede").innerHTML = `Same comparison, repeated at four data sizes with 3 seeds per arm. Teacher labels stay ahead at every size, with an error lower by
-    ${P.map((p) => `${pct(p.ratio[0])} at ${wl(p.windows)}`).join(", ")}. With the number of passes over the data fixed (300k to 3M), the gap
-    grows by about ${pct(tr[0])} per 10× more windows (95% interval ${pct(tr[2])} to ${pct(tr[1])}): on that curve the real-future students level off after 1M, while the distilled ones keep improving.
-    ${fc ? `At 10M windows, trained for the same compute as 3M, the gap does not close.` : ""}`;
+  $("curve-lede").innerHTML = `Teacher labels stay ahead at every data size: ${P.map((p) => `${pct(p.ratio[0])} less error at ${wl(p.windows)}`).join(", ")}.`;
   const W = 960, H = 400, m = { l: 64, r: 170, t: 20, b: 48 };
   const x = scaleLog().domain([2.2e5, 1.35e7]).range([m.l, W - m.r]);
   const all = P.flatMap((p) => [...p.kd, ...p.gt]);
@@ -322,9 +305,7 @@ board();
       .on("mousemove", (e: MouseEvent) => showTip(e, `<b>${wl(p.windows)} windows</b>${p.fixed === "compute" ? " (same compute as 3M)" : ""}<br>teacher labels: ${p.kd.map((v) => v.toFixed(3)).join(" / ")}<br>real future: ${p.gt.map((v) => v.toFixed(3)).join(" / ")}<br>ratio ${p.ratio[0].toFixed(3)} [${p.ratio[1].toFixed(3)}, ${p.ratio[2].toFixed(3)}]`))
       .on("mouseleave", hideTip);
   }
-  $("curve-cap").innerHTML = `Large dots: mean of 3 training seeds; small dots: each seed. Same network, same windows at each size; only the label changes (Timestral-5M's quantiles vs the observed future).
-    GIFT-Eval short-term, ${C.n_configs} configurations, scored as on its leaderboard. 300k to 3M: same number of passes over the data. *10M (dashed): same training compute as 3M,
-    so fewer passes, and a newer data mix. Ratios are paired over configurations, with a bootstrap that also resamples seeds. The trend test was chosen after seeing the per-size results. Hover a size for the numbers. Source: <code>${C.source}</code>.`;
+  $("curve-cap").innerHTML = `Dots: each of 3 seeds and their mean. *10M: same compute as 3M, so fewer passes. Source: <code>${C.source}</code>.`;
 }
 
 // ---------------------------------------------------------------- findings, with section toggles
@@ -342,12 +323,12 @@ function secToggle(): void {
 secToggle();
 
 $("steps").innerHTML = [
-  ["Inputs", "3M windows of 512 steps: half Gaussian-process synthetic series (KernelSynth), half from about 40 public datasets, filtered series by series against GIFT-Eval."],
-  ["Labels", "Timestral-5M (Mistral AI) forecasts every window once; its quantiles are cached in float16. The real future is never used: the student only sees the teacher's answer."],
-  ["Loss", "Expected pinball loss of the student's 13 quantiles under the teacher's forecast distribution: each teacher quantile acts as a weighted pseudo-observation."],
-  ["Student", "Patch transformer, 4 layers, width 128, 4 heads, 16-step patches; 4 query tokens decode 64 steps as 4 blocks of 16, and the quantiles cannot cross. 0.87M parameters, 150k steps at batch 256 on a laptop."],
-  ["Fine-tuning", "Optional, per dataset: 1 year of the dataset's own history, 1,500 steps at a lower learning rate, with half of every batch replayed from the distillation windows and their teacher labels so it does not forget."],
-  ["Shipping", "ONNX export with the scaler inside, so the browser sends raw values and gets raw quantiles back; an int8 version is 3× smaller to download."],
+  ["Inputs", "3M windows: half synthetic, half from ~40 public datasets."],
+  ["Labels", "Timestral-5M's 13 quantiles; the real future is never used."],
+  ["Loss", "Pinball loss against the teacher's quantiles."],
+  ["Student", "4-layer patch transformer, 0.87M parameters, trained on a laptop."],
+  ["Fine-tuning", "Optional: one year of history, half of each batch replayed."],
+  ["Shipping", "ONNX with the scaler inside; int8 is 3× smaller."],
 ].map(([t, x]) => `<li><b>${t}</b><span>${x}</span></li>`).join("");
 
 function needle(r: Ratio): string {
@@ -384,9 +365,8 @@ document.querySelectorAll<SVGElement>(".contrast svg").forEach((s) => {
 // ---------------------------------------------------------------- method
 const rel = Object.entries(res.splits.releases).map(([k, v]) => `${k} ${v}`).join(", ");
 $("method").innerHTML = [
-  `<b>No test leakage</b>: checkpoints are selected on a validation split, never on a test set. Fresh test targets start on or after ${res.splits.fresh_start} (rivers: later), after the model releases (${rel}); a unit test enforces the cut-off.`,
-  `<b>Seeds</b>: the core claims (teacher labels vs real future, teacher size) and every fine-tuning run use 3 training seeds; the other students one. Single-seed intervals cover the choice of test windows, not training randomness (about 1% for distilled students, 3% for real-future ones): treat differences of 1–3% with care.`,
-  `<b>Which student we publish</b>: the one with the best GIFT-Eval score among students under 1M parameters. GIFT-Eval is a test set, so its lead over our other students there is a selected number; the fresh datasets are not affected.`,
-  `<b>Public data and GIFT-Eval</b> may overlap with what the foundation models saw in pretraining. Our student's validation split contains earlier windows of 4 GIFT-Eval datasets (used for checkpoint selection only).`,
-  `<b>Synthetic shapes and public data</b>: our student's score there comes from the study run that trained it (PyTorch); on the fresh datasets it is the shipped ONNX model.`,
+  `<b>No leakage</b>: checkpoints chosen on validation data; fresh targets start after every model's release (${res.splits.fresh_start}; ${rel}).`,
+  `<b>Seeds</b>: 3 for the core claims and fine-tuning, 1 elsewhere: treat 1–3% differences with care.`,
+  `<b>Selection</b>: the published student has the best GIFT-Eval score of ours under 1M parameters; fresh data is unaffected.`,
+  `<b>Public data and GIFT-Eval</b> may overlap with the models' pretraining data.`,
 ].map((s) => `<li>${s}</li>`).join("");

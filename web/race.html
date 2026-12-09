@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>tinycast · the race</title>
+  <meta name="description" content="Our 0.87M-parameter student against Timestral-5M, Toto-2.0-22m and t0-gamma: the same fresh-data forecasts, replayed at each model's measured speed, with a live error score." />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/src/style.css" />
+  <style>
+    .race-wrap { max-width: 760px; margin: 0 auto; }
+    #stage { display: block; width: 100%; height: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+    #stage text { font-family: var(--font); }
+    .race-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 14px 0; }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="kicker">Fresh data · speed and error</p>
+    <h1>The race</h1>
+    <p class="lede" id="lede"></p>
+    <div class="race-wrap">
+      <div class="race-bar">
+        <div class="seg" id="mode" role="group" aria-label="View"></div>
+        <button type="button" id="replay">Replay</button>
+      </div>
+      <svg id="stage" role="img" aria-label="Four models forecasting the same fresh-data windows, at their measured speeds, with a running error score"></svg>
+      <p class="cap" id="cap"></p>
+    </div>
+  </main>
+  <script type="module" src="/src/pages/race.ts"></script>
+</body>
+</html>

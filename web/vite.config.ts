@@ -9,10 +9,12 @@ export default defineConfig({
     rollupOptions: {
       input: {
         home: page("index.html"),
+        draw: page("draw.html"),
         results: page("results.html"),
         explore: page("explore.html"),
+        race: page("race.html"),
         posts: page("posts.html"),
-        cards: page("cards.html"),
+        // cards: page("cards.html"),  // hidden from the site 2026-12-08 (owner); sources kept
         evaluation: page("post-evaluation.html"),
         data: page("post-data.html"),
         student: page("post-student.html"),
