@@ -61,9 +61,10 @@ def download(refresh: bool = False) -> None:
 
 
 def series_arrays() -> dict[str, tuple[pd.DatetimeIndex, np.ndarray]]:
-    d = pd.concat([pd.read_parquet(f) for f in sorted(RAW_DIR.glob("*.parquet"))]).dropna(
-        subset=["q"]
-    )
+    files = sorted(RAW_DIR.glob("*.parquet"))
+    if not files:  # same signal as the other sources when the raw data is not downloaded (CI)
+        raise FileNotFoundError(f"no Paris traffic parquet files in {RAW_DIR}")
+    d = pd.concat([pd.read_parquet(f) for f in files]).dropna(subset=["q"])
     d["t"] = pd.to_datetime(d["t_1h"], utc=True).dt.floor("h")
     d = d.groupby(["iu_ac", "t"], as_index=False)["q"].mean()
     grid = pd.date_range(d["t"].min(), d["t"].max(), freq="h", tz="UTC")
