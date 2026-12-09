@@ -4,8 +4,10 @@
 latency, provenance) per suite. `forecast()` finds the file whose saved contexts equal the requested ones, so a
 forecast can never be scored against windows it was not made for.
 
-Point forecasts are scored as a degenerate distribution: all 13 quantiles = the point. Then WQL reduces to a
-scaled absolute error, which is how GIFT-Eval scores point-only models too. Recorded in `fallbacks`, never silent.
+Point forecasts (`point`, shape (N, H)) are scored as a degenerate distribution: all 13 quantiles = the point. Then WQL
+reduces to a scaled absolute error, which is how GIFT-Eval scores point-only models too. Recorded in `fallbacks`, never
+silent. Probabilistic models (2026-12-09, Chronos-3) save `quantiles` (N, 13, H) at QUANTILE_LEVELS instead; the meta json
+then lists `native_levels`.
 """
 
 from __future__ import annotations
@@ -33,9 +35,14 @@ class PrecomputedForecaster:
         self.n_params = int(meta["n_params"])
         self.size_mb = round(4 * self.n_params / 1e6, 3)  # fp32 weights
         self.meta = meta
-        self.fallbacks = [
-            "point forecast scored as a degenerate distribution (all quantiles = the point)"
-        ]
+        self.probabilistic = "native_levels" in meta
+        if self.probabilistic:
+            self.native_levels = tuple(meta["native_levels"])
+            self.fallbacks = []
+        else:
+            self.fallbacks = [
+                "point forecast scored as a degenerate distribution (all quantiles = the point)"
+            ]
         self._lat: dict | None = None
 
     def forecast(self, context, horizon, past_covariates=None, future_covariates=None):
@@ -49,8 +56,11 @@ class PrecomputedForecaster:
             ok = np.isfinite(c)
             if same_nan and np.allclose(c[ok], x[ok], rtol=1e-4, atol=1e-4):
                 self._lat = json.loads(f.with_suffix(".json").read_text()).get("latency")
-                p = d["point"][:, :horizon]
-                q = np.repeat(p[:, None, :], len(QUANTILE_LEVELS), axis=1)
+                if "quantiles" in d.files:
+                    q = d["quantiles"][:, :, :horizon]
+                else:
+                    p = d["point"][:, :horizon]
+                    q = np.repeat(p[:, None, :], len(QUANTILE_LEVELS), axis=1)
                 return check_output(q, len(x), horizon, self.name)
         raise ValueError(
             f"{self.name}: no precomputed forecasts for these {len(x)} contexts in {self.dir}"

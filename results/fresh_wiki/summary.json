@@ -3,6 +3,84 @@
  "baseline": "seasonal_naive",
  "rows": [
   {
+   "model": "chronos-3-base",
+   "kind": "precomputed",
+   "n_params": 473358766,
+   "size_mb": 1893.435,
+   "native_levels": [
+    0.01,
+    0.05,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    0.95,
+    0.99
+   ],
+   "rel_wql": 0.4319380517240632,
+   "rel_wql_ci": [
+    0.4023936308935559,
+    0.46710366302592615
+   ],
+   "rel_mase": 0.45124532246133836,
+   "rel_mase_ci": [
+    0.4227442538455083,
+    0.48480822003819674
+   ],
+   "mean_wql": 0.07763566666666666,
+   "mean_cov80": 0.8712713510638297,
+   "mean_cov98": 0.9957060886524822,
+   "tails_extrapolated": false,
+   "latency_ms_t1_b1": 557.9558330064174,
+   "latency_ms_t8_b32": null,
+   "n_windows": 2820,
+   "n_clusters": 60
+  },
+  {
+   "model": "chronos-3-small",
+   "kind": "precomputed",
+   "n_params": 155645134,
+   "size_mb": 622.581,
+   "native_levels": [
+    0.01,
+    0.05,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    0.95,
+    0.99
+   ],
+   "rel_wql": 0.43933363923994484,
+   "rel_wql_ci": [
+    0.41035934010767405,
+    0.4735004847381712
+   ],
+   "rel_mase": 0.4561720987202732,
+   "rel_mase_ci": [
+    0.42780178883321,
+    0.48943416514161575
+   ],
+   "mean_wql": 0.07860490070921985,
+   "mean_cov80": 0.878773659574468,
+   "mean_cov98": 0.9959443262411348,
+   "tails_extrapolated": false,
+   "latency_ms_t1_b1": 183.79772899788804,
+   "latency_ms_t8_b32": null,
+   "n_windows": 2820,
+   "n_clusters": 60
+  },
+  {
    "model": "t0-gamma",
    "kind": "t0",
    "n_params": 255614272,
@@ -72,6 +150,45 @@
    "mean_cov98": 0.9640631914893617,
    "tails_extrapolated": true,
    "latency_ms_t1_b1": null,
+   "latency_ms_t8_b32": null,
+   "n_windows": 2820,
+   "n_clusters": 60
+  },
+  {
+   "model": "chronos-3-mini",
+   "kind": "precomputed",
+   "n_params": 46430990,
+   "size_mb": 185.724,
+   "native_levels": [
+    0.01,
+    0.05,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    0.95,
+    0.99
+   ],
+   "rel_wql": 0.45669415210405373,
+   "rel_wql_ci": [
+    0.42698430585576297,
+    0.49198789898252704
+   ],
+   "rel_mase": 0.47397652323203726,
+   "rel_mase_ci": [
+    0.4443089190484793,
+    0.5081334959487014
+   ],
+   "mean_wql": 0.08090940070921986,
+   "mean_cov80": 0.8814111524822694,
+   "mean_cov98": 0.9960385177304966,
+   "tails_extrapolated": false,
+   "latency_ms_t1_b1": 69.17116648401134,
    "latency_ms_t8_b32": null,
    "n_windows": 2820,
    "n_clusters": 60
@@ -150,6 +267,45 @@
    "mean_cov98": 0.9689500354609929,
    "tails_extrapolated": false,
    "latency_ms_t1_b1": null,
+   "latency_ms_t8_b32": null,
+   "n_windows": 2820,
+   "n_clusters": 60
+  },
+  {
+   "model": "chronos-3-tiny",
+   "kind": "precomputed",
+   "n_params": 24742254,
+   "size_mb": 98.969,
+   "native_levels": [
+    0.01,
+    0.05,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    0.95,
+    0.99
+   ],
+   "rel_wql": 0.487957933165195,
+   "rel_wql_ci": [
+    0.4576791383120521,
+    0.5229488338949162
+   ],
+   "rel_mase": 0.5024059839262218,
+   "rel_mase_ci": [
+    0.47351386672597395,
+    0.5354123519392446
+   ],
+   "mean_wql": 0.08477621985815603,
+   "mean_cov80": 0.8877331843971631,
+   "mean_cov98": 0.9961991843971632,
+   "tails_extrapolated": false,
+   "latency_ms_t1_b1": 34.7236244706437,
    "latency_ms_t8_b32": null,
    "n_windows": 2820,
    "n_clusters": 60
@@ -568,5 +724,5 @@
    "n_clusters": 60
   }
  ],
- "git_sha": "943bc0ccafe045ca3ef88f0e44a329363075838f-dirty"
+ "git_sha": "796278972ae6054d3f091736c5a24e52bbda90df-dirty"
 }

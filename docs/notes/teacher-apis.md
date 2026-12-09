@@ -60,3 +60,21 @@ All installed together in one Python 3.12 env (`uv sync --extra teachers`).
   honours `past_observed_mask`; NaN inputs propagate, so we interpolate gaps and pass the mask.
 - Scored as a degenerate distribution (all quantiles = the point), recorded in `fallbacks`. Sanity: clean 24-period sine,
   MAE 0.19 for amplitude 10.
+
+## Chronos-3 (comparator, 2026-12-09)
+- Package `chronos-forecasting==3.0.0` (PyPI), installed in its own env `.venv-chronos3` (the main env keeps 2.3.2 for
+  Chronos-2 / Chronos-Bolt and the Stage F fine-tuning). Class `chronos.Chronos3Pipeline`, `from_pretrained(repo,
+  device_map="cpu")`; CPU loads in float32. Weights Apache-2.0 (model cards amazon/chronos-3-{tiny,mini,small,base,large}).
+- Sizes counted from the loaded weights: tiny 24.7M, mini 46.4M, small 155.6M, base 473.4M (large ~2B not run: too slow
+  on CPU for all suites).
+- `predict_quantiles(inputs, prediction_length, quantile_levels, cross_learning=..., batch_size=...)` returns
+  (quantiles, mean) lists; inputs: list of 1-d arrays (different lengths allowed, left-padded; NaN = missing).
+  Native quantile grid: 103 levels (0.001 ... 0.999) containing all 13 of ours -> no interpolation.
+- Defaults that matter: `cross_learning=True` shares information across the series of a batch -> we pass False (one
+  series at a time, like every other model). `nan_context_fallback="zero"` forecasts zeros for an all-missing history ->
+  counted per suite (`empty_context_rows` in each json). Inference tricks on by default and kept "as released":
+  `symmetric_averaging`, `context_upsampling`, `clip_nonnegative`, `snap_integers`; `trend_differencing` off.
+- Text conditioning (`predict_df` with notes) and covariates exist; not used (univariate protocol).
+- Released 2026-12-04/05, AFTER splits.fresh_start (2026-10-15): it may have been trained on data covering our fresh test
+  periods. Not added to `model_releases` in configs/data/splits.yaml (tests/test_leakage.py would rightly fail); its
+  fresh-suite scores are flagged in every table. A leakage-free comparison needs targets after 2026-12-05.

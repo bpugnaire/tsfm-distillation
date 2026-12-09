@@ -10,5 +10,7 @@ model_releases:
   toto-2.0: "2026-04-14"
   t0-gamma: "2026-10-12"
   timestral: "2026-10-14"
+# Comparators released AFTER fresh_start are deliberately NOT listed above (the leakage test would fail): their scores on
+# fresh_* suites are flagged. chronos-3: 2026-12-04 (docs/notes/teacher-apis.md).
 # training seeds for synthetic/shape data must be < this; gallery seeds are >= it
 gallery_seed_offset: 1000000

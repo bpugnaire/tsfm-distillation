@@ -30,3 +30,9 @@ models:
   - {kind: student_onnx, name: student-toto-onnx-int8, checkpoint: web/public/models/c3_kd_toto_1m.int8.onnx}
   - {kind: student_onnx, name: student-site-onnx-fp32, checkpoint: web/public/models/c1x_kd5m_3m.fp32.onnx}  # site model since 2026-11-22 (C15 kd5m_3m)
   - {kind: student_onnx, name: student-site-onnx-int8, checkpoint: web/public/models/c1x_kd5m_3m.int8.onnx}
+  # Chronos-3 (Amazon, Apache-2.0, released 2026-12-04/05: AFTER fresh_start, may have seen fresh test periods): comparator,
+  # forecasts made in .venv-chronos3 by scripts/chronos3_forecast.py (512-step history, cross_learning off)
+  - {kind: precomputed, name: chronos-3-tiny, checkpoint: results/external/chronos3/chronos-3-tiny}
+  - {kind: precomputed, name: chronos-3-mini, checkpoint: results/external/chronos3/chronos-3-mini}
+  - {kind: precomputed, name: chronos-3-small, checkpoint: results/external/chronos3/chronos-3-small}
+  - {kind: precomputed, name: chronos-3-base, checkpoint: results/external/chronos3/chronos-3-base}

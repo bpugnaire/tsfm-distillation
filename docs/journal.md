@@ -777,3 +777,81 @@ B. Validation rule (fine-tune if the student beats the teacher on the end of the
 **Learned:** fine-tuning pays where series have strong repeatable series-specific structure, not simply where covariate
 dependence is low (solar: cloud-driven, strong own envelope, wins). Next: pre-register own-profile R2 as the predictor and
 test it on new fresh datasets; a season-aware validation rule.
+
+## 2026-12-08 — Race page (web/race.html) and GIFs for the launch post; teacher button fix
+**Did:** a "race" page, 2x2 squares (our fine-tuned student, Timestral-5M, Toto-2.0-4m, t0-gamma), two views:
+"All windows, real time" (the explorer's 95 random fresh windows, each model's forecasts revealed at its measured
+single-thread CPU latency, results/latency_by_horizon.json) and "Close-up, slowed down" (3 windows drawn large, 40x
+slower). A live error (rel. WQL vs seasonal naive, geometric mean over the windows done) updates as forecasts land;
+the close-up also shows each model's all-fresh-data average. Frames are a pure function of t, recorded by
+`scripts/record_race.py` -> docs/articles/race/race_{wall,slow}.{gif,mp4}. Window order is a fixed seeded shuffle,
+never chosen by score. **Result** (wall end state, 95 windows): student 0.56 (all done in 121 ms), Timestral-5M 0.59
+(805 ms), Toto-2.0-4m 0.71 (977 ms), t0-gamma 0.52 (14.0 s). **Learned:** the student is faster than all three and more
+accurate than Timestral-5M and Toto-2.0-4m on these windows, but not more accurate than t0-gamma: the post must not say
+it beats t0. Zero-shot it is ~4% behind its teacher; the accuracy win over Timestral needs the fine-tune.
+Also fixed the draw page's "Show teacher" button: the teacher line was drawn under the student's median (invisible on
+easy shapes), now on top with a label; the button explains it needs a preset shape.
+
+## 2026-12-08 — Site: home page becomes the summary; draw pad moves to a Demo page
+**Did:** owner found the front page messy. The draw pad and "where it works / fails" (both run the model live) moved to
+`web/draw.html` ("Demo" in the menu); the home page ("Overview") keeps the hero, the fresh-data table, GIFT-Eval by
+horizon and the findings tiles, and no longer downloads the model. The GIFT-Eval heading "the large models stay ahead"
+became "On GIFT-Eval, by forecast horizon" (the section's numbers are unchanged, so Toto/t0 still visibly lead there).
+The hero's latency tile now shows the laptop-CPU measurement (results/latency_by_horizon.json, 1 thread) next to
+Timestral-5M's, instead of a number measured live in the tab. Study cards hidden from the menu, home and build.
+
+## 2026-12-08 — Site: minimal text on every page
+**Did:** owner asked for minimal text. Prose (excluding tables/charts) went from home 738 -> 287 words, results 2113 ->
+1177 (the rest is mostly the findings cards' comparison rows), draw 248 -> 104, explore 195 -> 101, posts 224 -> 111,
+race 105 -> 39. Ledes and captions cut to one line; finding-card texts to one sentence; method list to 4 short items.
+Kept: the leakage cut-off, the "models may have seen this data" caveat on public benchmarks, seed counts, the
+selection caveat, every source path. No number changed (all still read from results files).
+
+## 2026-12-09 — Race: Toto-2.0-22m replaces Toto-2.0-4m
+**Did:** the race page (and its GIF/MP4) now races Toto-2.0-22m (21.9M params, Datadog) instead of Toto-2.0-4m, to match the
+LinkedIn hook (the fine-tuned student vs larger models). `RACE` and `fresh_average` in `scripts/build_web_data.py`, racer in `web/src/pages/race.ts`.
+**Result:** Toto-2.0-22m: 35.7 ms per 64-step forecast (1 thread, M1 Pro; `results/latency_by_horizon.json`), fresh average 0.628
+vs fine-tuned student 0.591, Timestral-5M 0.614, t0-gamma 0.551 (`results/family_compare.json`). On the 95 explorer windows:
+student 0.56, Timestral-5M 0.59, Toto-2.0-22m 0.61, t0-gamma 0.52. Toto-22m is 25x the student's size and 28x slower.
+**Learned:** the bigger Toto narrows the accuracy gap to the student (0.709 -> 0.628) but the student stays ahead once fine-tuned;
+it is zero-shot against the others' zero-shot that the student still loses to Timestral-5M (0.638 vs 0.614).
+**Next:** owner's LinkedIn post.
+
+## 2026-12-09 — Race close-up: selected student wins, per-series error
+**Did:** the close-up view (`race.html?mode=slow`) now shows, by a fixed rule, the clearest win of each dataset: windows where the
+student beats Timestral-5M, Toto-2.0-22m and t0-gamma, margin = best other score / student score, datasets ordered by margin
+(`?pick=random` restores random windows). The error shown is the current window's, reset with each series (was a running mean).
+Subtitle and page caption say the windows are selected and how often the student wins.
+**Result:** student beats all three on 24 of 95 explorer windows. Picks: River flow #10 (student zero-shot 0.36 vs 0.57 / 0.66 / 0.74),
+Wikipedia #3 (0.19 vs 0.31 / 0.29 / 0.39), Solar #2 (0.41 vs 0.68 / 1.08 / 0.58) (`web/public/data/explore.json`).
+**Learned:** the student beats all three on a quarter of the random windows; on average t0-gamma stays ahead (0.52 vs 0.56 on these 95).
+
+**Update (same day):** the close-up now shows the datasets the owner chose, in order: Wikipedia #3, Solar #2, Electricity
+consumption #1 (`?ds=wiki,fr_solar,fr_power`; clearest student win in each). Rivers dropped: the student's flat line wins on the
+score but is dull to watch. Electricity #1: student 1.19 vs 1.42 / 2.18 / 1.37 (all four worse than seasonal naive there).
+MP4 colours: ffmpeg converted RGB with BT.601 into an untagged file and players decode HD as BT.709, so colours shifted;
+`record_race.py` now converts and tags BT.709 (decoded student stripe #2878d7 vs page #2a78d6) and has `--theme dark`.
+
+## 2026-12-09 — Race close-up v3: faster, RTE first, dataset banner, colour-blind check
+**Did:** close-up defaults: slowed 30x (was 60x), history 1.0 s, pause 1.8 s (23 s for 3 series, was 37 s); order electricity
+consumption (RTE), Wikipedia, solar; title "0.87M parameters: faster, and closer to reality" with the selection stated under it;
+a banner per series (icon, dataset, region or wiki edition, forecast date, provider). History drawn in a muted grey and the
+real future as a thicker dashed line, so lightness and dashes (not hue) separate them. Recorded in dark theme (`--theme dark`).
+**Colour-blind check** (dataviz skill `validate_palette.js`, dark surface, all pairs): the dark palette failed, student blue
+#4a93ec vs Toto purple #a080f0 at deltaE 2.5 under deuteranopia (target >= 8) and 11.0 with normal vision (floor 15).
+Datadog's dark colour is now lavender #c9a8ff (site-wide, `web/src/style.css`): worst CVD pair 9.7 (protan), normal-vision floor 16.7.
+Model names stay on every square, so colour is never the only cue.
+
+## 2026-12-09 — Chronos-3 (released 2026-12-04/05) as a comparator on our suites
+**Setup:** chronos-forecasting 3.0.0 in its own env (`.venv-chronos3`), tiny 24.7M / mini 46.4M / small 155.6M / base
+473.4M, 512-step history, cross_learning off, other options as released (`scripts/chronos3_forecast.py`,
+`docs/notes/teacher-apis.md`); scored by our benchmark via precomputed forecasts (now carrying quantiles).
+**Result** (`results/chronos3_compare.json`): Chronos-3-base is best or near-best on every fresh suite (e.g. bikes 0.447,
+pedestrians 0.437, traffic 0.436, Wikipedia 0.432, electricity 0.600; Chronos-2 0.458 / 0.445 / 0.444 / 0.460 / 0.629).
+Chronos-3-tiny (28x our size, 35 ms vs ~1 ms per forecast on one CPU thread) beats our 0.87M student on 7 of 8 fresh
+suites (ours / tiny 1.02-1.21; wind a tie) and on public data (1.058); we beat it only on our synthetic shapes (0.935
+[0.885, 0.986]). It also beats our teacher Timestral-5M on most fresh suites.
+**CAVEAT:** released after our fresh test periods (fresh_start 2026-10-15): it may have been trained on them; the clean
+comparison needs targets after 2026-12-05. Rivers re-scored for all models (archive now 883 windows).
+**Learned / next:** Chronos-3-tiny is the strongest small model we have measured; as a TEACHER (Apache-2.0) it could lift
+the student, but the teacher list (CLAUDE.md: Toto, t0; Timestral approved) needs the owner's approval first.
