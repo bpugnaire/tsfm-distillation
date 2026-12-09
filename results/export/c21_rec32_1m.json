@@ -1,0 +1,22 @@
+{
+ "run": "2026-11-29_stage_c21_recent_rec32_1m",
+ "n_params": 870800,
+ "fp32": {
+  "n": 1000,
+  "max_abs_diff": 12.0,
+  "max_rel_diff": 9.755177597980946e-05,
+  "p99_rel_diff": 1.2468618706407142e-06,
+  "finite": true,
+  "monotone": true,
+  "size_mb": 3.639
+ },
+ "int8": {
+  "n": 1000,
+  "max_abs_diff": 1567677.0,
+  "max_rel_diff": 0.18422019481658936,
+  "p99_rel_diff": 0.03459589555859566,
+  "finite": true,
+  "monotone": true,
+  "size_mb": 1.218
+ }
+}

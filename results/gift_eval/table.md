@@ -136,70 +136,71 @@
 | 132 | **tinycast-kd5m_3m+flip** | this project |  | see note | 0.581 | 0.780 |
 | 133 | Metamorph1.0-4.5M | SRI International |  | No | 0.582 | 0.760 |
 | 134 | **tinycast-kd5m_3m** | this project |  | see note | 0.582 | 0.779 |
-| 135 | TimeTron-v2-33M | Corteri Intelligence |  | Yes | 0.587 | 0.792 |
-| 136 | Chronos_large | AWS AI Labs |  | Yes | 0.592 | 0.761 |
-| 137 | sundial_base_128m | Tsinghua University |  | No | 0.592 | 0.732 |
-| 138 | **tinycast-kd5m_1m** | this project |  | see note | 0.593 | 0.792 |
-| 139 | Chronos_base | AWS AI Labs |  | Yes | 0.596 | 0.768 |
-| 140 | **tinycast-c9-mt_1m+flip** | this project |  | see note | 0.596 | 0.799 |
-| 141 | Moirai_large | Salesforce AI Research |  | No | 0.597 | 0.807 |
-| 142 | **tinycast-c9-mt_l_1m_209m** | this project |  | see note | 0.598 | 0.800 |
-| 143 | Moirai_base | Salesforce AI Research |  | No | 0.601 | 0.818 |
-| 144 | **tinycast-c9-mt_1m** | this project |  | see note | 0.603 | 0.801 |
-| 145 | **tinycast-c9-mt_2048_1m** | this project |  | see note | 0.603 | 0.811 |
-| 146 | **tinycast-c6-ctx2048-1m** | this project |  | see note | 0.603 | 0.809 |
-| 147 | Chronos_small | AWS AI Labs |  | Yes | 0.607 | 0.780 |
-| 148 | **tinycast-c7-l_209m** | this project |  | see note | 0.607 | 0.809 |
-| 149 | **tinycast-hyb5m_1m** | this project |  | see note | 0.607 | 0.813 |
-| 150 | **tinycast-c7-l_28m** | this project |  | see note | 0.608 | 0.817 |
-| 151 | **tinycast-c5-209m** | this project |  | see note | 0.612 | 0.819 |
-| 152 | YingLong_6m | Alibaba |  | No | 0.612 | 0.819 |
-| 153 | **tinycast-c2** | this project |  | see note | 0.616 | 0.822 |
-| 154 | Migas-1.0 | Synthefy |  | No | 0.620 | 0.667 |
-| 155 | **tinycast-c9-mt_1m+flip+ds** | this project |  | see note | 0.620 | 0.834 |
-| 156 | **tinycast-mix_1m** | this project |  | see note | 0.621 | 0.823 |
-| 157 | ValBestSingle-cmtt | N/A |  | No | 0.621 | 0.677 |
-| 158 | **tinycast-c9-mt_1m+ds** | this project |  | see note | 0.621 | 0.833 |
-| 159 | **tinycast-mt_2048_p16** | this project |  | see note | 0.621 | 0.824 |
-| 160 | **tinycast-c4-ctx2048-trunc** | this project |  | see note | 0.622 | 0.831 |
-| 161 | **tinycast-mt_2048_p16_var** | this project |  | see note | 0.622 | 0.828 |
-| 162 | FLAIR | Mellon Inc. |  | No | 0.623 | 0.832 |
-| 163 | **tinycast-mt_2048_p64** | this project |  | see note | 0.624 | 0.833 |
-| 164 | **tinycast-c8-mt-300k** | this project |  | see note | 0.624 | 0.837 |
-| 165 | **tinycast-c3-kd_ens3_1m** | this project |  | see note | 0.627 | 0.829 |
-| 166 | **tinycast-c3-kd_toto_1m** | this project |  | see note | 0.627 | 0.830 |
-| 167 | PatchTST | Princeton University |  | No | 0.628 | 0.833 |
-| 168 | **tinycast-c4-ctx2048** | this project |  | see note | 0.629 | 0.832 |
-| 169 | **tinycast-mt_v3_300k** | this project |  | see note | 0.635 | 0.836 |
-| 170 | TimesFM | Google Research |  | Yes | 0.635 | 0.823 |
-| 171 | **tinycast-c2-300k-ctx512** | this project |  | see note | 0.638 | 0.853 |
-| 172 | **tinycast-c3-kd_t0_1m** | this project |  | see note | 0.640 | 0.856 |
-| 173 | **tinycast-mix_300k** | this project |  | see note | 0.644 | 0.856 |
-| 174 | Reverso | MIT |  | No | 0.651 | 0.700 |
-| 175 | TFT | Google Research |  | No | 0.651 | 0.884 |
-| 176 | **tinycast-gt_1m** | this project |  | see note | 0.664 | 0.866 |
-| 177 | Lingjiang | Alibaba Cloud |  | No | 0.664 | 0.954 |
-| 178 | Moirai_small | Salesforce AI Research |  | No | 0.666 | 0.888 |
-| 179 | Reverso-Small | MIT |  | No | 0.668 | 0.716 |
-| 180 | DLinear-t | Big Data CBNU |  | No | 0.669 | 0.864 |
-| 181 | **tinycast-gt_3m** | this project |  | see note | 0.671 | 0.879 |
-| 182 | iTransformer | Tsinghua University |  | No | 0.672 | 0.889 |
-| 183 | **tinycast-gt_300k** | this project |  | see note | 0.679 | 0.891 |
-| 184 | FFM | IBM Research |  | No | 0.684 | 0.924 |
-| 185 | Reverso-Nano | MIT |  | No | 0.709 | 0.753 |
-| 186 | Super-Linear | Ben-Gurion University of the Negev |  | Yes | 0.793 | 0.850 |
-| 187 | Auto_Arima |  |  | No | 0.808 | 0.935 |
-| 188 | N-BEATS | ServiceNow |  | No | 0.823 | 0.863 |
-| 189 | VisionTS | Zhejiang University |  | No | 0.825 | 0.872 |
-| 190 | DLinear | The Chinese University of Hong Kong |  | No | 0.873 | 1.016 |
-| 191 | DeepAR | Amazon Research |  | No | 0.874 | 1.200 |
-| 192 | TIDE | Google Research |  | No | 0.874 | 1.140 |
-| 193 | Auto_Theta |  |  | No | 0.897 | 0.955 |
-| 194 | TTM-R1-Pretrained | IBM Research |  | Yes | 0.904 | 0.994 |
-| 195 | TTM-R2-Pretrained | IBM Research | 0.8M | Yes | 0.939 | 1.005 |
-| 196 | Lag-Llama | Morgan Stanley & Service Now |  | Yes | 0.963 | 1.262 |
-| 197 | Seasonal_Naive |  |  | No | 1.000 | 1.000 |
-| 198 | Naive |  |  | No | 1.202 | 1.143 |
-| 199 | VISIT-1.0 |  |  | No | 1.202 | 1.143 |
-| 200 | Auto_ETS |  |  | No | 1.481 | 0.984 |
-| 201 | Crossformer | Shanghai Jiao Tong University |  | No | 4.407 | 3.575 |
+| 135 | **tinycast-kd5m_10m** | this project |  | see note | 0.585 | 0.786 |
+| 136 | TimeTron-v2-33M | Corteri Intelligence |  | Yes | 0.587 | 0.792 |
+| 137 | Chronos_large | AWS AI Labs |  | Yes | 0.592 | 0.761 |
+| 138 | sundial_base_128m | Tsinghua University |  | No | 0.592 | 0.732 |
+| 139 | **tinycast-kd5m_1m** | this project |  | see note | 0.593 | 0.792 |
+| 140 | Chronos_base | AWS AI Labs |  | Yes | 0.596 | 0.768 |
+| 141 | **tinycast-c9-mt_1m+flip** | this project |  | see note | 0.596 | 0.799 |
+| 142 | Moirai_large | Salesforce AI Research |  | No | 0.597 | 0.807 |
+| 143 | **tinycast-c9-mt_l_1m_209m** | this project |  | see note | 0.598 | 0.800 |
+| 144 | Moirai_base | Salesforce AI Research |  | No | 0.601 | 0.818 |
+| 145 | **tinycast-c9-mt_1m** | this project |  | see note | 0.603 | 0.801 |
+| 146 | **tinycast-c9-mt_2048_1m** | this project |  | see note | 0.603 | 0.811 |
+| 147 | **tinycast-c6-ctx2048-1m** | this project |  | see note | 0.603 | 0.809 |
+| 148 | Chronos_small | AWS AI Labs |  | Yes | 0.607 | 0.780 |
+| 149 | **tinycast-c7-l_209m** | this project |  | see note | 0.607 | 0.809 |
+| 150 | **tinycast-hyb5m_1m** | this project |  | see note | 0.607 | 0.813 |
+| 151 | **tinycast-c7-l_28m** | this project |  | see note | 0.608 | 0.817 |
+| 152 | **tinycast-c5-209m** | this project |  | see note | 0.612 | 0.819 |
+| 153 | YingLong_6m | Alibaba |  | No | 0.612 | 0.819 |
+| 154 | **tinycast-c2** | this project |  | see note | 0.616 | 0.822 |
+| 155 | Migas-1.0 | Synthefy |  | No | 0.620 | 0.667 |
+| 156 | **tinycast-c9-mt_1m+flip+ds** | this project |  | see note | 0.620 | 0.834 |
+| 157 | **tinycast-mix_1m** | this project |  | see note | 0.621 | 0.823 |
+| 158 | ValBestSingle-cmtt | N/A |  | No | 0.621 | 0.677 |
+| 159 | **tinycast-c9-mt_1m+ds** | this project |  | see note | 0.621 | 0.833 |
+| 160 | **tinycast-mt_2048_p16** | this project |  | see note | 0.621 | 0.824 |
+| 161 | **tinycast-c4-ctx2048-trunc** | this project |  | see note | 0.622 | 0.831 |
+| 162 | **tinycast-mt_2048_p16_var** | this project |  | see note | 0.622 | 0.828 |
+| 163 | FLAIR | Mellon Inc. |  | No | 0.623 | 0.832 |
+| 164 | **tinycast-mt_2048_p64** | this project |  | see note | 0.624 | 0.833 |
+| 165 | **tinycast-c8-mt-300k** | this project |  | see note | 0.624 | 0.837 |
+| 166 | **tinycast-c3-kd_ens3_1m** | this project |  | see note | 0.627 | 0.829 |
+| 167 | **tinycast-c3-kd_toto_1m** | this project |  | see note | 0.627 | 0.830 |
+| 168 | PatchTST | Princeton University |  | No | 0.628 | 0.833 |
+| 169 | **tinycast-c4-ctx2048** | this project |  | see note | 0.629 | 0.832 |
+| 170 | **tinycast-mt_v3_300k** | this project |  | see note | 0.635 | 0.836 |
+| 171 | TimesFM | Google Research |  | Yes | 0.635 | 0.823 |
+| 172 | **tinycast-c2-300k-ctx512** | this project |  | see note | 0.638 | 0.853 |
+| 173 | **tinycast-c3-kd_t0_1m** | this project |  | see note | 0.640 | 0.856 |
+| 174 | **tinycast-mix_300k** | this project |  | see note | 0.644 | 0.856 |
+| 175 | Reverso | MIT |  | No | 0.651 | 0.700 |
+| 176 | TFT | Google Research |  | No | 0.651 | 0.884 |
+| 177 | **tinycast-gt_1m** | this project |  | see note | 0.664 | 0.866 |
+| 178 | Lingjiang | Alibaba Cloud |  | No | 0.664 | 0.954 |
+| 179 | Moirai_small | Salesforce AI Research |  | No | 0.666 | 0.888 |
+| 180 | Reverso-Small | MIT |  | No | 0.668 | 0.716 |
+| 181 | DLinear-t | Big Data CBNU |  | No | 0.669 | 0.864 |
+| 182 | **tinycast-gt_3m** | this project |  | see note | 0.671 | 0.879 |
+| 183 | iTransformer | Tsinghua University |  | No | 0.672 | 0.889 |
+| 184 | **tinycast-gt_300k** | this project |  | see note | 0.679 | 0.891 |
+| 185 | FFM | IBM Research |  | No | 0.684 | 0.924 |
+| 186 | Reverso-Nano | MIT |  | No | 0.709 | 0.753 |
+| 187 | Super-Linear | Ben-Gurion University of the Negev |  | Yes | 0.793 | 0.850 |
+| 188 | Auto_Arima |  |  | No | 0.808 | 0.935 |
+| 189 | N-BEATS | ServiceNow |  | No | 0.823 | 0.863 |
+| 190 | VisionTS | Zhejiang University |  | No | 0.825 | 0.872 |
+| 191 | DLinear | The Chinese University of Hong Kong |  | No | 0.873 | 1.016 |
+| 192 | DeepAR | Amazon Research |  | No | 0.874 | 1.200 |
+| 193 | TIDE | Google Research |  | No | 0.874 | 1.140 |
+| 194 | Auto_Theta |  |  | No | 0.897 | 0.955 |
+| 195 | TTM-R1-Pretrained | IBM Research |  | Yes | 0.904 | 0.994 |
+| 196 | TTM-R2-Pretrained | IBM Research | 0.8M | Yes | 0.939 | 1.005 |
+| 197 | Lag-Llama | Morgan Stanley & Service Now |  | Yes | 0.963 | 1.262 |
+| 198 | Seasonal_Naive |  |  | No | 1.000 | 1.000 |
+| 199 | Naive |  |  | No | 1.202 | 1.143 |
+| 200 | VISIT-1.0 |  |  | No | 1.202 | 1.143 |
+| 201 | Auto_ETS |  |  | No | 1.481 | 0.984 |
+| 202 | Crossformer | Shanghai Jiao Tong University |  | No | 4.407 | 3.575 |
