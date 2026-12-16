@@ -49,7 +49,8 @@ GT_STUDENT = {"stage": "stage_c_lite", "arm": "gt_mix_m_300k"}
 LABELS = {
     "seasonal_naive": "Seasonal naive", "ets": "ETS", "t0-gamma": "t0-gamma", "chronos-2": "Chronos-2",
     "chronos-2-small": "Chronos-2-small", "chronos-bolt-tiny": "Chronos-Bolt-tiny", "chronos-bolt-mini": "Chronos-Bolt-mini",
-    "chronos-3-tiny": "Chronos-3-tiny", "chronos-3-mini": "Chronos-3-mini", "chronos-3-small": "Chronos-3-small", "chronos-3-base": "Chronos-3-base",
+    # * released 2026-12-04/05, after the fresh test period started: may have seen it (special case, not the norm)
+    "chronos-3-tiny": "Chronos-3-tiny*", "chronos-3-mini": "Chronos-3-mini*", "chronos-3-small": "Chronos-3-small*", "chronos-3-base": "Chronos-3-base*",
     "ttm-r2": "TTM-R2", "ttm-r2.1-l1": "TTM-R2.1", "student": "Our student", "student-gt": "Same student, real futures only",
 }  # fmt: skip
 
@@ -404,12 +405,25 @@ def _forgetting_pairs() -> list[dict]:
     return out
 
 
+def _longhist_pairs() -> list[dict]:
+    """C22: multi-scale 2048-step student (B) vs the same windows and labels read at 512 steps (C), seed 0 each."""
+    p = ROOT / "results" / "longhist_report.json"
+    r = read(p)
+    out = [{"suite": "gift", "name": f"GIFT-Eval, {g}", "ratio": r["gift"]["B/C"][g][1:], "source": rel(p)}
+           for g in ("all", "sub-hourly", "daily+")]  # fmt: skip
+    out += [{"suite": s, "name": LABEL_FRESH[s].split(" (")[0], "ratio": v["B/C"], "source": rel(p)}
+            for s, v in r["fresh"].items()]  # fmt: skip
+    return out
+
+
 def findings() -> list[dict]:
     """(group, title, versus, text, takeaway, contrasts). Titles are claims; the numbers come from the files."""
     ft_t, ft_z = _fresh_pairs("timestral-5m"), _fresh_pairs("vs_zero_shot_student")
     vt, vz = _verdicts(ft_t), _verdicts(ft_z)
     gains = [round((1 - c["ratio"][0]) * 100) for c in ft_z if c["ratio"][2] < 1]
     gmin, gmax = min(gains), max(gains)
+    chk = read(ROOT / "results" / "finetune_checks.json")["B_agreement"]
+    bf = read(ROOT / "results" / "seeds_bf.json")["scores"]["B"]
     F = [
         ("labels", "Teacher forecasts are better labels than the real future", "teacher labels vs real futures, same network, same windows, 3 training seeds each",
          "Only the target changes. Teacher labels win on every seed and data size, and with a second teacher family (last row).",
@@ -437,7 +451,7 @@ def findings() -> list[dict]:
          _study_pair("stage_a", "kd_synth", "gt_synth")),
         ("fresh", f"Fine-tuned on a year of history, it beats its teacher on {len(vt['win'])} of {len(ft_t)} fresh datasets", "fine-tuned student (replay, 1 year, 3 seeds) vs its teacher Timestral-5M, zero-shot",
          f"Wins on {_and(vt['win'])}" + (f"; losses on {_and(vt['loss'])}" if vt["loss"] else "") + (f"; level on {_and(vt['tie'])}" if vt["tie"] else "") + ".",
-         "Fine-tune where series repeat; not where the weather drives them.",
+         f"Fine-tune where each series repeats its own week, not where the weather drives it. Check on the end of your own history first: that check called it right on {chk[0]} of {chk[1]} datasets.",
          ft_t),
         ("fresh", "What fine-tuning adds to the untouched student", "fine-tuned (replay, 1 year, 3 seeds) vs the same student zero-shot",
          f"Gains of {gmin}–{gmax}% where series repeat daily or weekly; none where the weather drives them"
@@ -448,6 +462,11 @@ def findings() -> list[dict]:
          "Replay: half of each batch from the distillation windows, with their teacher labels.",
          "When you fine-tune a small foundation model, mix its distillation data back in.",
          _forgetting_pairs()),
+        ("history", "Longer history helps once the old past is compressed", "2048-step history, multi-scale input, vs the same windows and teacher labels read at 512 steps",
+         "Recent 512 steps in fine patches, the older 1,536 in coarse ones. Its three training seeds score "
+         + ", ".join(f"{x:.3f}" for x in bf) + " on GIFT-Eval; the 512-step control has one seed.",
+         "To use long history in a small model, keep recent detail and summarise the far past.",
+         _longhist_pairs()),
     ]  # fmt: skip
     return [
         {"group": g, "title": t, "versus": v, "text": x, "takeaway": k, "contrasts": c}

@@ -48,6 +48,9 @@ FAMILIES = {  # model -> (company, family)
     "t0-gamma": ("The Forecasting Company", "t0"),
     "chronos-bolt-tiny": ("AWS", "Chronos"), "chronos-bolt-mini": ("AWS", "Chronos"),
     "chronos-2-small": ("AWS", "Chronos"), "chronos-2": ("AWS", "Chronos"),
+    # * released 2026-12-04/05, after the fresh test period started: may have seen it (special case, not the norm)
+    "chronos-3-tiny": ("AWS", "Chronos-3*"), "chronos-3-mini": ("AWS", "Chronos-3*"),
+    "chronos-3-small": ("AWS", "Chronos-3*"), "chronos-3-base": ("AWS", "Chronos-3*"),
 }  # fmt: skip
 STUDENT = "student-site-onnx-fp32"
 

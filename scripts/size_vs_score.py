@@ -52,6 +52,12 @@ STUDENTS = {
     "2026-11-22_stage_c15_3m_gt_3m": "tinycast-gt_3m",
     "2026-11-22_stage_c15_3m_kd5m_3m": "tinycast-kd5m_3m",
     "2026-11-22_stage_c16_hybrid_hyb5m_1m": "tinycast-hyb5m_1m",
+    # added 2026-12-16 (seed 0 of each new recipe; 512-step students only: C20/C22 were scored on 2048-history suites)
+    "2026-11-23_stage_c17_10m_kd5m_10m": "tinycast-kd5m_10m",
+    "2026-11-29_stage_c21_recent_rec32_1m": "tinycast-c21-rec32_1m",
+    "2026-12-05_stage_seeds_kd5m_300k_s0_kd5m_300k_s0": "tinycast-kd5m_300k_s0",
+    "2026-12-05_stage_seeds_gt_10m_s0_gt_10m_s0": "tinycast-gt_10m_s0",
+    "2026-12-05_stage_seeds_kdtoto_1m_s0_kdtoto_1m_s0": "tinycast-kdtoto_1m_s0",
 }
 PUBLISHED = "2026-11-22_stage_c15_3m_kd5m_3m"  # the site model since 2026-11-22 (scripts/build_web_data.py STUDENT)
 TEACHER_LABEL = {
@@ -66,12 +72,16 @@ ZOO_LABEL = {
     "toto-2.0-4m": "Toto-2.0-4m", "toto-2.0-22m": "Toto-2.0-22m", "toto-2.0-313m": "Toto-2.0-313m",
     "chronos-2": "Chronos-2", "chronos-2-small": "Chronos-2-small", "chronos-bolt-tiny": "Chronos-Bolt-tiny",
     "chronos-bolt-mini": "Chronos-Bolt-mini", "t0-gamma": "t0-gamma", "ttm-r2": "TTM-R2", "ttm-r2.1-l1": "TTM-R2.1",
+    # * released 2026-12-04/05, after the fresh test period started: may have seen it (special case, not the norm)
+    "chronos-3-tiny": "Chronos-3-tiny*", "chronos-3-mini": "Chronos-3-mini*", "chronos-3-small": "Chronos-3-small*",
+    "chronos-3-base": "Chronos-3-base*",
 }  # fmt: skip
 TEACHERS = {
     "timestral-28m",
     "timestral-209m",
     "toto-2.0-313m",
     "t0-gamma",
+    "timestral-5m",
 }  # models we distilled from
 # GIFT-Eval leaderboard rows -> (label, params source): zero-shot rows with a parameter count, no leakage flag
 GIFT_ZOO = {
@@ -157,13 +167,19 @@ def student_info(run: str) -> dict:
 def study_scores() -> dict[str, dict[str, dict]]:
     """run dir -> suite -> {score, ci, cov80, source} from every study table that scored it on our standard suites."""
     out: dict[str, dict[str, dict]] = {}
+    # a study table counts for a suite only if it scored the suite's CURRENT windows (fresh_fr_power grew from 312 to 494
+    # windows on 2026-11-27: older tables are left out of that column rather than mixed with newer ones)
+    current = {
+        s: len(json.loads((ROOT / "results" / s / "_suite.json").read_text())["ids"])
+        for s in SUITES
+    }
     for runs_f in sorted((ROOT / "results" / "study").glob("*/runs.json")):
         tab_f = runs_f.with_name("table.json")
         if not tab_f.exists():
             continue
         runs, tab = json.loads(runs_f.read_text()), json.loads(tab_f.read_text())
         for suite, s in tab["suites"].items():
-            if suite not in SUITES:
+            if suite not in SUITES or s.get("n_windows", current[suite]) != current[suite]:
                 continue
             for arm, a in s["arms"].items():
                 run = runs.get(arm, "").removeprefix("runs/")

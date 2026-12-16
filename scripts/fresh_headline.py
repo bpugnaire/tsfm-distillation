@@ -29,8 +29,20 @@ SETS = [  # (label, study, suite, arm)
     ("Road traffic (Paris)", "stage_i_fresh_patterns", "fresh_paris_traffic", "replay_traffic_1y"),
     ("Wikipedia page views", "stage_i_fresh_patterns", "fresh_wiki", "replay_wiki_1y"),
 ]
-ZOO = ["timestral-5m", "toto-2.0-4m", "toto-2.0-22m", "timestral-28m", "chronos-bolt-tiny", "chronos-bolt-mini",
-       "chronos-2-small", "toto-2.0-313m", "timestral-209m", "t0-gamma", "chronos-2"]  # fmt: skip
+ZOO = [
+    "timestral-5m",
+    "toto-2.0-4m",
+    "toto-2.0-22m",
+    "timestral-28m",
+    "chronos-bolt-tiny",
+    "chronos-bolt-mini",
+    "chronos-2-small",
+    "toto-2.0-313m",
+    "timestral-209m",
+    "t0-gamma",
+    "chronos-2",
+]
+ZOO += ["chronos-3-tiny", "chronos-3-mini", "chronos-3-small", "chronos-3-base"]  # * after the fresh test period (special case)  # fmt: skip
 
 
 def main() -> None:

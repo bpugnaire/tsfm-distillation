@@ -78,9 +78,10 @@ function rowsFor(tab: string): BRow[] {
   }
   return S[tab].rows.map((r) => ({ label: r.label, co: r.model === "student" ? "ours" : company(r.label), v: r.rel_wql, ci: r.ci, n: r.n_params, ours: r.model === "student" ? "zs" : undefined } as BRow));
 }
+const STAR = "Chronos-3 was released on 2026-12-04, after these fresh targets: it may have seen them. Shown for reference, not part of the comparison.";
 function noteFor(tab: string): string {
-  if (tab === "fresh_all") return `Each fresh dataset weighs the same. ${F.datasets.reduce((s, d) => s + d.n_windows, 0).toLocaleString("en")} windows, ${F.datasets.reduce((s, d) => s + d.n_series, 0)} series.`;
-  if (FRESH_SUITES.includes(tab)) { const d = fresh(tab); return `${NOTE[tab]} From ${d.target_start} · ${d.n_windows.toLocaleString("en")} windows, ${d.n_series} series.`; }
+  if (tab === "fresh_all") return `Each fresh dataset weighs the same. ${F.datasets.reduce((s, d) => s + d.n_windows, 0).toLocaleString("en")} windows, ${F.datasets.reduce((s, d) => s + d.n_series, 0)} series. * ${STAR}`;
+  if (FRESH_SUITES.includes(tab)) { const d = fresh(tab); return `${NOTE[tab]} From ${d.target_start} · ${d.n_windows.toLocaleString("en")} windows, ${d.n_series} series. * ${STAR}`; }
   if (tab === "shapes") return `20 synthetic shapes × 10 draws.`;
   if (tab === "multidomain_test") return `Held-out windows of public datasets; the models may have seen them.`;
   return `${gt.n_configs.short} short-term configurations, leaderboard rule; other models' own submissions. The models may have seen this data.`;
@@ -365,7 +366,8 @@ document.querySelectorAll<SVGElement>(".contrast svg").forEach((s) => {
 // ---------------------------------------------------------------- method
 const rel = Object.entries(res.splits.releases).map(([k, v]) => `${k} ${v}`).join(", ");
 $("method").innerHTML = [
-  `<b>No leakage</b>: checkpoints chosen on validation data; fresh targets start after every model's release (${res.splits.fresh_start}; ${rel}).`,
+  `<b>No leakage</b>: checkpoints chosen on validation data; fresh targets start after every model's release (${res.splits.fresh_start}; ${rel}), except the models marked *.`,
+  `<b>*</b> ${STAR}`,
   `<b>Seeds</b>: 3 for the core claims and fine-tuning, 1 elsewhere: treat 1–3% differences with care.`,
   `<b>Selection</b>: the published student has the best GIFT-Eval score of ours under 1M parameters; fresh data is unaffected.`,
   `<b>Public data and GIFT-Eval</b> may overlap with the models' pretraining data.`,
