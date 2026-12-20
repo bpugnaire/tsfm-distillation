@@ -78,3 +78,10 @@ All installed together in one Python 3.12 env (`uv sync --extra teachers`).
 - Released 2026-12-04/05, AFTER splits.fresh_start (2026-10-15): it may have been trained on data covering our fresh test
   periods. Not added to `model_releases` in configs/data/splits.yaml (tests/test_leakage.py would rightly fail); its
   fresh-suite scores are flagged in every table. A leakage-free comparison needs targets after 2026-12-05.
+
+### Chronos-3 as a teacher (2026-12-20)
+- Licence: Apache-2.0 on all four model cards (`license:apache-2.0` tag on the Hub) and in the `chronos-forecasting` 3.0.0 package. Owner approved it as a teacher on 2026-12-20.
+- Datasets listed on the cards: autogluon/chronos_datasets, Salesforce/GiftEvalPretrain, Datadog/BOOM, Dingdong-Inc/FreshRetailNet-50K, hq-bench/quito-corpus (a card's list, not proof of what it did not see).
+- Labelling: `scripts/chronos3_cache.py label <corpus_key>` in `.venv-chronos3`, then `pack` in the main env, writes the standard cache (`data/cache/chronos-3-tiny/<key>/`). Same protocol as the comparator runs: 512-step context with left NaN padding stripped, `cross_learning=False`, our 13 levels taken from the native grid (1% and 99% included). A context with no observed value raises (no zero fallback).
+- `configs/teachers/chronos-3-tiny.yaml` has `kind: chronos3`: tinycast cannot load the model itself (`build_model` raises); training reads only the prebuilt cache.
+- Throughput on the Mac CPU (8 threads, batch 256): about 90 windows/s, so 1M windows ≈ 3 h.

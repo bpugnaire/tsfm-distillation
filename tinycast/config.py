@@ -199,7 +199,7 @@ class TrainConfig:
 
 @dataclasses.dataclass
 class ModelEntry:
-    kind: str  # seasonal_naive | ets | toto | t0 | chronos2 | student | timestral
+    kind: str  # seasonal_naive | ets | toto | t0 | chronos2 | chronos3 | student | timestral
     name: str
     checkpoint: str | None = None
     batch_size: int = 32

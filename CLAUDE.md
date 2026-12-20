@@ -32,6 +32,7 @@ The owner is an ML engineer who wants to **learn distillation and showcase model
 3. **Honest baselines are mandatory** in every results table: seasonal naive, ETS (statsforecast), the **official small Toto 2.0 checkpoints** (e.g. 4m / 22m — the thing our student must justify itself against), and the same student architecture trained on ground truth only.
 4. **Licences.**
    - Teachers for distillation: Toto 2.0 and t0 only (Apache-2.0). t0 weights are gated on Hugging Face: the owner must accept terms and provide `HF_TOKEN`.
+   - Amazon **Chronos-3** (Apache-2.0) approved as a teacher by the owner on 2026-12-20 (Chronos-3-tiny, labels via `scripts/chronos3_cache.py`). It was released after the fresh test period: students it teaches carry its `*` on fresh suites.
    - Mistral **Timestral** (modified MIT with a revenue clause) and Amazon **Chronos-2** may be used **as evaluation comparators only**. Do not distill from Timestral unless the owner explicitly approves after reading its licence.
    - Record every dataset's licence and source URL in `data/LICENSES.md` before using it.
 5. **Verify third-party APIs; don't guess them.** Model package APIs (Toto 2.0, tfc-t0, Chronos-2, Timestral) change fast. Before writing an adapter, read the installed package's README/source (`python -c "import x, inspect; ..."`, or the repo on GitHub) and pin the version in `pyproject.toml`. Write down what you learned in `docs/notes/teacher-apis.md`.

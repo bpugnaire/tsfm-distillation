@@ -25,12 +25,20 @@ ARMS = {  # identical to the seed-0 originals (configs/study/stage_c13/c14/c15)
     # 10M: 150k steps = the compute of the 3M runs (3.8 passes; data v4, not v2); kd5m_10m seed 0 = C17.
     "kd5m_10m": ({"synth": 5000000, "multidomain_v4": 5000000}, 1.0, 150000, 2000, 5000),
     "gt_10m": ({"synth": 5000000, "multidomain_v4": 5000000}, 0.0, 150000, 2000, 5000),
+    # third teacher family (2026-12-20, owner-approved): Chronos-3-tiny labels (scripts/chronos3_cache.py) on the same
+    # 1M windows; full 1-99% tails. Released after splits.fresh_start: fresh-suite scores carry its *. Seed 0 first.
+    "kdc3tiny_1m": ({"synth": 500000, "multidomain_v2": 500000}, 1.0, 50000, 1000, 2500),
 }
-TEACHER = {"kd28m_1m": "timestral-28m", "kdtoto_1m": "toto-2.0-313m"}  # default timestral-5m
+TEACHER = {
+    "kd28m_1m": "timestral-28m",
+    "kdtoto_1m": "toto-2.0-313m",
+    "kdc3tiny_1m": "chronos-3-tiny",
+}  # default timestral-5m
 SEEDS = {
     "kdtoto_1m": (0, 1, 2),
     "kd5m_300k": (0, 1, 2),
     "gt_10m": (0, 1, 2),
+    "kdc3tiny_1m": (0, 1, 2),
 }  # default (1, 2): seed 0 exists
 for name, (mix, alpha, steps, warm, ev) in ARMS.items():
     for seed in SEEDS.get(name, (1, 2)):

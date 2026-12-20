@@ -300,6 +300,7 @@ def cache_teacher_on_corpus(entry, spec, corpus, log: Callable[[str], None] = pr
         "t0": "tfc-t0",
         "chronos2": "chronos-forecasting",
         "timestral": "timestral",
+        "chronos3": "chronos-forecasting",  # labels built by scripts/chronos3_cache.py (own env); cache must be complete
     }[entry.kind]
     d = cache_dir(entry.name, spec.key())
     man = d / "manifest.json"
