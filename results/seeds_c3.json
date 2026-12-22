@@ -1,0 +1,68 @@
+{
+ "seeds_present": {
+  "chronos3tiny": [
+   "tinycast-kdc3tiny_1m_s0"
+  ],
+  "toto": [
+   "tinycast-kdtoto_1m_s0",
+   "tinycast-kdtoto_1m_s1",
+   "tinycast-kdtoto_1m_s2"
+  ],
+  "timestral5m": [
+   "tinycast-kd5m_1m",
+   "tinycast-kd5m_1m_s1",
+   "tinycast-kd5m_1m_s2"
+  ],
+  "real_future": [
+   "tinycast-gt_1m",
+   "tinycast-gt_1m_s1",
+   "tinycast-gt_1m_s2"
+  ]
+ },
+ "n_configs": 55,
+ "scores": {
+  "chronos3tiny": [
+   0.596738135097516
+  ],
+  "toto": [
+   0.6121788609965026,
+   0.6067974575761286,
+   0.6065573397109809
+  ],
+  "timestral5m": [
+   0.5925776058791672,
+   0.5932672007256222,
+   0.5870069830787406
+  ],
+  "real_future": [
+   0.6638749585069199,
+   0.6457495177977941,
+   0.6548007589868782
+  ]
+ },
+ "chronos3tiny/real_future": [
+  0.9113753444795128,
+  0.8733688083821467,
+  0.9476836429470448
+ ],
+ "chronos3tiny/timestral5m": [
+  1.0098049895638213,
+  0.9921333055337032,
+  1.0287682848650932
+ ],
+ "chronos3tiny/toto": [
+  0.9806615433862994,
+  0.9622758759552749,
+  0.9985909856746733
+ ],
+ "timestral5m/real_future": [
+  0.9025260856288455,
+  0.8603429089978294,
+  0.9402813569633857
+ ],
+ "toto/real_future": [
+  0.9293474906056415,
+  0.8866662851441177,
+  0.9685990620876603
+ ]
+}
