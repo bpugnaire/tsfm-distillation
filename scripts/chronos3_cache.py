@@ -8,7 +8,8 @@ two steps instead of through tinycast.data.cache.cache_teacher_on_corpus:
         -> data/cache/chronos-3-<size>/<corpus_key>/  (same format and checks as every other teacher cache)
 Protocol identical to the comparator runs (scripts/chronos3_forecast.py): 512-step contexts with the corpus' left NaN
 padding stripped, one series at a time (cross_learning=False), our 13 levels taken from its native grid (0.01 and 0.99
-included: full tails, unlike Toto). Shards of 4096 windows, the cache's shard size, so shard i maps to cache shard i.
+included: full tails, unlike Toto). Windows whose output is non-finite (float32 overflow inside the model on values
+~1e18) are re-run divided by a power of 10 and multiplied back, logged in rescaled.jsonl; still non-finite -> raise. Shards of 4096 windows, the cache's shard size, so shard i maps to cache shard i.
 Licence: Apache-2.0 (model cards and package), approved as a teacher by the owner on 2026-12-20. Released after
 splits.fresh_start: students it teaches carry its * on fresh suites.
 """
@@ -82,7 +83,33 @@ def label(key: str, size: str) -> None:
             q, _ = p.predict_quantiles(inputs[i : i + 256], prediction_length=64, quantile_levels=LEVELS,
                                        cross_learning=False, batch_size=256)  # fmt: skip
             qs += [qq.squeeze(0).numpy().T if qq.ndim == 3 else qq.numpy().T for qq in q]
-        Q = np.stack(qs).astype(np.float32)
+        Q = np.stack(qs).astype(np.float64)
+        # Chronos-3 overflows float32 inside on huge-magnitude windows (~1e18, some multidomain_v2 series; 6 of shard
+        # 60's 4096, 2026-12-20). Those rows only: forecast x / 10^k, multiply back by 10^k; every one is logged.
+        bad = np.where(~np.isfinite(Q).all(axis=(1, 2)))[0]
+        if len(bad):
+            k = [int(np.floor(np.log10(np.nanmax(np.abs(inputs[b]))))) for b in bad]
+            q2, _ = p.predict_quantiles([inputs[b] / 10.0**kk for b, kk in zip(bad, k, strict=True)], prediction_length=64,
+                                        quantile_levels=LEVELS, cross_learning=False, batch_size=256)  # fmt: skip
+            for b, kk, qq in zip(bad, k, q2, strict=True):
+                Q[b] = (qq.squeeze(0).numpy().T if qq.ndim == 3 else qq.numpy().T).astype(
+                    np.float64
+                ) * 10.0**kk
+            with open(d / "rescaled.jsonl", "a") as fh:
+                for b, kk in zip(bad, k, strict=True):
+                    fh.write(
+                        json.dumps(
+                            {
+                                "shard": s,
+                                "row": int(b),
+                                "power10": kk,
+                                "finite": bool(np.isfinite(Q[b]).all()),
+                            }
+                        )
+                        + "\n"
+                    )
+            print(f"shard {s}: {len(bad)} windows rescaled by 10^k (rescaled.jsonl)", flush=True)
+        Q = Q.astype(np.float32)
         if Q.shape != (len(rows), len(LEVELS), 64) or not np.isfinite(Q).all():
             raise ValueError(f"shard {s}: bad output {Q.shape}, finite {np.isfinite(Q).all()}")
         np.save(d / f"shard_{s:05d}.tmp.npy", Q)
